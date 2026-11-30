@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دفتر الحلقات</title>
+<meta name="theme-color" content="#0f5a47">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="دفتر الحلقات">
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1d2a26;--mute:#6b766f;--line:#e4ded2;--pri:#0f5a47;--pri2:#e3efe9;--gold:#b8892b;--red:#b3412f;--red2:#f8e6e2;--amb:#9a6b00;--amb2:#fbf0d6}
+@media (prefers-color-scheme:dark){:root{--bg:#121816;--card:#1b2320;--ink:#e8eee9;--mute:#94a19a;--line:#2b3631;--pri:#4fb894;--pri2:#1f3a31;--gold:#d8ad55;--red:#e77f6c;--red2:#3a2320;--amb:#e0b24a;--amb2:#382d16}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{max-width:560px;margin:0 auto;padding:0 14px calc(90px + env(safe-area-inset-bottom))}
+.top{padding:18px 2px 10px}
+.top h1{margin:0;font-size:1.35rem}
+.top .sub{color:var(--mute);font-size:.9rem}
+.row{display:flex;align-items:center;gap:8px}
+.sp{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.card.tap{cursor:pointer}
+.card h3{margin:0 0 2px;font-size:1.05rem}
+.mute{color:var(--mute);font-size:.88rem}
+.chip{display:inline-block;font-size:.78rem;padding:1px 9px;border-radius:99px;background:var(--pri2);color:var(--pri);white-space:nowrap}
+.chip.red{background:var(--red2);color:var(--red)}.chip.amb{background:var(--amb2);color:var(--amb)}.chip.gray{background:var(--line);color:var(--mute)}
+.time{font-weight:700;font-size:1.1rem;color:var(--pri);min-width:74px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:9px 14px;cursor:pointer}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.sm{padding:5px 10px;font-size:.88rem}
+.btn.danger{color:var(--red)}
+.btn.block{width:100%}
+.fab{position:fixed;left:max(16px,calc(50% - 264px));bottom:calc(84px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:28px;box-shadow:0 4px 14px #0004;cursor:pointer}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;max-width:112px;border:0;background:none;padding:8px 0 9px;font-size:.78rem;color:var(--mute);cursor:pointer}
+nav button b{display:block;font-size:1.3rem;line-height:1.3;font-weight:400}
+nav button.on{color:var(--pri);font-weight:700}
+.week{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}
+.week button{flex:0 0 auto;width:62px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 0;cursor:pointer;font-size:.8rem}
+.week button b{display:block;font-size:1.15rem}
+.week button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.week i{display:block;height:6px;font-style:normal;font-size:.6rem;line-height:6px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.05rem}
+.bar{height:7px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri)}
+label{display:block;margin:10px 0 3px;font-size:.88rem;color:var(--mute)}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:64px}
+.days{display:flex;flex-wrap:wrap;gap:6px}
+.days label{margin:0;display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;color:var(--ink);cursor:pointer}
+.days input{width:auto}
+.ck{display:flex;align-items:center;gap:8px;color:var(--ink);margin-top:12px}.ck input{width:auto}
+.ov{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:10}
+.ov.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 4px;font-size:1.2rem}
+.att{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.att .nm{flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 9px;font-size:.84rem;cursor:pointer}
+.seg button.p.on{background:var(--pri);color:#fff}.seg button.a.on{background:var(--red);color:#fff}.seg button.e.on{background:var(--amb);color:#fff}
+.seg button.on{background:var(--pri);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mute);font-weight:400;font-size:.8rem}
+.num{text-align:left;white-space:nowrap}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:.9rem;z-index:20;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+h4{margin:16px 0 4px;font-size:.95rem}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:4px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="ov" id="ov1" onclick="if(event.target===this)closeSheet(1)"><div class="sheet" id="sh1"></div></div>
+<div class="ov" id="ov2" onclick="if(event.target===this)closeSheet(2)"><div class="sheet" id="sh2"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(this)">
+<script>
+"use strict";
+const SURAH_NAMES="الفاتحة|البقرة|آل عمران|النساء|المائدة|الأنعام|الأعراف|الأنفال|التوبة|يونس|هود|يوسف|الرعد|إبراهيم|الحجر|النحل|الإسراء|الكهف|مريم|طه|الأنبياء|الحج|المؤمنون|النور|الفرقان|الشعراء|النمل|القصص|العنكبوت|الروم|لقمان|السجدة|الأحزاب|سبأ|فاطر|يس|الصافات|ص|الزمر|غافر|فصلت|الشورى|الزخرف|الدخان|الجاثية|الأحقاف|محمد|الفتح|الحجرات|ق|الذاريات|الطور|النجم|القمر|الرحمن|الواقعة|الحديد|المجادلة|الحشر|الممتحنة|الصف|الجمعة|المنافقون|التغابن|الطلاق|التحريم|الملك|القلم|الحاقة|المعارج|نوح|الجن|المزمل|المدثر|القيامة|الإنسان|المرسلات|النبأ|النازعات|عبس|التكوير|الانفطار|المطففين|الانشقاق|البروج|الطارق|الأعلى|الغاشية|الفجر|البلد|الشمس|الليل|الضحى|الشرح|التين|العلق|القدر|البينة|الزلزلة|العاديات|القارعة|التكاثر|العصر|الهمزة|الفيل|قريش|الماعون|الكوثر|الكافرون|النصر|المسد|الإخلاص|الفلق|الناس".split("|");
+const SURAH_AYAT=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+const TOTAL_AYAT=6236;
+const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const TYPES={quran:"تحفيظ قرآن",arabic:"تأسيس لغة عربية",other:"أخرى"};
+const PRICING={student_month:"اشتراك شهري لكل طالب",student_session:"سعر الجلسة لكل طالب",group_month:"مبلغ شهري للحلقة كاملة"};
+const GRADES=["ممتاز","جيد جداً","جيد","يحتاج إعادة"];
+const SKILLS=["الحروف الهجائية","الحركات القصيرة","التنوين","المدود","السكون والشدّة","قراءة الكلمات","قراءة الجمل","الإملاء","الخط"];
+const COLORS=["#0f5a47","#b8892b","#3b6fb6","#a2457a","#5f7d2f","#c0612b","#5b5bb0","#2e8a8a"];
+const KEY="daftar-halaqat-v1";
+
+// ---------- state ----------
+const blank=()=>({settings:{currency:"ر.ع",teacher:"",chargeAbsent:true},groups:[],students:[],sessions:[],memo:[],payments:[]});
+let S=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s){const b=blank();return Object.assign(b,s,{settings:Object.assign(b.settings,s.settings||{})})}}catch(e){}return blank()})();
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pdate=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=pdate(s);d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date());
+const monthOf=s=>s.slice(0,7);
+const monthLabel=m=>{const[y,mm]=m.split("-").map(Number);return MONTHS[mm-1]+" "+y};
+const shiftMonth=(m,n)=>{const[y,mm]=m.split("-").map(Number);const d=new Date(y,mm-1+n,1);return `${d.getFullYear()}-${pad(d.getMonth()+1)}`};
+const dateLabel=s=>{const d=pdate(s);return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`};
+const hijri=s=>{try{return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"}).format(pdate(s))}catch(e){return""}};
+const fmtT=t=>{if(!t)return"";let[h,m]=t.split(":").map(Number);const p=h<12?"ص":"م";h=h%12||12;return `${h}:${pad(m)} ${p}`};
+const endT=(t,dur)=>{if(!t)return"";let[h,m]=t.split(":").map(Number);const x=h*60+m+(+dur||60);return `${pad(Math.floor(x/60)%24)}:${pad(x%60)}`};
+const r3=n=>Math.round((+n||0)*1000)/1000;
+const money=n=>r3(n).toLocaleString("en",{maximumFractionDigits:3})+" "+esc(S.settings.currency);
+const G=id=>S.groups.find(g=>g.id===id);
+const ST=id=>S.students.find(s=>s.id===id);
+const studentsOf=gid=>S.students.filter(s=>s.groupId===gid&&s.active!==false).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+const sessionAt=(gid,date)=>S.sessions.find(x=>x.groupId===gid&&x.date===date);
+const gColor=g=>g.color||COLORS[S.groups.indexOf(g)%COLORS.length];
+
+function occurrences(date){
+  const dow=pdate(date).getDay();
+  const list=S.groups.filter(g=>(g.days||[]).includes(dow)&&(!g.start||g.start<=date)).map(g=>({g,date,time:g.time,s:sessionAt(g.id,date)}));
+  S.sessions.filter(x=>x.date===date&&!list.some(o=>o.g.id===x.groupId)).forEach(x=>{const g=G(x.groupId);if(g)list.push({g,date,time:x.time||g.time,s:x,extra:true})});
+  return list.sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+}
+const heldIn=(gid,month)=>S.sessions.filter(x=>x.groupId===gid&&x.date.startsWith(month)&&x.status==="held");
+const priceOf=(st,g)=>(st.price!==undefined&&st.price!==null&&st.price!=="")?+st.price:(+g.price||0);
+function dueFor(st,month){
+  const g=G(st.groupId);if(!g)return{due:0,present:0,held:0,absent:0,excused:0};
+  const held=heldIn(g.id,month);let present=0,absent=0,excused=0;
+  held.forEach(x=>{const a=x.att&&x.att[st.id];if(a==="p")present++;else if(a==="a")absent++;else if(a==="e")excused++});
+  let due=0;
+  if(g.pricing==="student_session")due=(present+(S.settings.chargeAbsent?absent:0))*priceOf(st,g);
+  else if(g.pricing==="group_month"){const n=studentsOf(g.id).length||1;due=(st.price!==undefined&&st.price!==null&&st.price!=="")?+st.price:(+g.price||0)/n}
+  else due=priceOf(st,g);
+  if(st.joined&&st.joined.slice(0,7)>month)due=0;
+  return{due:r3(due),present,absent,excused,held:held.length};
+}
+const paidFor=(sid,month)=>r3(S.payments.filter(p=>p.studentId===sid&&p.month===month).reduce((a,p)=>a+(+p.amount||0),0));
+function quranProgress(sid){
+  const m={};
+  S.memo.filter(e=>e.studentId===sid&&e.kind==="new"&&e.grade!=="يحتاج إعادة"&&e.surah).forEach(e=>{
+    const s=+e.surah,c=SURAH_AYAT[s-1];const f=Math.max(1,+e.from||1),t=Math.min(c,+e.to||c);
+    (m[s]=m[s]||new Set());for(let i=f;i<=t;i++)m[s].add(i);
+  });return m;
+}
+const memoText=e=>e.kind==="skill"?`مهارة: ${esc(e.skill||"")}`:`${e.kind==="new"?"حفظ":"مراجعة"}: ${esc(SURAH_NAMES[(+e.surah||1)-1])} ${e.from||""}${e.to?"–"+e.to:""}`;
+
+// ---------- UI shell ----------
+let view=new URLSearchParams(location.search).get("v")||"today";
+let selDate=today(),feeMonth=monthOf(today()),stuQuery="",stuGroup="";
+let draft=null,installEvt=null;
+const NAV=[["today","📅","اليوم"],["groups","👥","الحلقات"],["students","🧑‍🎓","الطلاب"],["fees","💰","الحساب"],["more","⚙️","المزيد"]];
+function go(v){view=v;history.replaceState(null,"","?v="+v);render();scrollTo(0,0)}
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1900)}
+function openSheet(n,html){document.getElementById("sh"+n).innerHTML=html;document.getElementById("ov"+n).classList.add("on");document.getElementById("sh"+n).scrollTop=0}
+function closeSheet(n){document.getElementById("ov"+n).classList.remove("on")}
+function render(){
+  const V={today:vToday,groups:vGroups,students:vStudents,fees:vFees,more:vMore}[view]||vToday;
+  document.getElementById("app").innerHTML=V()+`<nav>${NAV.map(([k,i,t])=>`<button class="${view===k?"on":""}" onclick="go('${k}')"><b>${i}</b>${t}</button>`).join("")}</nav>`;
+}
+
+// ---------- Today ----------
+function vToday(){
+  const t=today();
+  let wk="";for(let i=-1;i<7;i++){const d=addDays(t,i),n=occurrences(d).length,dd=pdate(d);
+    wk+=`<button class="${d===selDate?"on":""}" onclick="selDate='${d}';render()">${i===0?"اليوم":DAYS[dd.getDay()]}<b>${dd.getDate()}</b><i>${n?"●".repeat(Math.min(n,4)):""}</i></button>`}
+  const occ=occurrences(selDate);
+  const hr=new Date().getHours();
+  let body;
+  if(!S.groups.length)body=`<div class="empty">لا توجد حلقات بعد.<br><br><button class="btn pri" onclick="groupForm()">أضف أول حلقة أو درس</button></div>`;
+  else if(!occ.length)body=`<div class="empty">لا مواعيد في هذا اليوم 🌿</div>`;
+  else body=occ.map(o=>{
+    const n=studentsOf(o.g.id).length,s=o.s;
+    let st=`<span class="chip gray">لم تُسجَّل</span>`;
+    if(s&&s.status==="held"){const p=Object.values(s.att||{}).filter(a=>a==="p").length;st=`<span class="chip">تمت · حضر ${p}/${n}</span>`}
+    else if(s&&s.status==="cancelled")st=`<span class="chip red">أُلغيت</span>`;
+    const mh=heldIn(o.g.id,monthOf(selDate)).length;
+    return `<div class="card tap" onclick="openSession('${o.g.id}','${o.date}')" style="border-right:5px solid ${gColor(o.g)}">
+      <div class="row"><div class="time">${fmtT(o.time)}</div><div class="sp"><h3>${esc(o.g.name)}</h3>
+      <div class="mute">${TYPES[o.g.type]||""} · ${n} طالب · حتى ${fmtT(endT(o.time,o.g.duration))}${o.extra?" · تعويض":""}</div></div></div>
+      <div class="row" style="margin-top:6px">${st}<span class="sp"></span><span class="mute">جلسات الشهر ${mh}/${o.g.perMonth||8}</span></div></div>`}).join("");
+  return `<div class="top"><div class="row"><div class="sp"><h1>${hr<12?"صباح الخير":"مساء الخير"}${S.settings.teacher?" يا "+esc(S.settings.teacher):""}</h1>
+    <div class="sub">${dateLabel(selDate)} · ${hijri(selDate)}</div></div>
+    <button class="btn sm" onclick="makeupForm()">+ جلسة تعويض</button></div></div>
+    ${installEvt?`<div class="card row"><span class="sp">ثبّت التطبيق على شاشة الموبايل</span><button class="btn pri sm" onclick="doInstall()">تثبيت</button></div>`:""}
+    <div class="week">${wk}</div>${body}`;
+}
+
+// ---------- Session sheet ----------
+function openSession(gid,date){
+  const g=G(gid),s=sessionAt(gid,date);
+  draft=s?JSON.parse(JSON.stringify(s)):{id:uid(),groupId:gid,date,time:g.time,status:"held",att:{},notes:""};
+  studentsOf(gid).forEach(st=>{if(!draft.att[st.id])draft.att[st.id]="p"});
+  draft._new=!s;drawSession();
+}
+function drawSession(){
+  const g=G(draft.groupId),list=studentsOf(g.id);
+  const rows=list.length?list.map(st=>{const a=draft.att[st.id];return `<div class="att"><div class="nm">${esc(st.name)}</div>
+    <div class="seg">${[["p","حاضر"],["a","غائب"],["e","بعذر"]].map(([k,t])=>`<button class="${k}${a===k?" on":""}" onclick="draft.att['${st.id}']='${k}';drawSession()">${t}</button>`).join("")}</div>
+    ${g.type!=="other"?`<button class="btn sm" onclick="memoForm('${st.id}','${draft.date}')">📖</button>`:""}</div>`}).join(""):`<div class="empty">لا يوجد طلاب في هذه الحلقة. أضفهم من «الطلاب».</div>`;
+  const memoToday=S.memo.filter(e=>e.date===draft.date&&list.some(s=>s.id===e.studentId));
+  openSheet(1,`<h2>${esc(g.name)}</h2><div class="mute">${dateLabel(draft.date)} · ${fmtT(draft.time)}</div>
+    <label>حالة الجلسة</label><div class="seg" style="display:inline-flex">
+    ${[["held","تمت"],["cancelled","أُلغيت"]].map(([k,t])=>`<button class="${draft.status===k?"on":""}" onclick="draft.status='${k}';drawSession()">${t}</button>`).join("")}</div>
+    ${draft.status==="held"?`<h4>الحضور ${g.type!=="other"?"· 📖 لتسجيل الحفظ":""}</h4>${rows}`:""}
+    ${memoToday.length?`<h4>المسجّل اليوم</h4>${memoToday.map(e=>`<div class="mute">• ${esc(ST(e.studentId)?.name)}: ${memoText(e)} — ${esc(e.grade||"")}</div>`).join("")}`:""}
+    <label>ملاحظات الجلسة</label><textarea id="sNotes">${esc(draft.notes)}</textarea>
+    <div class="row" style="margin-top:14px"><button class="btn pri sp" onclick="saveSession()">حفظ</button>
+    ${draft._new?"":`<button class="btn danger" onclick="delSession()">حذف</button>`}<button class="btn" onclick="closeSheet(1)">إغلاق</button></div>`);
+}
+function saveSession(){
+  draft.notes=document.getElementById("sNotes").value;const d=Object.assign({},draft);delete d._new;
+  const i=S.sessions.findIndex(x=>x.id===d.id);if(i>=0)S.sessions[i]=d;else S.sessions.push(d);
+  save();closeSheet(1);render();toast("تم حفظ الجلسة ✓");
+}
+function delSession(){if(!confirm("حذف تسجيل هذه الجلسة؟"))return;S.sessions=S.sessions.filter(x=>x.id!==draft.id);save();closeSheet(1);render()}
+function makeupForm(){
+  if(!S.groups.length)return groupForm();
+  openSheet(1,`<h2>جلسة تعويض / إضافية</h2>
+    <label>الحلقة</label><select id="mg">${S.groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select>
+    <label>التاريخ</label><input type="date" id="md" value="${selDate}">
+    <label>الوقت</label><input type="time" id="mt" value="16:00">
+    <div class="row" style="margin-top:14px"><button class="btn pri sp" onclick="(()=>{const g=document.getElementById('mg').value,d=document.getElementById('md').value,t=document.getElementById('mt').value;if(!d)return;openSession(g,d);draft.time=t;draft.makeup=true;drawSession()})()">متابعة</button><button class="btn" onclick="closeSheet(1)">إلغاء</button></div>`);
+}
+
+// ---------- Memo ----------
+function memoForm(sid,date){
+  const st=ST(sid),g=G(st.groupId),isQ=!g||g.type!=="arabic";
+  const last=S.memo.filter(e=>e.studentId===sid&&e.kind==="new").sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const sOpt=SURAH_NAMES.map((n,i)=>`<option value="${i+1}" ${last&&+last.surah===i+1?"selected":""}>${i+1}. ${n} (${SURAH_AYAT[i]})</option>`).join("");
+  const nextFrom=last&&+last.to<SURAH_AYAT[last.surah-1]?+last.to+1:1;
+  openSheet(2,`<h2>تسجيل ${isQ?"حفظ":"مهارة"} — ${esc(st.name)}</h2><div class="mute">${dateLabel(date)}</div>
+    <label>النوع</label><select id="mk" onchange="document.getElementById('qBox').style.display=this.value==='skill'?'none':'';document.getElementById('kBox').style.display=this.value==='skill'?'':'none'">
+      ${isQ?`<option value="new">حفظ جديد</option><option value="rev">مراجعة</option><option value="skill">مهارة / تلاوة</option>`:`<option value="skill">مهارة</option><option value="new">حفظ قرآن</option>`}</select>
+    <div id="qBox" style="${isQ?"":"display:none"}"><label>السورة</label><select id="ms" onchange="document.getElementById('mto').value=SURAH_AYAT[this.value-1];document.getElementById('mfrom').value=1">${sOpt}</select>
+      <div class="row"><div class="sp"><label>من آية</label><input type="number" id="mfrom" min="1" value="${nextFrom}"></div><div class="sp"><label>إلى آية</label><input type="number" id="mto" min="1" value="${last?SURAH_AYAT[last.surah-1]:7}"></div></div></div>
+    <div id="kBox" style="${isQ?"display:none":""}"><label>المهارة</label><input id="msk" list="skl" placeholder="مثال: المدود"><datalist id="skl">${SKILLS.map(s=>`<option value="${s}">`).join("")}</datalist></div>
+    <label>التقدير</label><div class="seg" id="mgr" style="display:inline-flex">${GRADES.map((x,i)=>`<button class="${i===0?"on":""}" onclick="[...this.parentNode.children].forEach(b=>b.classList.remove('on'));this.classList.add('on')">${x}</button>`).join("")}</div>
+    <label>ملاحظة</label><input id="mn" placeholder="اختياري">
+    <div class="row" style="margin-top:14px"><button class="btn pri sp" onclick="saveMemo('${sid}','${date}')">حفظ</button><button class="btn" onclick="closeSheet(2)">إلغاء</button></div>`);
+}
+function saveMemo(sid,date){
+  const k=document.getElementById("mk").value,e={id:uid(),studentId:sid,date,kind:k,grade:document.querySelector("#mgr .on").textContent,notes:document.getElementById("mn").value};
+  if(k==="skill")e.skill=document.getElementById("msk").value.trim();
+  else{e.surah=+document.getElementById("ms").value;const c=SURAH_AYAT[e.surah-1];e.from=Math.min(c,Math.max(1,+document.getElementById("mfrom").value||1));e.to=Math.min(c,Math.max(e.from,+document.getElementById("mto").value||c))}
+  S.memo.push(e);save();closeSheet(2);toast("تم التسجيل ✓");
+  if(document.getElementById("ov1").classList.contains("on")){if(draft&&draft.date===date)drawSession();else openStudent(sid)}
+}
+function delMemo(id,sid){if(!confirm("حذف هذا التسجيل؟"))return;S.memo=S.memo.filter(e=>e.id!==id);save();openStudent(sid)}
+
+// ---------- Groups ----------
+function vGroups(){
+  const m=monthOf(today());
+  return `<div class="top"><h1>الحلقات والدروس</h1><div class="sub">${S.groups.length} حلقة · ${S.students.filter(s=>s.active!==false).length} طالب</div></div>`+
+  (S.groups.length?S.groups.map(g=>{const n=studentsOf(g.id).length,h=heldIn(g.id,m).length,pm=+g.perMonth||8;
+    return `<div class="card tap" onclick="groupForm('${g.id}')" style="border-right:5px solid ${gColor(g)}"><div class="row"><h3 class="sp">${esc(g.name)}</h3><span class="chip">${TYPES[g.type]}</span></div>
+    <div class="mute">${(g.days||[]).map(d=>DAYS[d]).join("، ")||"بدون أيام ثابتة"} · ${fmtT(g.time)} · ${g.duration||60} دقيقة</div>
+    <div class="mute">${n} طالب · ${PRICING[g.pricing]}: ${money(g.price)}</div>
+    <div class="row" style="margin-top:6px"><div class="bar sp"><i style="width:${Math.min(100,h/pm*100)}%"></i></div><span class="mute">${h}/${pm} هذا الشهر</span></div></div>`}).join(""):`<div class="empty">أضف حلقتك الأولى بالزر +</div>`)+
+  `<button class="fab" onclick="groupForm()">+</button>`;
+}
+function groupForm(id){
+  const g=id?G(id):{name:"",type:"quran",days:[],time:"16:00",duration:60,perMonth:8,pricing:"student_month",price:""};
+  openSheet(1,`<h2>${id?"تعديل الحلقة":"حلقة / درس جديد"}</h2>
+    <label>الاسم</label><input id="gn" value="${esc(g.name)}" placeholder="مثال: حلقة الفجر — جزء عمّ">
+    <label>النوع</label><select id="gt">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${g.type===k?"selected":""}>${t}</option>`).join("")}</select>
+    <label>أيام الأسبوع</label><div class="days">${DAYS.map((d,i)=>`<label><input type="checkbox" value="${i}" ${(g.days||[]).includes(i)?"checked":""}>${d}</label>`).join("")}</div>
+    <div class="row"><div class="sp"><label>الوقت</label><input type="time" id="gtm" value="${g.time||""}"></div><div class="sp"><label>المدة (دقيقة)</label><input type="number" id="gd" value="${g.duration||60}"></div></div>
+    <label>عدد الجلسات في الشهر</label><input type="number" id="gpm" value="${g.perMonth||8}">
+    <label>نظام الأجر</label><select id="gp">${Object.entries(PRICING).map(([k,t])=>`<option value="${k}" ${g.pricing===k?"selected":""}>${t}</option>`).join("")}</select>
+    <label>المبلغ (${esc(S.settings.currency)})</label><input type="number" step="0.001" id="gpr" value="${g.price??""}">
+    <div class="mute" style="margin-top:4px">يمكن تحديد سعر خاص لأي طالب من ملفه.</div>
+    <div class="row" style="margin-top:14px"><button class="btn pri sp" onclick="saveGroup('${id||""}')">حفظ</button>
+    ${id?`<button class="btn danger" onclick="delGroup('${id}')">حذف</button>`:""}<button class="btn" onclick="closeSheet(1)">إلغاء</button></div>`);
+}
+function saveGroup(id){
+  const v=x=>document.getElementById(x).value;const name=v("gn").trim();if(!name)return toast("اكتب اسم الحلقة");
+  const o={name,type:v("gt"),days:[...document.querySelectorAll(".days input:checked")].map(x=>+x.value),time:v("gtm"),duration:+v("gd")||60,perMonth:+v("gpm")||8,pricing:v("gp"),price:+v("gpr")||0};
+  if(id)Object.assign(G(id),o);else S.groups.push(Object.assign({id:uid(),start:today()},o));
+  save();closeSheet(1);render();toast("تم الحفظ ✓");
+}
+function delGroup(id){
+  const n=S.students.filter(s=>s.groupId===id).length;
+  if(!confirm(n?`في الحلقة ${n} طالب. سيبقى الطلاب وسجلاتهم لكن بدون حلقة. هل تريد الحذف؟`:"حذف الحلقة؟"))return;
+  S.groups=S.groups.filter(g=>g.id!==id);S.students.forEach(s=>{if(s.groupId===id)s.groupId=""});save();closeSheet(1);render();
+}
+
+// ---------- Students ----------
+function vStudents(){
+  const q=stuQuery.trim();
+  const list=S.students.filter(s=>(!q||s.name.includes(q)||(s.parentName||"").includes(q))&&(!stuGroup||s.groupId===stuGroup)).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  const m=monthOf(today());
+  return `<div class="top"><h1>الطلاب وأولياء الأمور</h1></div>
+   <div class="row"><input class="sp" placeholder="بحث بالاسم…" value="${esc(stuQuery)}" oninput="stuQuery=this.value;clearTimeout(window._q);window._q=setTimeout(()=>{render();const i=document.querySelector('.top+.row input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)">
+   <select style="width:42%" onchange="stuGroup=this.value;render()"><option value="">كل الحلقات</option>${S.groups.map(g=>`<option value="${g.id}" ${stuGroup===g.id?"selected":""}>${esc(g.name)}</option>`).join("")}</select></div>`+
+   (list.length?list.map(s=>{const g=G(s.groupId),d=dueFor(s,m),rem=r3(d.due-paidFor(s.id,m));
+     return `<div class="card tap" onclick="openStudent('${s.id}')"><div class="row"><h3 class="sp">${esc(s.name)}${s.active===false?' <span class="chip gray">متوقف</span>':""}</h3>${rem>0?`<span class="chip amb">متبقٍ ${money(rem)}</span>`:d.due>0?`<span class="chip">مدفوع</span>`:""}</div>
+     <div class="mute">${g?`<span class="dot" style="background:${gColor(g)}"></span>${esc(g.name)}`:"بدون حلقة"}${s.parentName?" · وليّ الأمر: "+esc(s.parentName):""} · حضور الشهر ${d.present}/${d.held}</div></div>`}).join(""):`<div class="empty">${S.students.length?"لا نتائج":"أضف طلابك بالزر +"}</div>`)+
+   `<button class="fab" onclick="studentForm()">+</button>`;
+}
+function studentForm(id){
+  if(!S.groups.length&&!id){toast("أضف حلقة أولاً");return groupForm()}
+  const s=id?ST(id):{name:"",groupId:stuGroup||(S.groups[0]||{}).id,parentName:"",parentPhone:"",price:"",joined:today(),notes:"",active:true};
+  openSheet(1,`<h2>${id?"تعديل بيانات الطالب":"طالب جديد"}</h2>
+    <label>اسم الطالب</label><input id="sn" value="${esc(s.name)}">
+    <label>الحلقة</label><select id="sg"><option value="">— بدون —</option>${S.groups.map(g=>`<option value="${g.id}" ${s.groupId===g.id?"selected":""}>${esc(g.name)}</option>`).join("")}</select>
+    <label>اسم وليّ الأمر</label><input id="sp" value="${esc(s.parentName)}">
+    <label>رقم وليّ الأمر (واتساب، بالصيغة الدولية)</label><input id="sph" type="tel" dir="ltr" value="${esc(s.parentPhone)}" placeholder="9689xxxxxxx">
+    <label>سعر خاص لهذا الطالب (اتركه فارغاً لسعر الحلقة)</label><input id="spr" type="number" step="0.001" value="${s.price??""}">
+    <label>تاريخ الالتحاق</label><input id="sj" type="date" value="${s.joined||""}">
+    <label>ملاحظات</label><textarea id="sno">${esc(s.notes)}</textarea>
+    <label class="ck"><input type="checkbox" id="sa" ${s.active!==false?"checked":""}> الطالب مستمر (أزل العلامة إذا توقف)</label>
+    <div class="row" style="margin-top:14px"><button class="btn pri sp" onclick="saveStudent('${id||""}')">حفظ</button>
+    ${id?`<button class="btn danger" onclick="delStudent('${id}')">حذف</button>`:""}<button class="btn" onclick="${id?`openStudent('${id}')`:"closeSheet(1)"}">إلغاء</button></div>`);
+}
+function saveStudent(id){
+  const v=x=>document.getElementById(x).value;const name=v("sn").trim();if(!name)return toast("اكتب اسم الطالب");
+  const o={name,groupId:v("sg"),parentName:v("sp").trim(),parentPhone:v("sph").replace(/[^\d+]/g,""),price:v("spr")===""?"":+v("spr"),joined:v("sj"),notes:v("sno"),active:document.getElementById("sa").checked};
+  if(id){Object.assign(ST(id),o);save();render();openStudent(id)}else{const n=Object.assign({id:uid()},o);S.students.push(n);save();render();openStudent(n.id)}
+  toast("تم الحفظ ✓");
+}
+function delStudent(id){if(!confirm("حذف الطالب وكل سجلاته (الحفظ والمدفوعات)؟ لا يمكن التراجع."))return;
+  S.students=S.students.filter(s=>s.id!==id);S.memo=S.memo.filter(e=>e.studentId!==id);S.payments=S.payments.filter(p=>p.studentId!==id);
+  S.sessions.forEach(x=>{if(x.att)delete x.att[id]});save();closeSheet(1);render()}
+function openStudent(id){
+  const s=ST(id),g=G(s.groupId),m=monthOf(today()),d=dueFor(s,m),paid=paidFor(id,m);
+  const memo=S.memo.filter(e=>e.studentId===id).sort((a,b)=>b.date.localeCompare(a.date));
+  const prog=quranProgress(id),ayat=Object.values(prog).reduce((a,x)=>a+x.size,0);
+  const full=Object.entries(prog).filter(([k,v])=>v.size===SURAH_AYAT[k-1]).length;
+  const progHtml=Object.keys(prog).length?`<h4>تقدّم الحفظ: ${ayat} آية · ${full} سورة كاملة · ${(ayat/TOTAL_AYAT*100).toFixed(1)}% من القرآن</h4>`+
+    Object.entries(prog).sort((a,b)=>b[0]-a[0]).map(([k,v])=>{const c=SURAH_AYAT[k-1];return `<div class="row" style="margin:5px 0"><span style="min-width:96px">${SURAH_NAMES[k-1]}</span><div class="bar sp"><i style="width:${v.size/c*100}%"></i></div><span class="mute" style="min-width:54px;text-align:left">${v.size}/${c}</span></div>`}).join(""):"";
+  const att=S.sessions.filter(x=>x.groupId===s.groupId&&x.status==="held"&&x.att&&x.att[id]).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+  const pays=S.payments.filter(p=>p.studentId===id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+  openSheet(1,`<div class="row"><div class="sp"><h2>${esc(s.name)}</h2><div class="mute">${g?esc(g.name):"بدون حلقة"}${s.parentName?" · وليّ الأمر: "+esc(s.parentName):""}</div></div><button class="btn sm" onclick="studentForm('${id}')">تعديل</button></div>
+    <div class="row" style="margin:12px 0;flex-wrap:wrap">
+      <button class="btn sm pri" onclick="memoForm('${id}','${today()}')">📖 تسجيل حفظ</button>
+      ${s.parentPhone?`<button class="btn sm" onclick="waReport('${id}')">💬 تقرير لوليّ الأمر</button><a class="btn sm" href="tel:${esc(s.parentPhone)}" style="text-decoration:none">📞 اتصال</a>`:`<span class="mute">أضف رقم وليّ الأمر لإرسال التقارير</span>`}
+      <button class="btn sm" onclick="payForm('${id}','${m}')">💰 دفعة</button></div>
+    <div class="stat"><div><b>${d.present}/${d.held}</b><span class="mute">حضور ${MONTHS[+m.slice(5)-1]}</span></div><div><b>${money(d.due)}</b><span class="mute">المستحق</span></div><div><b>${money(r3(d.due-paid))}</b><span class="mute">المتبقي</span></div></div>
+    ${progHtml}
+    <h4>سجل الحفظ والمهارات</h4>${memo.length?memo.slice(0,15).map(e=>`<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0"><div class="sp">${memoText(e)} <span class="chip ${e.grade==="يحتاج إعادة"?"red":""}">${esc(e.grade)}</span><div class="mute">${dateLabel(e.date)}${e.notes?" · "+esc(e.notes):""}</div></div><button class="btn sm danger" onclick="delMemo('${e.id}','${id}')">✕</button></div>`).join(""):`<div class="mute">لا يوجد تسجيلات بعد.</div>`}
+    <h4>آخر الجلسات</h4>${att.length?att.map(x=>`<div class="mute">• ${dateLabel(x.date)}: ${{p:"حاضر",a:"غائب",e:"غائب بعذر"}[x.att[id]]}</div>`).join(""):`<div class="mute">لا يوجد.</div>`}
+    <h4>المدفوعات</h4>${pays.length?pays.map(p=>`<div class="row mute"><span class="sp">• ${money(p.amount)} عن ${monthLabel(p.month)} · استُلمت ${dateLabel(p.date)}${p.note?" · "+esc(p.note):""}</span><button class="btn sm danger" onclick="delPay('${p.id}','${id}')">✕</button></div>`).join(""):`<div class="mute">لا يوجد.</div>`}
+    ${s.notes?`<h4>ملاحظات</h4><div class="mute">${esc(s.notes)}</div>`:""}
+    <button class="btn block" style="margin-top:16px" onclick="closeSheet(1)">إغلاق</button>`);
+}
+function waReport(id){
+  const s=ST(id),m=monthOf(today()),d=dueFor(s,m),paid=paidFor(id,m),rem=r3(d.due-paid);
+  const recent=S.memo.filter(e=>e.studentId===id&&e.date.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date)).slice(-5)
+    .map(e=>"• "+memoText(e).replace(/&[^;]+;/g,"")+" ("+e.grade+")");
+  const t=[`السلام عليكم ورحمة الله وبركاته${s.parentName?" أ/ "+s.parentName:""}`,`تقرير الطالب/ـة ${s.name} لشهر ${monthLabel(m)}:`,
+    `- الحضور: ${d.present} من ${d.held} جلسات${d.absent?` (غياب ${d.absent})`:""}`,
+    recent.length?"- الحفظ والإنجاز:\n"+recent.join("\n"):"",
+    d.due?`- المستحق: ${r3(d.due)} ${S.settings.currency}، المدفوع: ${paid}، المتبقي: ${rem}`:"",
+    `جزاكم الله خيراً${S.settings.teacher?"\n"+S.settings.teacher:""}`].filter(Boolean).join("\n");
+  window.open("https://wa.me/"+s.parentPhone.replace(/\D/g,"")+"?text="+encodeURIComponent(t),"_blank");
+}
+
+// ---------- Fees ----------
+function vFees(){
+  const m=feeMonth;let tDue=0,tPaid=0,tSess=0;
+  const blocks=S.groups.map(g=>{
+    const list=studentsOf(g.id),h=heldIn(g.id,m).length;tSess+=h;
+    let gd=0,gp=0;
+    const rows=list.map(s=>{const d=dueFor(s,m),p=paidFor(s.id,m);gd+=d.due;gp+=p;const rem=r3(d.due-p);
+      return `<tr><td>${esc(s.name)}<div class="mute">${d.present}/${d.held} حضور</div></td><td class="num">${money(d.due)}</td><td class="num">${money(p)}</td>
+      <td class="num">${rem>0?`<button class="btn sm" onclick="payForm('${s.id}','${m}')">${money(rem)}</button>`:"✓"}</td></tr>`}).join("");
+    tDue+=gd;tPaid+=gp;
+    return `<div class="card"><div class="row"><h3 class="sp"><span class="dot" style="background:${gColor(g)}"></span>${esc(g.name)}</h3><span class="mute">${h}/${g.perMonth||8} جلسة</span></div>
+     <div class="mute">${PRICING[g.pricing]}: ${money(g.price)}</div>
+     ${list.length?`<table><tr><th>الطالب</th><th class="num">المستحق</th><th class="num">المدفوع</th><th class="num">المتبقي</th></tr>${rows}
+     <tr><td><b>المجموع</b></td><td class="num"><b>${money(gd)}</b></td><td class="num"><b>${money(gp)}</b></td><td class="num"><b>${money(r3(gd-gp))}</b></td></tr></table>`:`<div class="mute">لا طلاب.</div>`}</div>`}).join("");
+  return `<div class="top"><h1>الحساب والأجور</h1></div>
+   <div class="row" style="margin-bottom:10px"><button class="btn sm" onclick="feeMonth=shiftMonth(feeMonth,-1);render()">→ السابق</button><b class="sp" style="text-align:center">${monthLabel(m)}</b><button class="btn sm" onclick="feeMonth=shiftMonth(feeMonth,1);render()">التالي ←</button></div>
+   <div class="stat"><div><b>${money(tDue)}</b><span class="mute">المستحق</span></div><div><b>${money(tPaid)}</b><span class="mute">المحصّل</span></div><div><b>${money(r3(tDue-tPaid))}</b><span class="mute">المتبقي</span></div></div>
+   <div class="card row"><span class="sp">الجلسات المنفّذة هذا الشهر</span><b>${tSess}</b><span class="mute">جلسة · ${tSess} ساعة تقريباً</span></div>
+   ${blocks||`<div class="empty">لا توجد حلقات.</div>`}
+   <div class="mute" style="padding:4px 2px">نظام «سعر الجلسة» يحسب الحضور${S.settings.chargeAbsent?" والغياب بلا عذر":" فقط"}، ويمكن تغييره من «المزيد».</div>`;
+}
+function payForm(sid,m){
+  const s=ST(sid),d=dueFor(s,m),rem=r3(d.due-paidFor(sid,m));
+  openSheet(2,`<h2>تسجيل دفعة — ${esc(s.name)}</h2>
+   <label>عن شهر</label><input type="month" id="pm" value="${m}">
+   <label>المبلغ (${esc(S.settings.currency)})</label><input type="number" step="0.001" id="pa" value="${rem>0?rem:""}">
+   <label>تاريخ الاستلام</label><input type="date" id="pd" value="${today()}">
+   <label>ملاحظة</label><input id="pn" placeholder="نقداً / تحويل…">
+   <div class="row" style="margin-top:14px"><button class="btn pri sp" onclick="savePay('${sid}')">حفظ</button><button class="btn" onclick="closeSheet(2)">إلغاء</button></div>`);
+}
+function savePay(sid){
+  const a=+document.getElementById("pa").value;if(!a)return toast("اكتب المبلغ");
+  S.payments.push({id:uid(),studentId:sid,month:document.getElementById("pm").value,amount:a,date:document.getElementById("pd").value,note:document.getElementById("pn").value});
+  save();closeSheet(2);render();if(document.getElementById("ov1").classList.contains("on"))openStudent(sid);toast("تم تسجيل الدفعة ✓");
+}
+function delPay(id,sid){if(!confirm("حذف هذه الدفعة؟"))return;S.payments=S.payments.filter(p=>p.id!==id);save();render();openStudent(sid)}
+
+// ---------- More ----------
+function vMore(){
+  const st=S.settings;
+  return `<div class="top"><h1>المزيد</h1></div>
+  <div class="card"><h3>📲 على شاشة الموبايل</h3>
+   <div class="mute">ثبّت التطبيق لتظهر أيقونته على الشاشة وتفتح مباشرة على مواعيد اليوم. ${installEvt?"":"على أندرويد: قائمة المتصفح ⋮ ثم «إضافة إلى الشاشة الرئيسية». على آيفون: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»."}</div>
+   ${installEvt?`<button class="btn pri" style="margin-top:8px" onclick="doInstall()">تثبيت التطبيق</button>`:""}
+   <div class="mute" style="margin-top:10px">ولتظهر المواعيد نفسها على الشاشة: صدّرها إلى تقويم الموبايل ثم أضف «ودجت التقويم» للشاشة الرئيسية. أعد التصدير إذا غيّرت المواعيد.</div>
+   <button class="btn" style="margin-top:8px" onclick="exportICS()">📅 تصدير المواعيد إلى التقويم</button></div>
+  <div class="card"><h3>الإعدادات</h3>
+   <label>اسمك (يظهر في التحية وتقارير أولياء الأمور)</label><input id="tn" value="${esc(st.teacher)}" onchange="S.settings.teacher=this.value.trim();save()">
+   <label>العملة</label><input id="cur" value="${esc(st.currency)}" onchange="S.settings.currency=this.value.trim()||'ر.ع';save()">
+   <label class="ck"><input type="checkbox" ${st.chargeAbsent?"checked":""} onchange="S.settings.chargeAbsent=this.checked;save()"> في نظام «سعر الجلسة»: احسب الغياب بلا عذر</label></div>
+  <div class="card"><h3>🛟 النسخ الاحتياطي</h3>
+   <div class="mute">البيانات محفوظة على هذا الجهاز فقط. خذ نسخة احتياطية كل أسبوع واحفظها في Drive أو أرسلها لنفسك.</div>
+   <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn pri" onclick="exportData()">تنزيل نسخة احتياطية</button><button class="btn" onclick="document.getElementById('importFile').click()">استرجاع من نسخة</button></div>
+   <div class="mute" style="margin-top:8px">${S.groups.length} حلقة · ${S.students.length} طالب · ${S.sessions.length} جلسة · ${S.memo.length} تسجيل حفظ · ${S.payments.length} دفعة</div></div>
+  <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · يعمل بدون إنترنت</div>`;
+}
+function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function exportData(){download(`دفتر-الحلقات-${today()}.json`,JSON.stringify(S,null,1),"application/json");toast("تم تنزيل النسخة ✓")}
+function importData(inp){
+  const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.groups)||!Array.isArray(d.students))throw 0;
+    if(!confirm(`استبدال البيانات الحالية بالنسخة (${d.groups.length} حلقة، ${d.students.length} طالب)؟`))return;
+    const b=blank();S=Object.assign(b,d,{settings:Object.assign(b.settings,d.settings||{})});save();render();toast("تم الاسترجاع ✓")}catch(e){alert("الملف غير صالح")}inp.value=""};
+  r.readAsText(f);
+}
+function exportICS(){
+  const BY=["SU","MO","TU","WE","TH","FR","SA"],L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//daftar-halaqat//AR","CALSCALE:GREGORIAN","X-WR-CALNAME:دفتر الحلقات"];
+  const now=new Date(),stamp=now.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+  const icsEsc=s=>String(s).replace(/\\/g,"\\\\").replace(/[,;]/g,m=>"\\"+m).replace(/\n/g,"\\n");
+  let n=0;
+  S.groups.filter(g=>(g.days||[]).length&&g.time).forEach(g=>{
+    let d=today();for(let i=0;i<7&&!g.days.includes(pdate(d).getDay());i++)d=addDays(d,1);
+    const st=d.replace(/-/g,"")+"T"+g.time.replace(":","")+"00";
+    L.push("BEGIN:VEVENT","UID:"+g.id+"@daftar-halaqat","DTSTAMP:"+stamp,"DTSTART:"+st,"DURATION:PT"+(g.duration||60)+"M",
+      "RRULE:FREQ=WEEKLY;BYDAY="+g.days.map(x=>BY[x]).join(","),"SUMMARY:"+icsEsc(g.name),
+      "DESCRIPTION:"+icsEsc(TYPES[g.type]+" — "+studentsOf(g.id).map(s=>s.name).join("، ")),
+      "BEGIN:VALARM","TRIGGER:-PT15M","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(g.name),"END:VALARM","END:VEVENT");n++});
+  L.push("END:VCALENDAR");
+  if(!n)return toast("لا توجد حلقات بأيام ووقت ثابت");
+  download("مواعيد-الحلقات.ics",L.join("\r\n"),"text/calendar");toast(`تم تصدير ${n} موعد متكرر ✓`);
+}
+async function doInstall(){if(!installEvt)return;installEvt.prompt();await installEvt.userChoice;installEvt=null;render()}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;render()});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
+addEventListener("visibilitychange",()=>{if(!document.hidden&&view==="today"&&!document.querySelector(".ov.on")){selDate=selDate<today()?today():selDate;render()}});
+render();
+</script>
+</body>
+</html>
