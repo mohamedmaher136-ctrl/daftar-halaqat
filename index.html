@@ -334,7 +334,7 @@ function vToday(){
    <div style="width:3px;align-self:stretch;border-radius:3px;background:${o.sec?o.sec.color:gColor(o.g)}"></div>
    <div class="sp"><h3>${esc(o.g.name)}${o.sec?` · <span style="color:${o.sec.color}">${esc(o.sec.name)}</span>`:""}</h3>
    <div class="mute">${TYPES[o.g.type]||""} · ${n} طالب · حتى ${fmtT(endT(o.time,o.g.duration))}${o.extra?" · تعويض":""}</div>${secs?`<div class="row wr" style="gap:4px;margin-top:3px">${secs}</div>`:""}</div></div>
-   <div class="row" style="margin-top:8px">${st}<span class="sp"></span><span class="mute">جلسات الشهر ${mh}/${o.g.perMonth||8}</span></div></div>`}).join("");
+   <div class="row" style="margin-top:8px">${st}${s&&s.status==="held"?`<button class="btn sm" style="margin-inline-start:6px" onclick="event.stopPropagation();sessionExport('${s.id}')">📤 متابعة الحفظ</button>`:""}<span class="sp"></span><span class="mute">جلسات الشهر ${mh}/${o.g.perMonth||8}</span></div></div>`}).join("");
  const al=alertsAll();
  return `<div class="hero"><div class="row"><div class="sp"><h1>${hr<12?"صباح الخير":"مساء الخير"}${S.settings.teacher?"، "+esc(S.settings.teacher):""}</h1>
    <div class="d1">${dateLabel(selDate)}</div><div class="d2">${hijri(selDate)}</div></div>
@@ -366,8 +366,8 @@ function stuBlock(st,g){
    <button class="btn sm" onclick="draft.bonus['${st.id}']=((+draft.bonus['${st.id}']||0)+1)%4;drawSession(1)" title="نجمة تشجيع"><span class="star">${STAR}+${+draft.bonus[st.id]||""}</span></button>
    <button class="btn sm" onclick="openStu.has('${st.id}')?openStu.delete('${st.id}'):openStu.add('${st.id}');drawSession(1)">${ic("note")}</button></div>`:""}
   ${memo.length?`<div style="margin-top:6px">${memo.map(e=>`<div class="row mute" style="font-size:.82rem"><span class="sp">• ${e.kind==="new"?"حفظ":e.kind==="rev"?"مراجعة":"مهارة"}: ${esc(memoText(e))} — ${esc(e.grade)}${e.errors?` · ${e.errors} أخطاء`:""}</span><button class="btn sm ghost danger" onclick="S.memo=S.memo.filter(x=>x.id!=='${e.id}');save();drawSession(1)">✕</button></div>`).join("")}</div>`:""}
-  ${ex?`<label>ملاحظة المعلم</label><input value="${esc(draft.sn[st.id])}" oninput="draft.sn['${st.id}']=this.value" placeholder="مثال: يحتاج ضبط المدود">
-   <label>المطلوب للجلسة القادمة</label><input value="${esc(draft.next[st.id]||suggestNext(st))}" oninput="draft.next['${st.id}']=this.value">`:""}</div>`;
+  ${g.type!=="other"?`<label>🎯 المطلوب تسميعه في الجلسة القادمة</label><input value="${esc(draft.next[st.id]??suggestNext(st))}" oninput="draft.next['${st.id}']=this.value" placeholder="مثال: حفظ عبس 1–20">`:""}
+  ${ex?`<label>ملاحظة المعلم</label><input value="${esc(draft.sn[st.id])}" oninput="draft.sn['${st.id}']=this.value" placeholder="مثال: يحتاج ضبط المدود">`:""}</div>`;
 }
 function suggestNext(st){const e=S.memo.filter(x=>x.studentId===st.id&&x.kind==="new"&&x.surah).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!e)return"";
  const c=SA[e.surah-1];if(e.grade==="يحتاج إعادة")return `إعادة ${SN[e.surah-1]} ${e.from}–${e.to}`;
@@ -386,12 +386,91 @@ function drawSession(keep){
   ${draft.status==="held"?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="Object.keys(draft.att).forEach(k=>draft.att[k]='p');drawSession(1)">الكل حاضر</button></div>${rows}`:""}
   <label>ملاحظات عامة للجلسة</label><textarea oninput="draft.notes=this.value">${esc(draft.notes)}</textarea>
   <div class="row" style="margin-top:14px;position:sticky;bottom:0;background:var(--paper);padding:8px 0"><button class="btn pri sp" onclick="saveSession()">حفظ الجلسة</button>
-  ${draft._new?"":`<button class="btn danger" onclick="delSession()">حذف</button>`}<button class="btn" onclick="closeSheet(1)">إغلاق</button></div>`,keep);
+  ${draft._new?"":`<button class="btn" onclick="sessionExport('${draft.id}')">📤</button><button class="btn danger" onclick="delSession()">حذف</button>`}<button class="btn" onclick="closeSheet(1)">إغلاق</button></div>`,keep);
 }
 function saveSession(){const d=JSON.parse(JSON.stringify(draft));delete d._new;
+ const g=G(d.groupId);
+ Object.keys(d.att).forEach(k=>{const st=ST(k);if(st&&g.type!=="other"&&d.next[k]===undefined){const prev=S.sessions.filter(x=>x.id!==d.id&&x.date<d.date&&x.next&&x.next[k]).sort((p,q)=>q.date.localeCompare(p.date))[0];const s=(d.att[k]==="a"||d.att[k]==="e")&&prev?prev.next[k]:suggestNext(st);if(s)d.next[k]=s}});
  Object.keys(d.next).forEach(k=>{if(!d.next[k])delete d.next[k]});
  const i=S.sessions.findIndex(x=>x.id===d.id);if(i>=0)S.sessions[i]=d;else S.sessions.push(d);draft._new=false;
- save();closeSheet(1);render();toast("تم حفظ الجلسة ✓")}
+ save();render();toast("تم حفظ الجلسة ✓");
+ if(d.status==="held")sessionExport(d.id);else closeSheet(1)}
+// ---------- per-session follow-up export ----------
+function nextOccDate(gid,secId,date){const g=G(gid),sec=SEC(g,secId),days=sec&&hasOwn(sec)?sec.days:(g.days||[]);for(let i=1;i<=14;i++){const d=addDays(date,i);if(days.includes(pdate(d).getDay()))return d}return""}
+function sessData(xid){
+ const x=S.sessions.find(s=>s.id===xid);if(!x)return null;const g=G(x.groupId),sec=SEC(g,x.sectionId);
+ const rows=Object.keys(x.att).map(ST).filter(Boolean).sort(byName).map(st=>{const id=st.id,memo=S.memo.filter(e=>e.studentId===id&&e.date===x.date),gr=memo.map(e=>GS[e.grade]);
+  return{st,sec:secOf(st),att:x.att[id],news:memo.filter(e=>e.kind==="new"),revs:memo.filter(e=>e.kind==="rev"),skills:memo.filter(e=>e.kind==="skill"),avg:gr.length?gr.reduce((a,b)=>a+b,0)/gr.length:null,
+   stars:(x.att[id]==="p"?1:0)+(+(x.bonus&&x.bonus[id])||0)+memo.reduce((a,e)=>a+memoStars(e),0),tot:starsDetail(id).total,note:(x.sn&&x.sn[id])||"",next:(x.next&&x.next[id])||"",
+   sent:S.reports.some(r=>r.sid===id&&r.sess===xid)}});
+ return{x,g,sec,rows,nextDate:nextOccDate(x.groupId,x.sectionId,x.date),present:rows.filter(r=>r.att==="p"||r.att==="l").length};
+}
+const mLine=e=>`${memoText(e)} — ${e.grade}${e.errors?` (${e.errors} أخطاء)`:""}`;
+function sessParentText(D,r){
+ const s=r.st,L=[`السلام عليكم ورحمة الله وبركاته${s.parentName?" أ/ "+s.parentName:""}`,`📖 *متابعة الحفظ — ${s.name}*`,`🗓️ ${dateLabel(D.x.date)} · ${D.g.name}${r.sec?" — "+r.sec.name:""}`,""];
+ if(r.att==="a"||r.att==="e")L.push(r.att==="a"?"❌ غاب عن جلسة اليوم":"⚠️ غاب اليوم بعذر");
+ else{L.push(r.att==="l"?"✅ الحضور: حاضر (متأخر)":"✅ الحضور: حاضر");
+  if(r.news.length||r.revs.length||r.skills.length){L.push("🎙️ *تسميع اليوم:*");r.news.forEach(e=>L.push(`• الحفظ: ${mLine(e)}`));r.revs.forEach(e=>L.push(`• المراجعة: ${mLine(e)}`));r.skills.forEach(e=>L.push(`• ${mLine(e)}`))}
+  else L.push("🎙️ لم يُسمّع اليوم");
+  if(r.avg!==null)L.push(`📊 المستوى اليوم: *${avgName(r.avg)}*`);
+  L.push(`⭐ نجوم اليوم: ${r.stars} · المجموع ${r.tot} · ${levelOf(r.tot).icon} ${levelOf(r.tot).name}`)}
+ if(r.note)L.push(`📝 ملاحظة المعلم: ${r.note}`);
+ if(r.next)L.push("",`🎯 *المطلوب تسميعه في الجلسة القادمة${D.nextDate?" ("+dateLabel(D.nextDate)+")":""}:*`,r.next);
+ L.push("",`جزاكم الله خيراً 🌷${S.settings.teacher?"\n"+S.settings.teacher:""}`);return L.join("\n");
+}
+function sessSuperText(D){
+ const L=[`السلام عليكم ورحمة الله وبركاته${D.g.supName?" أ/ "+D.g.supName:""}`,`📊 *متابعة ${D.g.name.startsWith("حلقة")?"":"حلقة "}${D.g.name}${D.sec?" — "+D.sec.name:""}*`,`🗓️ ${dateLabel(D.x.date)} · الحضور ${D.present} من ${D.rows.length}`,""];
+ let cur=null;D.rows.slice().sort((a,b)=>((a.sec&&a.sec.name)||"").localeCompare((b.sec&&b.sec.name)||"","ar")||byName(a.st,b.st)).forEach((r,i)=>{
+  if(!D.sec&&(D.g.sections||[]).length){const k=r.sec?r.sec.name:"بدون قسم";if(k!==cur){cur=k;L.push(`*— ${k} —*`)}}
+  const here=r.att==="p"||r.att==="l";
+  L.push(`${i+1}. *${r.st.name}* ${here?"✅":r.att==="e"?"⚠️ بعذر":"❌ غائب"}`);
+  if(here){r.news.forEach(e=>L.push(`   الحفظ: ${mLine(e)}`));r.revs.forEach(e=>L.push(`   المراجعة: ${mLine(e)}`));r.skills.forEach(e=>L.push(`   ${mLine(e)}`));
+   if(!r.news.length&&!r.revs.length&&!r.skills.length)L.push("   لم يُسمّع");else L.push(`   المستوى: ${avgName(r.avg)} · ⭐${r.stars}`)}
+  if(r.next)L.push(`   🎯 القادم: ${r.next}`)});
+ if(D.x.notes)L.push("",`📝 ${D.x.notes}`);
+ L.push("",D.nextDate?`الجلسة القادمة: ${dateLabel(D.nextDate)}`:"",S.settings.teacher||"");return L.join("\n").trim();
+}
+function sessionExport(xid){
+ const D=sessData(xid);if(!D)return;
+ const rows=D.rows.map(r=>{const here=r.att==="p"||r.att==="l",sum=here?([...r.news.map(e=>"حفظ "+memoText(e)),...r.revs.map(e=>"مراجعة "+memoText(e)),...r.skills.map(memoText)].join(" · ")||"لم يُسمّع"):(r.att==="e"?"غائب بعذر":"غائب");
+  return `<div class="stu"><div class="row"><span class="nm sp">${esc(r.st.name)}${r.sent?' <span class="chip">✓ أُرسل</span>':""}</span>${here?starH(r.stars):""}</div>
+   <div class="mute">${esc(sum)}${r.avg!==null?` · <b>${avgName(r.avg)}</b>`:""}</div>${r.next?`<div class="mute">🎯 القادم: ${esc(r.next)}</div>`:""}
+   <div class="row wr" style="gap:6px;margin-top:6px"><button class="btn sm ${r.sent?"":"pri"}" onclick="sendSessParent('${xid}','${r.st.id}')">${ic("wa")}${r.st.parentPhone?"لوليّ الأمر":"واتساب (اختر جهة)"}</button><button class="btn sm" onclick="sessParentImg('${xid}','${r.st.id}')">${ic("img")}صورة</button></div></div>`}).join("");
+ const sent=D.rows.filter(r=>r.sent).length;
+ openSheet(1,`<h2>📤 متابعة الحفظ</h2><div class="mute">${esc(D.g.name)}${D.sec?" · "+esc(D.sec.name):""} · ${dateLabel(D.x.date)} · حضر ${D.present} من ${D.rows.length}</div>
+  <h4>👤 للمسؤول عن الحلقة${D.g.supName?" — "+esc(D.g.supName):""}</h4>
+  <div class="row wr" style="gap:6px"><button class="btn pri" onclick="sendSessSuper('${xid}')">${ic("wa")}واتساب${D.g.supPhone?"":" (اختر جهة)"}</button><button class="btn" onclick="sessSuperImg('${xid}')">${ic("img")}صورة</button><button class="btn" onclick="document.getElementById('print').innerHTML=sessPrint(sessData('${xid}'));setTimeout(()=>print(),150)">${ic("pdf")}PDF</button></div>
+  ${D.g.supPhone?"":`<div class="mute" style="margin-top:4px">أضف رقم المسؤول من «تعديل الحلقة» ليُرسل له مباشرة.</div>`}
+  <div id="simg"></div>
+  <h4>👨‍👩‍👦 لأولياء الأمور <span class="mute">(${sent}/${D.rows.length} أُرسل)</span></h4>
+  <div class="mute">اضغط «لوليّ الأمر» لكل طالب، وأرسل في واتساب ثم ارجع للتالي.</div>${rows}
+  <div class="row" style="margin-top:12px"><button class="btn sp" onclick="openSession('${D.x.groupId}','${D.x.sectionId||""}','${D.x.date}')">${ic("edit")}تعديل الجلسة</button><button class="btn sp" onclick="closeSheet(1)">تم</button></div>`);
+}
+function sendSessParent(xid,sid){const D=sessData(xid),r=D.rows.find(r=>r.st.id===sid);S.reports.push({sid,date:today(),kind:"session",sess:xid});save();
+ window.open("https://wa.me/"+(r.st.parentPhone||"")+"?text="+encodeURIComponent(sessParentText(D,r)),"_blank");setTimeout(()=>{sessionExport(xid);render()},400)}
+function sendSessSuper(xid){const D=sessData(xid);window.open("https://wa.me/"+(D.g.supPhone||"")+"?text="+encodeURIComponent(sessSuperText(D)),"_blank")}
+async function sessParentImg(xid,sid){const x=S.sessions.find(s=>s.id===xid);const R=reportData(sid,x.date,x.date);const n=x.next&&x.next[sid];if(n)R.next=n;
+ const c=await drawParent(R,"متابعة الحفظ");lastCanvas=c;S.reports.push({sid,date:today(),kind:"session",sess:xid});save();shareCanvas(c,`متابعة-${ST(sid).name}-${x.date}.png`)}
+async function sessSuperImg(xid){const box=document.getElementById("simg");box.innerHTML=`<div class="mute">جارٍ التجهيز…</div>`;const c=await drawSessionImg(sessData(xid));lastCanvas=c;
+ box.innerHTML=`<img class="preview" src="${c.toDataURL()}"><button class="btn pri block" onclick="shareCanvas(lastCanvas,'متابعة-الحلقة.png')">${ic("img")}مشاركة الصورة</button>`}
+function sessPrint(D){return printHead("متابعة الحفظ: "+D.g.name+(D.sec?" — "+D.sec.name:""),`${dateLabel(D.x.date)} · ${hijri(D.x.date)} · الحضور ${D.present} من ${D.rows.length}`)+
+ `<table><tr><th>#</th><th>الطالب</th><th>الحضور</th><th>تسميع اليوم (الحفظ)</th><th>المراجعة</th><th>المستوى</th><th>النجوم</th><th>المطلوب في الجلسة القادمة</th></tr>${D.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.st.name)}${r.sec?`<br><small>${esc(r.sec.name)}</small>`:""}</td><td>${ATT[r.att]}</td><td>${esc([...r.news,...r.skills].map(mLine).join("، "))}</td><td>${esc(r.revs.map(mLine).join("، "))}</td><td>${avgName(r.avg)}</td><td>${r.stars}</td><td>${esc(r.next)}</td></tr>`).join("")}</table>`+
+ (D.x.notes?`<h3>ملاحظات</h3><div>${esc(D.x.notes)}</div>`:"")+`<div class="foot">${D.nextDate?"الجلسة القادمة: "+dateLabel(D.nextDate)+" · ":""}${esc(S.settings.teacher||"")} · دفتر الحلقات</div>`}
+async function drawSessionImg(D){
+ await fontsReady();const[c,x]=cv(8000);x.fillStyle="#f6f1e6";x.fillRect(0,0,1080,8000);
+ heroBand(x,260,"متابعة الحفظ",D.g.name+(D.sec?" — "+D.sec.name:""),`${dateLabel(D.x.date)} · ${hijri(D.x.date)}`);
+ const gr=D.rows.filter(r=>r.avg!==null),av=gr.length?gr.reduce((a,r)=>a+r.avg,0)/gr.length:null;
+ let y=tiles(x,300,[{v:`${D.present}/${D.rows.length}`,l:"الحضور"},{v:avgName(av),l:"مستوى الحلقة"},{v:String(D.rows.reduce((a,r)=>a+r.stars,0)),l:"نجوم اليوم",c:"#b8862c"}]);
+ D.rows.forEach(r=>{const here=r.att==="p"||r.att==="l";x.font=`400 27px ${CF.b}`;
+  const L=here?[...r.news.map(e=>"📖 الحفظ: "+mLine(e)),...r.revs.map(e=>"🔁 المراجعة: "+mLine(e)),...r.skills.map(e=>"✏️ "+mLine(e))]:[];if(here&&!L.length)L.push("لم يُسمّع اليوم");if(r.next)L.push("🎯 القادم: "+r.next);
+  const wl=[];L.forEach(t=>wrapT(x,t,900).forEach(l=>wl.push(l)));const h=74+wl.length*42;
+  x.fillStyle="#fffdf8";rr(x,60,y,960,h,24);x.fill();x.fillStyle=here?"#17705a":r.att==="e"?"#9c6a08":"#b4523a";rr(x,1008,y+16,6,h-32,3);x.fill();
+  x.fillStyle="#1c2b28";x.font=`700 32px ${CF.b}`;x.fillText(r.st.name+(r.sec&&!D.sec?`  (${r.sec.name})`:""),985,y+50);
+  x.textAlign="left";x.font=`700 28px ${CF.h}`;x.fillStyle=here?"#b8862c":"#b4523a";x.fillText(here?`${r.stars} ⭐ · ${avgName(r.avg)}`:ATT[r.att],90,y+50);x.textAlign="right";
+  x.fillStyle="#4a5752";x.font=`400 27px ${CF.b}`;let yy=y+96;wl.forEach(l=>{x.fillText(l,985,yy);yy+=42});y+=h+16});
+ if(D.nextDate){x.fillStyle="#0e4a40";x.font=`600 30px ${CF.h}`;x.fillText("الجلسة القادمة: "+dateLabel(D.nextDate),1020,y+40);y+=70}
+ y=footer(x,y+10);return crop(c,y);
+}
 function delSession(){if(!confirm("حذف تسجيل هذه الجلسة؟"))return;S.sessions=S.sessions.filter(x=>x.id!==draft.id);save();closeSheet(1);render()}
 function makeupForm(){
  if(!S.groups.length)return groupForm();
@@ -697,9 +776,9 @@ function lines(x,y,arr,size=31,color="#1c2b28"){x.font=`400 ${size}px ${CF.b}`;x
 function tiles(x,y,items){const w=(960-24*(items.length-1))/items.length;items.forEach((it,i)=>{const X=1020-w-(w+24)*i;x.fillStyle="#fffdf8";rr(x,X,y,w,150,26);x.fill();x.strokeStyle="#eae1cf";x.lineWidth=2;x.stroke();
  x.textAlign="center";x.fillStyle=it.c||"#0e4a40";x.font=`700 52px ${CF.h}`;x.fillText(it.v,X+w/2,y+78);x.fillStyle="#6f7a73";x.font=`400 26px ${CF.b}`;x.fillText(it.l,X+w/2,y+122);x.textAlign="right"});return y+186}
 function footer(x,y){x.fillStyle="#0e4a40";x.fillRect(0,y,1080,90);x.fillStyle="#e2bf6e";x.font=`500 28px ${CF.h}`;x.fillText(S.settings.teacher||"دفتر الحلقات",1020,y+56);x.textAlign="left";x.fillStyle="#d6e2dc";x.font=`400 24px ${CF.b}`;x.fillText((S.settings.center?S.settings.center+" · ":"")+"دفتر الحلقات",60,y+56);x.textAlign="right";return y+90}
-async function drawParent(D){
+async function drawParent(D,title){
  await fontsReady();const[c,x]=cv(4200);x.fillStyle="#f6f1e6";x.fillRect(0,0,1080,4200);
- heroBand(x,260,"تقرير وليّ الأمر",D.st.name,`${D.g.name}${D.sec?" — "+D.sec.name:""} · ${periodLabel(D.from,D.to)}`);
+ heroBand(x,260,title||"تقرير وليّ الأمر",D.st.name,`${D.g.name}${D.sec?" — "+D.sec.name:""} · ${periodLabel(D.from,D.to)}`);
  let y=tiles(x,300,[{v:`${D.c.p+D.c.l}/${D.sess.length}`,l:"الحضور"},{v:String(D.stars.total),l:"نجوم الفترة",c:"#b8862c"},{v:D.level.icon,l:D.level.name}]);
  const sec=(t,ic,arr)=>{if(!arr.length)return;y=sectionTitle(x,y,t,ic);y=lines(x,y,arr)};
  sec("الحفظ الجديد","📖",D.news.map(e=>`•  ${memoText(e)} — ${e.grade}${e.errors?` (${e.errors} أخطاء)`:""}`));
@@ -852,7 +931,7 @@ function vMore(){const st=S.settings;
   <div class="mute">البيانات محفوظة على هذا الجهاز فقط. خذ نسخة كل أسبوع واحفظها في Google Drive.</div>
   <div class="row wr" style="margin-top:8px"><button class="btn pri" onclick="exportData()">تنزيل نسخة احتياطية</button><button class="btn" onclick="document.getElementById('importFile').click()">استرجاع من نسخة</button></div>
   <div class="mute" style="margin-top:8px">${S.groups.length} حلقة · ${S.students.length} طالب · ${S.sessions.length} جلسة · ${S.memo.length} تسجيل حفظ · ${S.payments.length} دفعة</div></div>
- <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 2 · يعمل بدون إنترنت</div></div>`}
+ <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 2.1 · يعمل بدون إنترنت</div></div>`}
 function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function exportData(){download(`دفتر-الحلقات-${today()}.json`,JSON.stringify(S,null,1),"application/json");toast("تم تنزيل النسخة ✓")}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
