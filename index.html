@@ -86,7 +86,7 @@ textarea{min-height:60px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--bg)}
 .seg button{border:0;background:none;padding:6px 10px;font-size:.82rem;cursor:pointer;color:var(--mute)}
 .seg button.on{background:var(--pri2);color:#fff}
-.seg button.on.l{background:var(--sky)}.seg button.on.a{background:var(--red)}.seg button.on.e{background:var(--amb)}
+.seg button.on.l,.seg button.on.part{background:var(--sky)}.seg button.on.full{background:var(--pri2)}.seg button.on.not,.seg button.on.away{background:var(--red)}.seg button.on.a{background:var(--red)}.seg button.on.e{background:var(--amb)}
 @media (prefers-color-scheme:dark){.seg button.on{color:#0f1715}}
 .stu{border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:8px 0;background:var(--bg)}
 .stu .nm{font-weight:700}
@@ -197,8 +197,10 @@ const PAYMODES={students:"👥 من رسوم الطلاب",session:"💵 مبل�
 const STYPES={both:"حفظ ومراجعة",new:"حفظ فقط",rev:"مراجعة فقط"};
 const STAR_REASONS=["🎯 حفظ متقن بلا أخطاء","🎵 تجويد وصوت جميل","⏰ حضور مبكر","🤝 أدب واحترام","🏠 راجع في البيت","📈 تحسّن ملحوظ","👥 ساعد زملاءه","🏁 أتمّ سورة","💪 اجتهاد ومثابرة"];
 const PRICING={student_month:"اشتراك شهري لكل طالب",student_session:"سعر الجلسة لكل طالب",group_month:"مبلغ شهري للحلقة كاملة"};
-const GRADES=["ممتاز","جيد جداً","جيد","يحتاج إعادة"];
-const GS={"ممتاز":3,"جيد جداً":2,"جيد":1,"يحتاج إعادة":0};
+const GRADES=["ممتاز","جيد جداً","جيد","ضعيف","يحتاج إعادة"];
+const GS={"ممتاز":3,"جيد جداً":2,"جيد":1,"ضعيف":0.5,"يحتاج إعادة":0};
+const RSTAT={full:"سمّع",part:"سمّع جزءاً",not:"لم يسمّع",away:"غائب عن التسميع"};
+const ayN=n=>n===1?"آية واحدة":n===2?"آيتان":n<=10?n+" آيات":n+" آية";
 const ATT={p:"حاضر",l:"متأخر",a:"غائب",e:"بعذر"};
 const SKILLS=["الحروف الهجائية","الحركات القصيرة","التنوين","المدود","السكون والشدّة","قراءة الكلمات","قراءة الجمل","الإملاء","الخط","التلاوة والتجويد"];
 const COLORS=["#17705a","#c79a3e","#2f6f9f","#a2457a","#5f7d2f","#c0612b","#5b5bb0","#2e8a8a"];
@@ -304,12 +306,12 @@ function dueFor(st,month){
 const paidFor=(sid,month)=>r3(S.payments.filter(p=>p.studentId===sid&&p.month===month).reduce((a,p)=>a+(+p.amount||0),0));
 
 // ================= memorization, stars, badges =================
-const memoOk=e=>e.kind==="new"&&e.grade!=="يحتاج إعادة"&&e.surah;
+const memoOk=e=>e.kind==="new"&&e.grade!=="يحتاج إعادة"&&e.surah&&e.st!=="not"&&e.st!=="away";
 function memArr(sid,upto){const m=new Uint8Array(TOTAL+2);S.memo.forEach(e=>{if(e.studentId!==sid||!memoOk(e)||(upto&&e.date>upto))return;const s=+e.surah,c=SA[s-1],f=Math.max(1,+e.from||1),t=Math.min(c,+e.to||c);for(let i=f;i<=t;i++)m[gi(s,i)]=1});return m}
 function surahProg(m){const out=[];for(let s=1;s<=114;s++){let n=0;for(let a=1;a<=SA[s-1];a++)n+=m[gi(s,a)];if(n)out.push({s,n,c:SA[s-1]})}return out}
 function juzProg(m){const out=[];for(let j=0;j<30;j++){let n=0;for(let g=JUZ[j];g<JUZ[j+1];g++)n+=m[g];if(n)out.push({j,n,c:JUZ[j+1]-JUZ[j]})}return out}
 const countArr=m=>m.reduce((a,v)=>a+v,0);
-function memoStars(e){return e.kind==="rev"?((e.grade==="ممتاز"||e.grade==="جيد جداً")?1:0):(GS[e.grade]||0)}
+function memoStars(e){if(e.st==="not"||e.st==="away")return 0;return e.kind==="rev"?((e.grade==="ممتاز"||e.grade==="جيد جداً")?1:0):Math.floor(GS[e.grade]||0)}
 function starsDetail(sid,from="0000",to="9999"){let a=0,m=0,r=0,b=0;
  S.sessions.forEach(x=>{if(x.status!=="held"||!x.att||!x.att[sid]||x.date<from||x.date>to)return;if(x.att[sid]==="p")a++;b+=+(x.bonus&&x.bonus[sid])||0});
  S.memo.forEach(e=>{if(e.studentId!==sid||e.date<from||e.date>to)return;if(e.kind==="rev")r+=memoStars(e);else m+=memoStars(e)});
@@ -332,7 +334,7 @@ function badgesOf(sid){
  return out.sort((a,b)=>a.date.localeCompare(b.date));
 }
 const memoText=e=>e.kind==="skill"?`${e.skill||"مهارة"}`:`${SN[(+e.surah||1)-1]} ${e.from||""}${e.to&&+e.to!==+e.from?"–"+e.to:""}`;
-const ayatOf=e=>e.kind==="skill"||!e.surah?0:Math.max(0,Math.min(SA[e.surah-1],+e.to||0)-Math.max(1,+e.from||1)+1);
+const ayatOf=e=>e.kind==="skill"||!e.surah||e.st==="not"||e.st==="away"?0:Math.max(0,Math.min(SA[e.surah-1],+e.to||0)-Math.max(1,+e.from||1)+1);
 
 // ================= UI shell =================
 let view=new URLSearchParams(location.search).get("v")||"today";
@@ -387,27 +389,46 @@ function vToday(){
 function openSession(gid,sk,date){
  const g=G(gid),sec=SEC(g,sk),s=sessionAt(gid,sk,date);
  draft=s?JSON.parse(JSON.stringify(s)):{id:uid(),groupId:gid,sectionId:sk||"",date,time:sec?sec.time:g.time,status:"held",att:{},bonus:{},sn:{},next:{},notes:""};
- ["att","bonus","sn","next","nextRev","bonusR","adj"].forEach(k=>draft[k]=draft[k]||{});draft.stype=draft.stype||typeFor(g,sec,date);
+ ["att","bonus","sn","next","nextRev","bonusR","adj","rst","partN","nmode","nextPlan"].forEach(k=>draft[k]=draft[k]||{});draft.stype=draft.stype||typeFor(g,sec,date);
  occStudents(g,sec).forEach(st=>{if(!draft.att[st.id])draft.att[st.id]="p"});
  draft._new=!s;openStu=new Set();drawSession();
 }
 function sessionStudents(){const g=G(draft.groupId),sec=SEC(g,draft.sectionId);const ids=new Set([...occStudents(g,sec).map(s=>s.id),...Object.keys(draft.att)]);return [...ids].map(ST).filter(Boolean).sort(byName)}
-const GSHORT={"ممتاز":"ممتاز","جيد جداً":"ج. جداً","جيد":"جيد","يحتاج إعادة":"إعادة"};
+const GSHORT={"ممتاز":"ممتاز","جيد جداً":"ج. جداً","جيد":"جيد","ضعيف":"ضعيف","يحتاج إعادة":"إعادة"};
+function segsFor(st,kind){const k=st.id+"_"+kind;return kind==="new"?newSegs(st,draft.date,draft.adj[k]):revSegs(st,draft.date,draft.adj[k])}
+function flatAy(segs){const o=[];segs.forEach(x=>{for(let a=x.from;a<=x.to;a++)o.push([x.surah,a])});return o}
+function partSegs(segs,n){const o=[];flatAy(segs).slice(0,n).forEach(([s,a])=>{const l=o[o.length-1];if(l&&l.surah===s&&a===l.to+1)l.to=a;else o.push({surah:s,from:a,to:a})});return o}
 function segRow(st,kind){
- const today=S.memo.filter(e=>e.studentId===st.id&&e.date===draft.date&&e.kind===kind);
- const lbl=kind==="new"?"📖 حفظ":"🔁 مراجعة";
- if(today.length){const gr=today[0].grade;return `<div class="row" style="margin-top:8px;gap:6px;background:${gr==="يحتاج إعادة"?"var(--red2)":"var(--soft)"};border-radius:12px;padding:6px 10px"><span class="sp"><b>${lbl}:</b> ${esc(segsText(today))} — <b>${esc(gr)}</b>${today.reduce((a,e)=>a+(+e.errors||0),0)?` · ${errTxt(today.reduce((a,e)=>a+(+e.errors||0),0))}`:""}</span><button class="btn sm ghost" onclick="undoSeg('${st.id}','${kind}')">↩︎</button></div>`}
- const k=st.id+"_"+kind,segs=kind==="new"?newSegs(st,draft.date,draft.adj[k]):revSegs(st,draft.date,draft.adj[k]);
- if(!segs.length)return kind==="rev"?`<div class="mute" style="margin-top:6px">🔁 لا يوجد محفوظ للمراجعة بعد</div>`:"";
- const redo=kind==="new"&&(memPtr(st,draft.date)||{}).redo;
- return `<div style="margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:7px 9px;background:var(--paper)"><div class="row" style="gap:6px"><span class="sp"><b>${lbl}:</b> ${redo?'<span class="chip red">إعادة</span> ':""}${esc(segsText(segs))}</span>
-  <button class="btn sm" onclick="adjSeg('${st.id}','${kind}',-1)">−</button><button class="btn sm" onclick="adjSeg('${st.id}','${kind}',1)">+</button><button class="btn sm" title="المصحف" onclick="openMushaf('${st.id}','${kind}')">📖</button><button class="btn sm ghost" title="تفصيل" onclick="memoForm('${st.id}','${draft.date}','${kind}')">✏️</button></div>
-  <div class="seg" style="margin-top:6px;display:flex">${GRADES.map(gr=>`<button style="flex:1" class="${gr==="يحتاج إعادة"?"a":""}" onclick="recSeg('${st.id}','${kind}','${gr}')">${GSHORT[gr]}</button>`).join("")}</div></div>`}
-function adjSeg(sid,kind,d){const k=sid+"_"+kind;draft.adj[k]=(draft.adj[k]||0)+d*(kind==="rev"?5:1);const st=ST(sid),base=kind==="new"?newAmt(st):revAmt(st);if(base+draft.adj[k]<1)draft.adj[k]=1-base;drawSession(1)}
-function recSeg(sid,kind,grade,errs,mist){const st=ST(sid),k=sid+"_"+kind,segs=kind==="new"?newSegs(st,draft.date,draft.adj[k]):revSegs(st,draft.date,draft.adj[k]);
- const before=badgesOf(sid).length;segs.forEach((x,i)=>S.memo.push({id:uid(),studentId:sid,date:draft.date,kind,surah:x.surah,from:x.from,to:x.to,grade,errors:i?0:(errs||0),mist:i?[]:(mist||[]),notes:""}));
- delete draft.next[sid];delete draft.nextRev[sid];save();const nb=badgesOf(sid).slice(before);if(nb.length)toast("🎉 "+nb.map(b=>b.title).join("، "));drawSession(1)}
+ const k=st.id+"_"+kind,today=S.memo.filter(e=>e.studentId===st.id&&e.date===draft.date&&e.kind===kind),lbl=kind==="new"?"📖 الحفظ":"🔁 المراجعة";
+ if(today.length){const e0=today[0],s0=e0.st||"full",bad=s0==="not"||s0==="away"||e0.grade==="يحتاج إعادة"||e0.grade==="ضعيف",er=today.reduce((a,e)=>a+(+e.errors||0),0);
+  return `<div class="row" style="margin-top:8px;gap:6px;background:${bad?"var(--red2)":"var(--soft)"};border-radius:12px;padding:7px 10px"><span class="sp"><b>${lbl}:</b> ${esc(segsText(today))}<br><b>${RSTAT[s0]}${e0.grade?" · "+esc(e0.grade):""}</b>${er?" · "+errTxt(er):""}</span><button class="btn sm ghost" onclick="undoSeg('${st.id}','${kind}')">↩︎</button></div>`}
+ const segs=segsFor(st,kind);
+ if(!segs.length)return kind==="rev"?`<div class="mute" style="margin-top:6px">🔁 لا يوجد محفوظ للمراجعة بعد</div>`:`<div class="mute" style="margin-top:6px">📖 حدّد بداية الحفظ من «تعديل الطالب»</div>`;
+ const u=kind==="new"?(st.newUnit||"ayah"):(st.revUnit||"ayah"),gI=kind==="new"&&st.newMode==="goal"&&goalInfo(st,draft.date),useG=gI&&gI.left>0,
+  rs=draft.rst[k]||"full",tp=!!teacherPlan(st,draft.date,kind==="new"?"n":"r"),redo=kind==="new"&&!tp&&(memPtr(st,draft.date)||{}).redo,n=flatAy(segs).length,
+  pn=Math.min(n-1,Math.max(1,draft.partN[k]||Math.ceil(n/2))),pe=partSegs(segs,pn).pop();
+ const amtLbl=useG?ayN(n):u==="ayah"?ayN(n):fmtAmt(amtOf(st,kind,draft.adj[k]))+" "+ULAB[u];
+ return `<div style="margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:8px 9px;background:var(--paper)">
+  <div class="row" style="gap:6px"><b class="sp">${lbl}</b><button class="btn sm" onclick="adjSeg('${st.id}','${kind}',-1)">−</button><span style="min-width:62px;text-align:center;font-weight:600">${amtLbl}</span><button class="btn sm" onclick="adjSeg('${st.id}','${kind}',1)">+</button><button class="btn sm" title="المصحف" onclick="openMushaf('${st.id}','${kind}')">📖</button><button class="btn sm ghost" title="تفصيل" onclick="memoForm('${st.id}','${draft.date}','${kind}')">✏️</button></div>
+  ${tp?"":`<div class="seg" style="margin-top:6px;display:flex">${kind==="new"&&+st.weeklyGoal?`<button style="flex:1.4" class="${st.newMode==="goal"?"on":""}" onclick="setUnit('${st.id}','new','goal')">🎯 الهدف</button>`:""}${UNAMES.map(([uu,l])=>`<button style="flex:1;padding:6px 2px" class="${!(kind==="new"&&st.newMode==="goal")&&u===uu?"on":""}" onclick="setUnit('${st.id}','${kind}','${uu}')">${l}</button>`).join("")}</div>`}
+  <div style="margin-top:7px">${tp?'<span class="chip sky">حدّده المعلم</span> ':""}${redo?'<span class="chip red">إعادة</span> ':""}<b>${esc(segsText(segs))}</b><div class="mute" style="font-size:.78rem">${unitPos(gi(segs[0].surah,segs[0].from))}${useG?` · الباقي من الهدف ${gI.left} ÷ ${gI.sess} جلسة`:""}</div></div>
+  <div class="seg" style="margin-top:7px;display:flex">${Object.entries(RSTAT).map(([ss,t])=>`<button style="flex:1;font-size:.74rem;padding:6px 2px" class="${rs===ss?"on "+ss:""}" onclick="setRst('${st.id}','${kind}','${ss}')">${t}</button>`).join("")}</div>
+  ${rs==="part"&&n>1?`<div class="row" style="margin-top:6px;gap:6px"><span class="sp">وصل إلى: <b>${esc(SN[pe.surah-1])} آية ${pe.to}</b> <span class="mute">(${ayN(pn)})</span></span><button class="btn sm" onclick="draft.partN['${k}']=${pn}-1;drawSession(1)">−</button><button class="btn sm" onclick="draft.partN['${k}']=${pn}+1;drawSession(1)">+</button></div>`:""}
+  ${rs==="full"||rs==="part"?`<div class="seg" style="margin-top:6px;display:flex">${GRADES.map(gr=>`<button style="flex:1;padding:7px 2px" class="${gr==="يحتاج إعادة"||gr==="ضعيف"?"a":""}" onclick="recSeg('${st.id}','${kind}','${gr}')">${GSHORT[gr]}</button>`).join("")}</div>`:""}</div>`}
+function setUnit(sid,kind,u){const st=ST(sid),k=sid+"_"+kind;if(u==="goal")st.newMode="goal";else if(kind==="new"){st.newMode="fixed";if(st.newUnit!==u){st.newUnit=u;st.newAmt=u==="ayah"?5:1}}else if(st.revUnit!==u){st.revUnit=u;st.revAmt=u==="ayah"?20:1}
+ delete draft.adj[k];save();drawSession(1)}
+function adjSeg(sid,kind,d){const k=sid+"_"+kind;draft.adj[k]=(draft.adj[k]||0)+d;const st=ST(sid);if(!segsFor(st,kind).length)draft.adj[k]-=d;drawSession(1)}
+function setRst(sid,kind,s){const k=sid+"_"+kind;if(s==="not"||s==="away"){const st=ST(sid),segs=segsFor(st,kind);segs.forEach(x=>S.memo.push({id:uid(),studentId:sid,date:draft.date,kind,surah:x.surah,from:x.from,to:x.to,grade:"",st:s,errors:0,notes:""}));delete draft.rst[k];delete draft.next[sid];delete draft.nextRev[sid];save();drawSession(1);return}
+ draft.rst[k]=s;drawSession(1)}
+function recSeg(sid,kind,grade,errs,mist){const st=ST(sid),k=sid+"_"+kind,rs=draft.rst[k]||"full";let segs=segsFor(st,kind);
+ if(rs==="part"){const n=flatAy(segs).length;segs=partSegs(segs,Math.min(n-1,Math.max(1,draft.partN[k]||Math.ceil(n/2))))}
+ const before=badgesOf(sid).length;segs.forEach((x,i)=>S.memo.push(Object.assign({id:uid(),studentId:sid,date:draft.date,kind,surah:x.surah,from:x.from,to:x.to,grade,errors:i?0:(errs||0),mist:i?[]:(mist||[]),notes:""},rs==="part"?{st:"part"}:{})));
+ delete draft.rst[k];delete draft.partN[k];delete draft.adj[k];delete draft.next[sid];delete draft.nextRev[sid];save();const nb=badgesOf(sid).slice(before);if(nb.length)toast("🎉 "+nb.map(b=>b.title).join("، "));drawSession(1)}
 function undoSeg(sid,kind){S.memo=S.memo.filter(e=>!(e.studentId===sid&&e.date===draft.date&&e.kind===kind));delete draft.next[sid];delete draft.nextRev[sid];save();drawSession(1)}
+function nextPlanBox(st){const pl=(draft.nextPlan[st.id]=draft.nextPlan[st.id]||{}),ref=nextRef(st);
+ const dflt=(kk,segs)=>{if(!pl[kk]||!pl[kk].s){const x=segs[0];pl[kk]=x?{s:x.surah,f:x.from,t:segs.filter(y=>y.surah===x.surah).pop().to}:{s:"",f:"",t:""}}return pl[kk]};
+ const row=(kk,lbl)=>{const v=dflt(kk,kk==="n"?newSegs(st,addDays(draft.date,1)):revSegs(st,addDays(draft.date,1)));return `<div class="row" style="gap:4px;margin-top:6px"><span style="min-width:54px">${lbl}</span><select style="flex:2;padding:6px" onchange="draft.nextPlan['${st.id}'].${kk}.s=+this.value;draft.nextPlan['${st.id}'].${kk}.f=1;draft.nextPlan['${st.id}'].${kk}.t=SA[this.value-1];drawSession(1)"><option value="">—</option>${SN.map((nm,i)=>`<option value="${i+1}" ${+v.s===i+1?"selected":""}>${nm}</option>`).join("")}</select><input style="flex:1;padding:6px" type="number" inputmode="numeric" value="${v.f||""}" oninput="draft.nextPlan['${st.id}'].${kk}.f=+this.value" placeholder="من"><input style="flex:1;padding:6px" type="number" inputmode="numeric" value="${v.t||""}" oninput="draft.nextPlan['${st.id}'].${kk}.t=+this.value" placeholder="إلى"></div>`};
+ return row("n","حفظ")+row("r","مراجعة")}
 function starReasons(sid){const cur=draft.bonusR[sid]||[];
  openSheet(2,`<h2>⭐ نجمة تشجيع — ${esc(ST(sid).name)}</h2><div class="mute">اختر سبب النجمة (حتى ٣ نجوم في الجلسة)</div>
   <div class="row wr" style="gap:6px;margin-top:10px">${STAR_REASONS.map(r=>`<button class="btn sm" onclick="addStar('${sid}',this.textContent)">${r}</button>`).join("")}</div>
@@ -427,7 +448,7 @@ function segsHTML(segs){let h="",last=0;segs.forEach(x=>{if(x.surah!==last){h+=`
 function mkWord(el){const k=el.dataset.k;MK.has(k)?MK.delete(k):MK.add(k);el.classList.toggle("err");const c=document.getElementById("mkCount");if(c)c.textContent=MK.size}
 const mushafCredit=`<div class="mute" style="text-align:center;margin-top:10px;font-size:.75rem">نص المصحف: مشروع تنزيل · <a href="https://tanzil.net" target="_blank" rel="noopener">tanzil.net</a></div>`;
 const mushafFail=n=>`<h2>تعذّر فتح المصحف</h2><div class="mute">يحتاج اتصالاً بالإنترنت أول مرة فقط، ثم يعمل بدون إنترنت.</div><button class="btn block" style="margin-top:10px" onclick="closeSheet(${n})">إغلاق</button>`;
-async function openMushaf(sid,kind){const st=ST(sid),k=sid+"_"+kind,segs=kind==="new"?newSegs(st,draft.date,draft.adj[k]):revSegs(st,draft.date,draft.adj[k]);if(!segs.length)return;
+async function openMushaf(sid,kind){const st=ST(sid),segs=segsFor(st,kind);if(!segs.length)return;
  loadQFont();MK=new Set();MS={sid,kind};const T=`📖 ${kind==="new"?"تسميع الحفظ":"تسميع المراجعة"} — ${esc(st.name)}`;openSheet(2,`<h2>${T}</h2><div class="mute">جارٍ فتح المصحف…</div>`);
  try{await loadQuran()}catch(e){return openSheet(2,mushafFail(2))}
  openSheet(2,`<h2>${T}</h2><div class="mute">${esc(segsText(segs))} · اضغط على الكلمة التي أخطأ فيها</div>
@@ -444,42 +465,64 @@ function stuBlock(st,g){
  const a=draft.att[st.id],here=a==="p"||a==="l",memo=S.memo.filter(e=>e.studentId===st.id&&e.date===draft.date);
  const stars=(a==="p"?1:0)+(+draft.bonus[st.id]||0)+memo.reduce((x,e)=>x+memoStars(e),0),reasons=draft.bonusR[st.id]||[];
  const ex=openStu.has(st.id)||draft.sn[st.id],tp=draft.stype||"both";
- const nN=draft.next[st.id]??(tp==="rev"&&g.type!=="arabic"?"":suggestNext(st)),nR=draft.nextRev[st.id]??suggestRev(st);
+ const nN=draft.next[st.id]??(tp==="rev"&&g.type!=="arabic"?"":suggestNext(st)),nR=draft.nextRev[st.id]??suggestRev(st),nm=draft.nmode[st.id]||(draft.nextPlan[st.id]&&draft.nextPlan[st.id].n?"t":"auto"),gw=+st.weeklyGoal&&goalInfo(st,addDays(draft.date,1));
  return `<div class="stu"><div class="row"><span class="nm sp">${esc(st.name)}</span>${stars?starH(stars):""}${here?`<button class="btn sm" onclick="starReasons('${st.id}')"><span class="star">${STAR}+</span></button>`:""}</div>
   ${reasons.length?`<div class="row wr" style="gap:4px;margin-top:4px">${reasons.map(r=>`<span class="chip gold">${esc(r)}</span>`).join("")}</div>`:""}
+  ${gw?`<div style="margin-top:6px"><div class="row mute" style="font-size:.8rem"><span class="sp">🎯 الهدف الأسبوعي ${gw.goal} آية · سمّع ${gw.done}</span><span>الباقي ${gw.left}</span></div><div class="bar" style="margin-top:3px"><i style="width:${Math.min(100,gw.done/gw.goal*100)}%"></i></div></div>`:""}
   <div class="row wr" style="margin-top:6px"><div class="seg">${Object.entries(ATT).map(([k,t])=>`<button class="${k}${a===k?" on":""}" onclick="draft.att['${st.id}']='${k}';drawSession(1)">${t}</button>`).join("")}</div><span class="sp"></span><button class="btn sm ghost" onclick="openStu.has('${st.id}')?openStu.delete('${st.id}'):openStu.add('${st.id}');drawSession(1)">${ic("note")}</button></div>
   ${here&&g.type!=="arabic"?(tp!=="rev"?segRow(st,"new"):"")+(tp!=="new"?segRow(st,"rev"):""):""}
   ${here&&g.type!=="quran"?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="memoForm('${st.id}','${draft.date}','skill')">${ic("book")}مهارة</button>${memo.filter(e=>e.kind==="skill").map(e=>`<span class="chip">${esc(e.skill)} — ${esc(e.grade)}</span>`).join(" ")}</div>`:""}
-  ${g.type!=="other"?`<details style="margin-top:6px"><summary class="mute" style="cursor:pointer">🎯 القادم: ${esc([nN&&"حفظ "+nN,nR&&"مراجعة "+nR].filter(Boolean).join(" · ")||"—")} <span style="color:var(--pri2)">(تعديل)</span></summary>
-   <div class="row" style="gap:6px;align-items:flex-end"><div class="sp"><label>حفظ القادمة</label><input value="${esc(nN)}" oninput="draft.next['${st.id}']=this.value"></div><div class="sp"><label>مراجعة القادمة</label><input value="${esc(nR)}" oninput="draft.nextRev['${st.id}']=this.value"></div></div></details>`:""}
+  ${g.type==="quran"?`<div style="margin-top:8px;border:1px dashed var(--gold);border-radius:12px;padding:7px 9px"><div class="row" style="gap:6px"><b class="sp">🎯 القادم</b><div class="seg">${[["auto","تلقائي"],["t","يحدده المعلم"]].map(([m,t])=>`<button class="${nm===m?"on":""}" onclick="draft.nmode['${st.id}']='${m}';drawSession(1)">${t}</button>`).join("")}</div></div>
+   ${nm==="auto"?`<div class="mute" style="margin-top:4px">${esc([nN&&"حفظ: "+nN,nR&&"مراجعة: "+nR].filter(Boolean).join(" · ")||"—")}</div>`:nextPlanBox(st)}</div>`:""}
   ${ex?`<label>ملاحظة المعلم</label><input value="${esc(draft.sn[st.id])}" oninput="draft.sn['${st.id}']=this.value" placeholder="مثال: يحتاج ضبط المدود">`:""}</div>`;
 }
+// ---------- mushaf divisions (Madani 604 pages) ----------
+const PAGES=[1, 8, 13, 24, 32, 37, 45, 56, 65, 69, 77, 84, 91, 96, 101, 109, 113, 120, 127, 134, 142, 149, 153, 161, 171, 177, 184, 189, 194, 198, 204, 210, 218, 223, 227, 232, 238, 241, 245, 253, 256, 260, 264, 267, 272, 277, 282, 289, 290, 294, 303, 309, 316, 323, 331, 339, 346, 355, 364, 371, 377, 385, 394, 402, 409, 415, 426, 434, 442, 447, 451, 459, 467, 474, 480, 488, 494, 500, 505, 508, 513, 517, 520, 527, 531, 538, 545, 553, 559, 568, 573, 580, 585, 588, 595, 599, 607, 615, 621, 628, 634, 641, 648, 656, 664, 669, 672, 675, 679, 683, 687, 693, 701, 706, 711, 715, 720, 727, 734, 740, 746, 752, 759, 765, 773, 778, 783, 790, 798, 808, 817, 825, 834, 842, 849, 858, 863, 871, 880, 884, 891, 900, 908, 914, 921, 927, 932, 936, 941, 947, 955, 966, 977, 985, 992, 998, 1006, 1012, 1022, 1028, 1036, 1042, 1050, 1059, 1075, 1085, 1092, 1098, 1104, 1110, 1114, 1118, 1125, 1133, 1142, 1150, 1161, 1169, 1177, 1186, 1194, 1201, 1206, 1213, 1222, 1230, 1236, 1242, 1249, 1256, 1262, 1267, 1272, 1276, 1283, 1290, 1297, 1304, 1308, 1315, 1322, 1329, 1335, 1342, 1347, 1353, 1358, 1365, 1371, 1379, 1385, 1390, 1398, 1407, 1418, 1426, 1435, 1443, 1453, 1462, 1471, 1479, 1486, 1493, 1502, 1511, 1519, 1527, 1536, 1545, 1555, 1562, 1571, 1582, 1591, 1601, 1611, 1619, 1627, 1634, 1640, 1649, 1660, 1666, 1675, 1683, 1692, 1700, 1708, 1713, 1721, 1726, 1736, 1742, 1750, 1756, 1761, 1769, 1775, 1784, 1793, 1803, 1818, 1834, 1854, 1873, 1893, 1908, 1916, 1928, 1936, 1944, 1956, 1966, 1974, 1981, 1989, 1995, 2004, 2012, 2020, 2030, 2037, 2047, 2057, 2068, 2079, 2088, 2096, 2105, 2116, 2126, 2134, 2145, 2156, 2161, 2168, 2175, 2186, 2194, 2202, 2215, 2224, 2238, 2251, 2262, 2276, 2289, 2302, 2315, 2327, 2346, 2361, 2386, 2400, 2413, 2425, 2436, 2447, 2462, 2474, 2484, 2494, 2508, 2519, 2528, 2541, 2556, 2565, 2574, 2585, 2596, 2601, 2611, 2619, 2626, 2634, 2642, 2651, 2660, 2668, 2674, 2691, 2701, 2716, 2733, 2748, 2763, 2778, 2792, 2802, 2812, 2819, 2823, 2828, 2835, 2845, 2850, 2853, 2858, 2867, 2876, 2888, 2899, 2911, 2923, 2933, 2952, 2972, 2993, 3016, 3044, 3069, 3092, 3116, 3139, 3160, 3173, 3182, 3195, 3204, 3215, 3223, 3236, 3248, 3258, 3266, 3274, 3281, 3288, 3296, 3303, 3312, 3323, 3330, 3337, 3347, 3355, 3364, 3371, 3379, 3386, 3393, 3404, 3415, 3425, 3434, 3442, 3451, 3460, 3470, 3481, 3489, 3498, 3504, 3515, 3524, 3534, 3540, 3549, 3556, 3564, 3569, 3577, 3584, 3588, 3596, 3607, 3614, 3621, 3629, 3638, 3646, 3655, 3664, 3672, 3679, 3691, 3699, 3705, 3718, 3733, 3746, 3760, 3776, 3789, 3813, 3840, 3865, 3891, 3915, 3942, 3971, 3987, 3997, 4013, 4032, 4054, 4064, 4069, 4080, 4090, 4099, 4106, 4115, 4126, 4133, 4141, 4150, 4159, 4167, 4174, 4183, 4192, 4200, 4211, 4219, 4230, 4239, 4248, 4257, 4265, 4273, 4283, 4288, 4295, 4304, 4317, 4324, 4336, 4348, 4359, 4373, 4386, 4399, 4415, 4433, 4454, 4474, 4487, 4496, 4506, 4516, 4525, 4531, 4539, 4546, 4557, 4565, 4575, 4584, 4593, 4599, 4607, 4612, 4617, 4624, 4631, 4646, 4666, 4682, 4706, 4727, 4750, 4767, 4785, 4811, 4829, 4853, 4874, 4896, 4918, 4942, 4969, 4996, 5030, 5056, 5079, 5087, 5094, 5100, 5105, 5111, 5116, 5126, 5130, 5136, 5143, 5151, 5156, 5162, 5169, 5178, 5186, 5193, 5200, 5209, 5218, 5223, 5230, 5237, 5242, 5254, 5268, 5287, 5314, 5332, 5358, 5386, 5415, 5430, 5448, 5461, 5476, 5495, 5513, 5543, 5571, 5597, 5617, 5642, 5673, 5703, 5728, 5759, 5801, 5830, 5855, 5883, 5910, 5932, 5964, 5994, 6017, 6044, 6073, 6099, 6126, 6138, 6156, 6177, 6194, 6208, 6222],RUBS=[1, 33, 51, 67, 82, 99, 113, 131, 149, 165, 184, 196, 210, 226, 240, 250, 260, 270, 279, 290, 308, 326, 345, 368, 386, 406, 426, 446, 464, 479, 494, 505, 517, 529, 551, 567, 581, 593, 607, 628, 641, 656, 670, 681, 696, 710, 720, 736, 751, 766, 778, 802, 825, 848, 863, 884, 900, 916, 930, 940, 955, 985, 1001, 1019, 1042, 1071, 1096, 1110, 1125, 1143, 1161, 1182, 1201, 1221, 1236, 1254, 1269, 1281, 1295, 1310, 1328, 1346, 1357, 1375, 1390, 1417, 1435, 1454, 1479, 1497, 1514, 1534, 1557, 1581, 1603, 1626, 1649, 1673, 1697, 1712, 1726, 1742, 1760, 1778, 1803, 1852, 1902, 1931, 1952, 1976, 1991, 2012, 2030, 2052, 2079, 2099, 2128, 2157, 2172, 2191, 2215, 2239, 2272, 2309, 2349, 2403, 2431, 2459, 2484, 2512, 2534, 2566, 2596, 2614, 2633, 2655, 2674, 2709, 2748, 2792, 2812, 2826, 2844, 2856, 2876, 2908, 2933, 2984, 3043, 3113, 3160, 3186, 3215, 3241, 3264, 3281, 3303, 3328, 3341, 3366, 3386, 3410, 3440, 3463, 3491, 3514, 3534, 3551, 3564, 3584, 3593, 3616, 3630, 3652, 3675, 3701, 3733, 3765, 3810, 3871, 3933, 3991, 4022, 4066, 4090, 4111, 4134, 4154, 4174, 4199, 4227, 4243, 4265, 4285, 4299, 4323, 4349, 4382, 4431, 4485, 4511, 4531, 4555, 4578, 4601, 4613, 4626, 4657, 4706, 4759, 4810, 4855, 4902, 4980, 5054, 5091, 5105, 5118, 5137, 5157, 5178, 5192, 5218, 5230, 5242, 5272, 5324, 5394, 5448, 5495, 5552, 5610, 5673, 5759, 5830, 5885, 5949, 6024, 6091, 6155];
+const UDEF={page:PAGES,rub:RUBS,hizb:RUBS.filter((_,i)=>i%4===0),juz:RUBS.filter((_,i)=>i%8===0),surah:OFF.slice(0,114).map(x=>x+1)};
+const UNAMES=[["ayah","آية"],["page","وجه"],["rub","ربع"],["hizb","حزب"],["juz","جزء"],["surah","سورة"]],ULAB=Object.fromEntries(UNAMES);
+const uAt=(k,x)=>{const a=UDEF[k];let lo=0,hi=a.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(a[m]<=x)lo=m;else hi=m-1}return lo+1};
+const uStart=(k,i)=>UDEF[k][i-1],uEnd=(k,i)=>i<UDEF[k].length?UDEF[k][i]-1:TOTAL;
+const fmtAmt=a=>a===0.5?"½":a%1?Math.floor(a)+"½":String(a);
+function unitCount(start,unit,amt){if(!start)return 0;if(unit==="ayah")return Math.max(1,Math.round(amt));const x=gi(start.s,start.a),k=uAt(unit,x),full=Math.floor(amt),fr=amt-full;let end=full?uEnd(unit,Math.min(UDEF[unit].length,k+full-1)):x-1;
+ if(fr>0&&k+full<=UDEF[unit].length){const ss=Math.max(x,uStart(unit,k+full)),len=uEnd(unit,k+full)-ss+1;end=ss+Math.max(1,Math.round(len*fr))-1}return Math.max(1,Math.min(TOTAL,end)-x+1)}
+function unitPos(x){return `الوجه ${uAt("page",x)} · الجزء ${uAt("juz",x)} · الحزب ${uAt("hizb",x)} · الربع ${((uAt("rub",x)-1)%4)+1}`}
 // ---------- automatic memorization / revision pointers ----------
 const stuDir=st=>st.dir||(((G(st.groupId)||{}).type==="quran")?"down":"up");
 const nextSurah=(st,s)=>stuDir(st)==="down"?(s>1?s-1:null):(s<114?s+1:null);
 const newAmt=st=>+st.newAmt||5, revAmt=st=>+st.revAmt||20;
-function memoOf(st,kind,before){return S.memo.filter(e=>e.studentId===st.id&&e.kind===kind&&e.surah&&(!before||e.date<before))}
+function memoOf(st,kind,before){return S.memo.filter(e=>e.studentId===st.id&&e.kind===kind&&e.surah&&e.st!=="not"&&e.st!=="away"&&(!before||e.date<before))}
 function memPtr(st,before){const arr=memoOf(st,"new",before);if(!arr.length)return{s:+st.startS||(stuDir(st)==="down"?114:1),a:+st.startA||1};
  const lastD=arr.reduce((m,e)=>e.date>m?e.date:m,""),day=arr.filter(e=>e.date===lastD),bad=day.find(e=>e.grade==="يحتاج إعادة");
  if(bad)return{s:+bad.surah,a:+bad.from,redo:true};const e=day[day.length-1];let s=+e.surah,a=+e.to+1;if(a>SA[s-1]){s=nextSurah(st,s);a=1}return s?{s,a}:null}
 function fillSegs(st,start,amount){const segs=[];if(!start)return segs;let s=start.s,a=start.a,left=Math.max(1,amount);
  while(left>0&&s){const c=SA[s-1],to=Math.min(c,a+left-1);segs.push({surah:s,from:a,to:(c-to<=2?c:to)});left-=to-a+1;if(to>=c||c-to<=2){s=nextSurah(st,s);a=1}else break}return segs}
-function newSegs(st,before,adj){return fillSegs(st,memPtr(st,before),newAmt(st)+(adj||0))}
+const wkStart=d=>addDays(d,-pdate(d).getDay());
+function heardNew(st,from,to){return S.memo.filter(e=>e.studentId===st.id&&e.kind==="new"&&e.surah&&e.st!=="not"&&e.st!=="away"&&e.grade!=="يحتاج إعادة"&&e.date>=from&&e.date<to).reduce((a,e)=>a+ayatOf(e),0)}
+function stDays(st){const g=G(st.groupId);if(!g)return[];const sec=secOf(st);return sec&&hasOwn(sec)?sec.days:(g.days||[])}
+function sessLeft(st,date){const days=stDays(st),ws=wkStart(date);let n=0;for(let i=0;i<7;i++){const d=addDays(ws,i);if(d>=date&&days.includes(pdate(d).getDay()))n++}return n}
+function goalInfo(st,date){const goal=+st.weeklyGoal||0;if(!goal)return null;const ws=wkStart(date),done=heardNew(st,ws,date),left=Math.max(0,goal-done);return{goal,done,left,sess:sessLeft(st,date)}}
+function normSeg(p){const c=SA[p.s-1],f=Math.min(c,Math.max(1,+p.f||1));return{surah:+p.s,from:f,to:Math.min(c,Math.max(f,+p.t||c))}}
+function teacherPlan(st,before,k){if(!before)return null;const prev=S.sessions.filter(x=>x.date<before&&x.nextPlan&&x.nextPlan[st.id]&&x.att&&x.att[st.id]).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!prev)return null;
+ const pl=prev.nextPlan[st.id][k];if(!pl||!pl.s)return null;if(S.memo.some(e=>e.studentId===st.id&&e.kind===(k==="n"?"new":"rev")&&e.date>prev.date&&e.date<before&&e.st!=="not"&&e.st!=="away"))return null;return[normSeg(pl)]}
+function segsByUnit(st,p,unit,amt){if(unit==="surah"){const segs=[];let s=p.s,a=p.a,n=Math.max(1,Math.round(amt));while(n>0&&s){segs.push({surah:s,from:a,to:SA[s-1]});n--;s=nextSurah(st,s);a=1}return segs}return fillSegs(st,p,unitCount(p,unit,amt))}
+function amtOf(st,kind,adj){const u=kind==="new"?(st.newUnit||"ayah"):(st.revUnit||"ayah"),base=kind==="new"?(+st.newAmt||(u==="ayah"?5:1)):(+st.revAmt||(u==="ayah"?20:1));
+ return u==="ayah"?Math.max(1,base+(adj||0)*(kind==="rev"?5:1)):Math.max(0.5,base+(adj||0)*0.5)}
+function newSegs(st,before,adj){const tp=teacherPlan(st,before,"n");if(tp)return tp;const p=memPtr(st,before);if(!p)return[];
+ const gI=st.newMode==="goal"&&goalInfo(st,before||today());if(gI&&gI.left>0)return fillSegs(st,p,Math.max(1,Math.ceil(gI.left/Math.max(1,gI.sess))+(adj||0)));
+ return segsByUnit(st,p,st.newUnit||"ayah",amtOf(st,"new",adj))}
 function revSeq(st,before){const m=new Uint8Array(TOTAL+2);memoOf(st,"new",before).forEach(e=>{if(e.grade==="يحتاج إعادة")return;const c=SA[e.surah-1];for(let i=Math.max(1,+e.from);i<=Math.min(c,+e.to);i++)m[gi(+e.surah,i)]=1});
  const order=[];for(let k=1;k<=114;k++){const s=stuDir(st)==="down"?115-k:k;for(let a=1;a<=SA[s-1];a++)if(m[gi(s,a)])order.push([s,a])}return order}
-function revSegs(st,before,adj){const seq=revSeq(st,before);if(!seq.length)return[];const r=memoOf(st,"rev",before);let i=0;
- if(r.length){const e=r[r.length-1],k=seq.findIndex(([s,a])=>s===+e.surah&&a===+e.to);i=k>=0?k+1:0}const n=Math.min(seq.length,Math.max(1,revAmt(st)+(adj||0)));if(i>=seq.length||n>=seq.length)i=0;
- const _n=n,take=[];for(let k=0;k<n;k++)take.push(seq[(i+k)%seq.length]);
- const segs=[];take.forEach(([s,a])=>{const l=segs[segs.length-1];if(l&&l.surah===s&&a===l.to+1)l.to=a;else segs.push({surah:s,from:a,to:a})});
- return segs}
+function revSegs(st,before,adj){const tp=teacherPlan(st,before,"r");if(tp)return tp;const seq=revSeq(st,before);if(!seq.length)return[];const r=memoOf(st,"rev",before);let i=0;
+ if(r.length){const e=r[r.length-1],k=seq.findIndex(([s,a])=>s===+e.surah&&a===+e.to);i=k>=0?k+1:0}if(i>=seq.length)i=0;
+ const u=st.revUnit||"ayah",am=amtOf(st,"rev",adj);let n=u==="ayah"?am:u==="surah"?(()=>{let c=0,ss=new Set();for(let k=0;k<seq.length;k++){const q=seq[(i+k)%seq.length];if(!ss.has(q[0])){if(ss.size>=Math.round(am))break;ss.add(q[0])}c++}return c})():unitCount({s:seq[i][0],a:seq[i][1]},u,am);
+ n=Math.min(seq.length,Math.max(1,n));if(n>=seq.length)i=0;const take=[];for(let k=0;k<n;k++)take.push(seq[(i+k)%seq.length]);
+ const segs=[];take.forEach(([s,a])=>{const l=segs[segs.length-1];if(l&&l.surah===s&&a===l.to+1)l.to=a;else segs.push({surah:s,from:a,to:a})});return segs}
 const segTxt=x=>x.from===1&&x.to===SA[x.surah-1]?`${SN[x.surah-1]} كاملة`:x.from===x.to?`${SN[x.surah-1]} آية ${x.from}`:`${SN[x.surah-1]} ${x.from}–${x.to}`;
 const segsText=a=>a.map(segTxt).join(" · ");
-function suggestNext(st){const p=memPtr(st);if(!p)return"";const t=segsText(fillSegs(st,p,newAmt(st)));return p.redo?"إعادة: "+t:t}
-function suggestRev(st){return segsText(revSegs(st))}
+function nextRef(st){const g=G(st.groupId);if(!g)return addDays(today(),1);const sec=secOf(st);return nextOccDate(g.id,sec&&hasOwn(sec)?sec.id:"",today())||addDays(today(),1)}
+function suggestNext(st,ref){ref=ref||nextRef(st);const p=memPtr(st,ref);if(!p)return"";const t=segsText(newSegs(st,ref));return p.redo?"إعادة: "+t:t}
+function suggestRev(st,ref){return segsText(revSegs(st,ref||nextRef(st)))}
 function typeFor(g,sec,date){if(!date)return"both";const d=pdate(date).getDay();return(sec&&sec.dayTypes&&sec.dayTypes[d])||(g.dayTypes&&g.dayTypes[d])||"both"}
-function suggestNextOld(st){const e=S.memo.filter(x=>x.studentId===st.id&&x.kind==="new"&&x.surah).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!e)return"";
- const c=SA[e.surah-1];if(e.grade==="يحتاج إعادة")return `إعادة ${SN[e.surah-1]} ${e.from}–${e.to}`;
- if(+e.to<c)return `حفظ ${SN[e.surah-1]} من آية ${+e.to+1}`;return e.surah<114?`البدء في سورة ${SN[e.surah]}`:""}
 function drawSession(keep){
  const g=G(draft.groupId),sec=SEC(g,draft.sectionId),list=sessionStudents();
  let rows="";
@@ -497,7 +540,9 @@ function drawSession(keep){
   <div class="row" style="margin-top:14px;position:sticky;bottom:0;background:var(--paper);padding:8px 0"><button class="btn pri sp" onclick="saveSession()">حفظ الجلسة</button>
   ${draft._new?"":`<button class="btn" onclick="sessionExport('${draft.id}')">📤</button><button class="btn danger" onclick="delSession()">حذف</button>`}<button class="btn" onclick="closeSheet(1)">إغلاق</button></div>`,keep);
 }
-function saveSession(){const d=JSON.parse(JSON.stringify(draft));delete d._new;delete d.adj;
+function saveSession(){const d=JSON.parse(JSON.stringify(draft));delete d._new;delete d.adj;delete d.rst;delete d.partN;
+ d.nextPlan=d.nextPlan||{};d.next=d.next||{};d.nextRev=d.nextRev||{};Object.keys(d.nextPlan).forEach(k=>{const m=(draft.nmode||{})[k];if(m!=="t"){delete d.nextPlan[k];return}const p=d.nextPlan[k];
+  if(p.n&&p.n.s)d.next[k]=segTxt(normSeg(p.n));else delete p.n;if(p.r&&p.r.s)d.nextRev[k]=segTxt(normSeg(p.r));else delete p.r});delete d.nmode;
  const g=G(d.groupId);
  d.nextRev=d.nextRev||{};
  const nt=typeFor(g,SEC(g,d.sectionId),nextOccDate(d.groupId,d.sectionId,d.date));
@@ -510,14 +555,14 @@ function saveSession(){const d=JSON.parse(JSON.stringify(draft));delete d._new;d
 function nextOccDate(gid,secId,date){const g=G(gid),sec=SEC(g,secId),days=sec&&hasOwn(sec)?sec.days:(g.days||[]);for(let i=1;i<=14;i++){const d=addDays(date,i);if(days.includes(pdate(d).getDay()))return d}return""}
 function sessData(xid){
  const x=S.sessions.find(s=>s.id===xid);if(!x)return null;const g=G(x.groupId),sec=SEC(g,x.sectionId);
- const rows=Object.keys(x.att).map(ST).filter(Boolean).sort(byName).map(st=>{const id=st.id,memo=S.memo.filter(e=>e.studentId===id&&e.date===x.date),gr=memo.map(e=>GS[e.grade]);
+ const rows=Object.keys(x.att).map(ST).filter(Boolean).sort(byName).map(st=>{const id=st.id,memo=S.memo.filter(e=>e.studentId===id&&e.date===x.date),gr=memo.filter(e=>e.grade in GS).map(e=>GS[e.grade]);
   return{st,sec:secOf(st),att:x.att[id],news:memo.filter(e=>e.kind==="new"),revs:memo.filter(e=>e.kind==="rev"),skills:memo.filter(e=>e.kind==="skill"),avg:gr.length?gr.reduce((a,b)=>a+b,0)/gr.length:null,
    stars:(x.att[id]==="p"?1:0)+(+(x.bonus&&x.bonus[id])||0)+memo.reduce((a,e)=>a+memoStars(e),0),tot:starsDetail(id).total,reasons:(x.bonusR&&x.bonusR[id])||[],mist:memo.flatMap(e=>(e.mist||[]).map(m=>m.w)).filter(Boolean),note:(x.sn&&x.sn[id])||"",next:(x.next&&x.next[id])||"",nextRev:(x.nextRev&&x.nextRev[id])||"",
    sent:S.reports.some(r=>r.sid===id&&r.sess===xid),sentSup:S.reports.some(r=>r.sid===id&&r.sessSup===xid)}});
  return{x,g,sec,rows,nextDate:nextOccDate(x.groupId,x.sectionId,x.date),present:rows.filter(r=>r.att==="p"||r.att==="l").length};
 }
 const errTxt=n=>n==1?"خطأ واحد":n==2?"خطآن":n<=10?n+" أخطاء":n+" خطأ";
-const mLine=e=>`${memoText(e)} — ${e.grade}${e.errors?` (${errTxt(+e.errors)})`:""}`;
+const mLine=e=>e.st==="not"||e.st==="away"?`${memoText(e)} — ${RSTAT[e.st]}`:`${memoText(e)} — ${e.grade}${e.st==="part"?" (سمّع جزءاً)":""}${e.errors?` (${errTxt(+e.errors)})`:""}`;
 const ratingN=avg=>avg===null||avg===undefined?0:Math.max(1,Math.round(avg/3*4)+1);
 const ratingStr=avg=>{const n=ratingN(avg);return n?"★".repeat(n)+"☆".repeat(5-n):"—"};
 function sessParentText(D,r){
@@ -773,7 +818,10 @@ function studentForm(id){
    <label>اتجاه الحفظ</label><select id="sdir"><option value="down" ${stuDir(s)==="down"?"selected":""}>تنازلي: من الناس نحو البقرة</option><option value="up" ${stuDir(s)==="up"?"selected":""}>تصاعدي: من الفاتحة والبقرة</option></select>
    <div class="row"><div class="sp"><label>يبدأ الحفظ من سورة</label><select id="sss"><option value="">تلقائي</option>${SN.map((n,i)=>`<option value="${i+1}" ${+s.startS===i+1?"selected":""}>${i+1}. ${n}</option>`).join("")}</select></div><div style="width:90px"><label>آية</label><input id="ssa" type="number" min="1" value="${s.startA||1}"></div></div>
    <div class="mute">إذا كان الطالب حافظاً من قبل، اختر أول ما لم يحفظه. بعدها يتحدّث تلقائياً بعد كل تسميع.</div>
-   <div class="row"><div class="sp"><label>مقدار الحفظ المعتاد (آيات)</label><input id="sna" type="number" min="1" value="${s.newAmt||5}"></div><div class="sp"><label>مقدار المراجعة (آيات)</label><input id="sra" type="number" min="1" value="${s.revAmt||20}"></div></div></details>
+   <label>الهدف الأسبوعي للحفظ (عدد الآيات، اتركه 0 بدون هدف)</label><input id="sgw" type="number" min="0" value="${s.weeklyGoal||0}">
+   <label>طريقة تحديد مقدار الحفظ</label><select id="snm"><option value="fixed" ${s.newMode!=="goal"?"selected":""}>مقدار ثابت لكل جلسة</option><option value="goal" ${s.newMode==="goal"?"selected":""}>من الهدف الأسبوعي (الباقي يُوزّع على الجلسات)</option></select>
+   <div class="row"><div class="sp"><label>وحدة الحفظ</label><select id="snu">${UNAMES.map(([u,l])=>`<option value="${u}" ${(s.newUnit||"ayah")===u?"selected":""}>${l}</option>`).join("")}</select></div><div class="sp"><label>المقدار</label><input id="sna" type="number" min="0.5" step="0.5" value="${s.newAmt||5}"></div></div>
+   <div class="row"><div class="sp"><label>وحدة المراجعة</label><select id="sru">${UNAMES.map(([u,l])=>`<option value="${u}" ${(s.revUnit||"ayah")===u?"selected":""}>${l}</option>`).join("")}</select></div><div class="sp"><label>المقدار</label><input id="sra" type="number" min="0.5" step="0.5" value="${s.revAmt||20}"></div></div></details>
   <label>ملاحظات</label><textarea id="sno">${esc(s.notes)}</textarea>
   <label class="ck"><input type="checkbox" id="sa" ${s.active!==false?"checked":""}> الطالب مستمر (أزل العلامة إذا توقف)</label>
   <div class="row" style="margin-top:14px"><button class="btn pri sp" onclick="saveStudent('${id||""}')">حفظ</button>
@@ -781,7 +829,7 @@ function studentForm(id){
 }
 function saveStudent(id){
  const v=x=>document.getElementById(x).value;const name=v("sn").trim();if(!name)return toast("اكتب اسم الطالب");
- const o={name,groupId:v("sg"),sectionId:v("ssec"),parentName:v("sp").trim(),parentPhone:v("sph").replace(/[^\d]/g,""),price:v("spr")===""?"":+v("spr"),joined:v("sj"),notes:v("sno"),active:document.getElementById("sa").checked,dir:v("sdir"),startS:v("sss")?+v("sss"):"",startA:+v("ssa")||1,newAmt:+v("sna")||5,revAmt:+v("sra")||20};
+ const o={name,groupId:v("sg"),sectionId:v("ssec"),parentName:v("sp").trim(),parentPhone:v("sph").replace(/[^\d]/g,""),price:v("spr")===""?"":+v("spr"),joined:v("sj"),notes:v("sno"),active:document.getElementById("sa").checked,dir:v("sdir"),startS:v("sss")?+v("sss"):"",startA:+v("ssa")||1,newAmt:+v("sna")||5,revAmt:+v("sra")||20,newUnit:v("snu"),revUnit:v("sru"),newMode:v("snm"),weeklyGoal:+v("sgw")||0};
  let sid=id;if(id)Object.assign(ST(id),o);else{sid=uid();S.students.push(Object.assign({id:sid},o))}
  save();render();openStudent(sid);toast("تم الحفظ ✓");
 }
@@ -860,7 +908,7 @@ function superData(gid,secId,from,to){
  const g=G(gid),list=activeOf(gid).filter(s=>!secId||s.sectionId===secId);
  const sessions=S.sessions.filter(x=>x.groupId===gid&&x.date>=from&&x.date<=to&&(!secId||(x.sectionId||"")===secId||(!x.sectionId&&!hasOwn(SEC(g,secId)))));
  const held=new Set(sessions.filter(x=>x.status==="held").map(x=>x.date+(x.sectionId||""))).size,canc=sessions.filter(x=>x.status==="cancelled").length,mk=sessions.filter(x=>x.makeup&&x.status==="held").length;
- const rows=list.map(st=>{const D=reportData(st.id,from,to);const gr=[...D.news,...D.revs,...D.skills].map(e=>GS[e.grade]);
+ const rows=list.map(st=>{const D=reportData(st.id,from,to);const gr=[...D.news,...D.revs,...D.skills].filter(e=>e.grade in GS).map(e=>GS[e.grade]);
   return{st,sec:secOf(st),att:D.c.p+D.c.l,tot:D.sess.length,a:D.c.a,newAyat:D.news.reduce((x,e)=>x+ayatOf(e),0),news:D.news,revs:D.revs.length,avg:gr.length?gr.reduce((x,y)=>x+y,0)/gr.length:null,stars:D.stars.total,next:D.next}});
  const ranked=rows.slice().sort((a,b)=>b.stars-a.stars);
  const attn=rows.filter(r=>r.a>=2||(r.avg!==null&&r.avg<1.5)||(g.type==="quran"&&r.tot>=2&&r.newAyat===0));
@@ -957,7 +1005,7 @@ function supStudentText(D){const L=[`السلام عليكم ورحمة الله
  if(D.sess.length)L.push(`✅ الحضور: ${D.c.p+D.c.l} من ${D.sess.length}${D.c.a?` · غياب ${D.c.a}`:""}`);
  if(D.news.length){L.push("📖 *الحفظ الجديد:*");D.news.forEach(e=>L.push(`• ${shortDate(e.date)}: ${mLine(e)}`))}
  if(D.revs.length){L.push("🔁 *المراجعة:*");D.revs.forEach(e=>L.push(`• ${shortDate(e.date)}: ${mLine(e)}`))}
- const gr=[...D.news,...D.revs,...D.skills].map(e=>GS[e.grade]);if(gr.length){const a=gr.reduce((x,y)=>x+y,0)/gr.length;L.push(`📊 المستوى: ${ratingStr(a)} ${avgName(a)}`)}
+ const gr=[...D.news,...D.revs,...D.skills].filter(e=>e.grade in GS).map(e=>GS[e.grade]);if(gr.length){const a=gr.reduce((x,y)=>x+y,0)/gr.length;L.push(`📊 المستوى: ${ratingStr(a)} ${avgName(a)}`)}
  L.push(`⭐ النجوم: ${D.stars.total} · ${D.level.icon} ${D.level.name}`);if(D.next)L.push(`🎯 حفظ القادمة: ${D.next}`);if(D.nextRev)L.push(`🔁 مراجعة القادمة: ${D.nextRev}`);
  L.push("",S.settings.teacher||"");return L.join("\n").trim()}
 function rankOf(st,month){const g=G(st.groupId);if(!g)return{};const sec=secOf(st);const list=activeOf(g.id).filter(s=>!sec||s.sectionId===sec.id).map(s=>({s,n:starsDetail(s.id,month+"-01",lastDay(month)).total})).sort((a,b)=>b.n-a.n);
@@ -1466,7 +1514,7 @@ function vMore(){const st=S.settings;
   <div class="mute">${SY&&SY.url?"المزامنة تحفظ نسخة يومية تلقائياً في Drive، ويمكنك أيضاً تنزيل نسخة يدوية.":"البيانات محفوظة على هذا الجهاز فقط. فعّل المزامنة بالأعلى، أو خذ نسخة كل أسبوع واحفظها في Google Drive."}</div>
   <div class="row wr" style="margin-top:8px"><button class="btn pri" onclick="exportData()">تنزيل نسخة احتياطية</button><button class="btn" onclick="document.getElementById('importFile').click()">استرجاع من نسخة</button></div>
   <div class="mute" style="margin-top:8px">${S.groups.length} حلقة · ${S.students.length} طالب · ${S.sessions.length} جلسة · ${S.memo.length} تسجيل حفظ · ${S.payments.length} دفعة</div></div>
- <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 4.1 · يعمل بدون إنترنت<br>نص المصحف: مشروع تنزيل (Tanzil) · <a href="https://tanzil.net" target="_blank" rel="noopener">tanzil.net</a></div></div>`}
+ <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 5 · يعمل بدون إنترنت<br>نص المصحف: مشروع تنزيل (Tanzil) · <a href="https://tanzil.net" target="_blank" rel="noopener">tanzil.net</a></div></div>`}
 function loadSignature(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=Math.min(900,im.width),H=Math.round(im.height*W/im.width),c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(im,0,0,W,H);S.settings.signature=c.toDataURL("image/png");save();render();toast("تم حفظ التوقيع ✓")};im.src=r.result};r.readAsDataURL(f);inp.value=""}
 function download(name,text,type){deliverFile(new Blob([text],{type}),name)}
 function exportData(){download(`دفتر-الحلقات-${today()}.json`,JSON.stringify(S,null,1),"application/json");toast("تم تنزيل النسخة ✓")}
