@@ -127,6 +127,7 @@ h4{margin:18px 0 6px;font:600 .98rem var(--fh);display:flex;align-items:center;g
 .cols button.on{border-color:var(--ink)}
 .preview{width:100%;border-radius:14px;border:1px solid var(--line);display:block;margin:8px 0}
 #print{display:none}
+@keyframes pulse{50%{opacity:.3}}
 @media print{
   @page{size:A4;margin:12mm}
   body{background:#fff;color:#111}
@@ -196,6 +197,7 @@ const I={
  book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
  rev:'<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
  note:'<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4M8 9h8M8 13h5"/>',
+ cloud:'<path d="M7 18.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.6 1.3A3.4 3.4 0 0 0 7 18.5z"/>',
  cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3"/>',
  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 21h8M9 17h6"/>'};
 const ic=(n,c="i")=>`<svg class="${c}" viewBox="0 0 24 24">${I[n]}</svg>`;
@@ -206,7 +208,7 @@ function migrate(s){const b=blank();s=Object.assign(b,s,{settings:Object.assign(
  s.groups.forEach(g=>{g.sections=g.sections||[]});s.sessions.forEach(x=>{x.sectionId=x.sectionId||"";x.att=x.att||{};x.bonus=x.bonus||{};x.sn=x.sn||{};x.next=x.next||{}});
  s.students.forEach(st=>{st.sectionId=st.sectionId||""});return s}
 let S=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s)return migrate(s)}catch(e){}return blank()})();
-function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));scheduleSync()}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -338,7 +340,7 @@ function vToday(){
  const al=alertsAll();
  return `<div class="hero"><div class="row"><div class="sp"><h1>${hr<12?"صباح الخير":"مساء الخير"}${S.settings.teacher?"، "+esc(S.settings.teacher):""}</h1>
    <div class="d1">${dateLabel(selDate)}</div><div class="d2">${hijri(selDate)}</div></div>
-   <button class="ic" onclick="go('more')" aria-label="الإعدادات">${ic("gear")}</button></div></div>
+   ${SY&&SY.url?`<button class="ic" id="syncBtn" onclick="syncNow(1)" aria-label="المزامنة" style="margin-inline-end:6px">${syncIcon()}</button>`:""}<button class="ic" onclick="go('more')" aria-label="الإعدادات">${ic("gear")}</button></div></div>
    <div class="week">${wk}</div><div class="wrap">
    ${installEvt?`<div class="card row"><span class="sp">ثبّت التطبيق على شاشة الموبايل</span><button class="btn pri sm" onclick="doInstall()">تثبيت</button></div>`:""}
    ${al.length&&selDate===t?`<div class="card tap row" onclick="go('follow')" style="background:var(--gold2);border-color:transparent"><span style="font-size:1.3rem">🔔</span><span class="sp">${al.length} تنبيه متابعة يحتاج انتباهك</span><span class="mute">عرض ←</span></div>`:""}
@@ -913,6 +915,151 @@ function savePay(sid){const a=+document.getElementById("pa").value;if(!a)return 
  save();closeSheet(2);render();if(isOpen(1)&&document.getElementById("sh1").querySelector(".prof"))openStudent(sid);toast("تم تسجيل الدفعة ✓")}
 function delPay(id,sid){if(!confirm("حذف هذه الدفعة؟"))return;S.payments=S.payments.filter(p=>p.id!==id);save();render();openStudent(sid)}
 
+// ================= Cloud sync (Google Drive via Apps Script) =================
+const SK="daftar-sync",SKP="daftar-sync-pending";
+let SY=(()=>{try{return JSON.parse(localStorage.getItem(SK))}catch(e){return null}})();
+let syncState=SY?"idle":"off",syncMsg="",syncTimer=null,syncing=false,syncAgain=false;
+const saveSY=()=>SY?localStorage.setItem(SK,JSON.stringify(SY)):localStorage.removeItem(SK);
+function scheduleSync(ms=4000){if(!SY||!SY.url)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),ms);setSyncState("pending")}
+function syncIcon(){const c={ok:"#7fd6ae",pending:"#e2bf6e",syncing:"#e2bf6e",error:"#ff9b85",offline:"#bbb",idle:"#bbb"}[syncState]||"#bbb";
+ return `<span style="position:relative;display:inline-grid">${ic("cloud")}<span style="position:absolute;bottom:-2px;left:-3px;width:9px;height:9px;border-radius:50%;background:${c};${syncState==="syncing"?"animation:pulse 1s infinite":""}"></span></span>`}
+function setSyncState(s,msg){syncState=s;syncMsg=msg||"";const b=document.getElementById("syncBtn");if(b)b.innerHTML=syncIcon();const t=document.getElementById("syncStat");if(t)t.innerHTML=syncStatusText()}
+function syncStatusText(){if(!SY)return"";const last=SY.last?new Date(SY.last).toLocaleString("ar-EG-u-nu-latn",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}):"لم تتم بعد";
+ return {ok:"✅ متزامن · آخر مزامنة "+last,pending:"⏳ توجد تغييرات ستُرفع خلال ثوانٍ",syncing:"🔄 جارٍ المزامنة…",offline:"📴 لا يوجد إنترنت، ستتم المزامنة عند الاتصال · آخر مزامنة "+last,error:"⚠️ تعذّرت المزامنة: "+esc(syncMsg)+" · آخر مزامنة "+last,idle:"آخر مزامنة "+last}[syncState]||""}
+async function api(action,params,body){const u=new URL(SY.url);u.searchParams.set("action",action);u.searchParams.set("key",SY.key);Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,v));
+ const r=await fetch(u.toString(),body===undefined?{}:{method:"POST",body,headers:{"Content-Type":"text/plain;charset=utf-8"}});const t=await r.text();
+ try{return JSON.parse(t)}catch(e){throw new Error(r.ok?"الرد غير مفهوم — تأكد من نشر السكربت (Anyone)":"خطأ "+r.status)}}
+const COLS=["groups","students","sessions","memo","payments","reports"];
+const kOf=(c,r)=>c==="reports"?JSON.stringify(r):r.id;
+function merge3(base,local,remote){
+ base=base||{};const out={settings:{}},bs=base.settings||{},ls=local.settings||{},rs=remote.settings||{};
+ const DS=blank().settings;
+ new Set([...Object.keys(ls),...Object.keys(rs)]).forEach(k=>{const b=JSON.stringify(bs[k]),l=JSON.stringify(ls[k]),untouched=l===b||(b===undefined&&l===JSON.stringify(DS[k]));out.settings[k]=(untouched&&k in rs)?rs[k]:(k in ls?ls[k]:rs[k])});
+ COLS.forEach(c=>{const B=new Map((base[c]||[]).map(r=>[kOf(c,r),JSON.stringify(r)])),L=new Map((local[c]||[]).map(r=>[kOf(c,r),r])),R=new Map((remote[c]||[]).map(r=>[kOf(c,r),r])),res=[];
+  new Set([...L.keys(),...R.keys()]).forEach(id=>{const b=B.get(id),l=L.get(id),r=R.get(id);
+   if(l&&r)res.push(JSON.stringify(l)===b?r:l);
+   else if(l){if(!(b!==undefined&&JSON.stringify(l)===b))res.push(l)}   // removed on the other device
+   else if(!(b!==undefined&&JSON.stringify(r)===b))res.push(r)});        // removed on this device
+  out[c]=res});
+ return out;
+}
+async function syncNow(manual){
+ if(!SY||!SY.url)return;if(syncing){syncAgain=true;return}
+ clearTimeout(syncTimer);if(!navigator.onLine){setSyncState("offline");return}
+ syncing=true;setSyncState("syncing");
+ try{let done=false;
+  for(let i=0;i<3&&!done;i++){
+   const g=await api("get");if(!g.ok)throw new Error(g.error==="unauthorized"?"مفتاح الربط غير صحيح":g.error||"get");
+   let remote=null;try{remote=g.data?JSON.parse(g.data):null}catch(e){}
+   const localStr=JSON.stringify(S);let mStr=localStr;
+   if(remote&&g.rev!==SY.rev){const m=migrate(merge3(SY.base?JSON.parse(SY.base):null,JSON.parse(localStr),remote));mStr=JSON.stringify(m);
+    if(mStr!==localStr){S=m;localStorage.setItem(KEY,mStr);render();if(isOpen(1)&&!document.getElementById("sh1").innerHTML.includes("حفظ الجلسة"))closeSheet(1)}}
+   if(mStr!==g.data){const p=await api("put",{rev:g.rev},mStr);if(p.conflict)continue;if(!p.ok)throw new Error(p.error||"put");SY.rev=p.rev}else SY.rev=g.rev;
+   SY.base=mStr;SY.last=Date.now();saveSY();done=true}
+  if(!done)throw new Error("تعارض متكرر، أعد المحاولة");
+  setSyncState("ok");if(manual===1)toast("تمت المزامنة ✓")}
+ catch(e){setSyncState(navigator.onLine?"error":"offline",e.message||String(e));if(manual)toast("تعذّرت المزامنة")}
+ syncing=false;if(syncAgain){syncAgain=false;scheduleSync(800)}
+}
+function syncCard(){
+ if(!SY||!SY.url)return `<div class="card" style="border-color:var(--gold)"><h3>☁️ المزامنة مع Google Drive</h3>
+  <div class="mute">احفظ بياناتك تلقائياً في Google Drive بعد كل تعديل، وافتحها من الموبايل والكمبيوتر معاً. يُحفظ أيضاً نسخة يومية لآخر 30 يوماً.</div>
+  <div class="row wr" style="gap:6px;margin-top:10px"><button class="btn pri" onclick="syncSetup()">${ic("cloud")}إعداد المزامنة (أول جهاز)</button><button class="btn" onclick="syncJoin()">ربط جهاز آخر</button></div></div>`;
+ return `<div class="card"><h3>☁️ المزامنة مع Google Drive</h3><div class="mute" id="syncStat">${syncStatusText()}</div>
+  <div class="row wr" style="gap:6px;margin-top:10px"><button class="btn pri" onclick="syncNow(1)">${ic("rev")}مزامنة الآن</button><button class="btn" onclick="syncShare()">📱 ربط جهاز آخر</button><button class="btn danger" onclick="syncOff()">إيقاف</button></div></div>`;
+}
+function pendingKey(){let k=localStorage.getItem(SKP);if(!k){const a=new Uint8Array(18);crypto.getRandomValues(a);k=[...a].map(b=>b.toString(16).padStart(2,"0")).join("");localStorage.setItem(SKP,k)}return k}
+function scriptCode(key){return `// دفتر الحلقات — خادم المزامنة على Google Drive
+// لا تشارك هذا الكود، فهو يحتوي مفتاحك السري
+const KEY = '${key}';
+const FOLDER = 'دفتر الحلقات';
+
+function folder_() { const it = DriveApp.getFoldersByName(FOLDER); return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER); }
+function file_() { const f = folder_(); const it = f.getFilesByName('البيانات.json'); return it.hasNext() ? it.next() : f.createFile('البيانات.json', '', 'application/json'); }
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function doGet(e) { return handle_(e, ''); }
+function doPost(e) { return handle_(e, e.postData ? e.postData.contents : ''); }
+
+function handle_(e, body) {
+  const p = e.parameter || {};
+  if (p.key !== KEY) return out_({ ok: false, error: 'unauthorized' });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const rev = Number(props.getProperty('rev') || 0);
+    const f = file_();
+    if (p.action === 'ping') return out_({ ok: true, rev: rev });
+    if (p.action === 'get') return out_({ ok: true, rev: rev, data: f.getBlob().getDataAsString() });
+    if (p.action === 'put') {
+      if (String(p.rev) !== String(rev)) return out_({ ok: false, conflict: true, rev: rev });
+      JSON.parse(body);
+      f.setContent(body);
+      props.setProperty('rev', String(rev + 1));
+      backup_(f);
+      return out_({ ok: true, rev: rev + 1 });
+    }
+    return out_({ ok: false, error: 'bad action' });
+  } catch (err) {
+    return out_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function backup_(f) {
+  const d = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  const root = folder_();
+  const it = root.getFoldersByName('نسخ احتياطية');
+  const b = it.hasNext() ? it.next() : root.createFolder('نسخ احتياطية');
+  const name = 'نسخة ' + d + '.json';
+  if (b.getFilesByName(name).hasNext()) return;
+  b.createFile(name, f.getBlob().getDataAsString(), 'application/json');
+  const files = []; const all = b.getFiles();
+  while (all.hasNext()) files.push(all.next());
+  files.sort(function (x, y) { return y.getName().localeCompare(x.getName()); });
+  files.slice(30).forEach(function (x) { x.setTrashed(true); });
+}
+
+// شغّل هذه الدالة مرة واحدة لمنح الصلاحية
+function setup() { file_(); }
+`}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}toast(msg||"تم النسخ ✓")}
+function syncSetup(){const k=pendingKey();
+ openSheet(1,`<h2>☁️ إعداد المزامنة</h2><div class="mute">مرة واحدة فقط، حوالي ٥ دقائق، ويُفضّل من الكمبيوتر. البيانات تُحفظ في Google Drive الخاص بك، داخل مجلد «دفتر الحلقات».</div>
+  <h4>١. انسخ كود الخادم</h4><button class="btn pri" onclick="copyText(scriptCode('${k}'),'تم نسخ الكود ✓')">نسخ الكود</button>
+  <h4>٢. افتح Google Apps Script</h4><a class="btn" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">فتح مشروع جديد ↗</a>
+  <div class="mute" style="margin-top:6px">امسح الكود الموجود في المحرر، والصق الكود المنسوخ، ثم احفظ 💾.</div>
+  <h4>٣. انشر السكربت</h4>
+  <div class="mute">اضغط <b>Deploy / نشر</b> ← <b>New deployment / نشر جديد</b> ← ⚙️ اختر <b>Web app / تطبيق ويب</b><br>
+  • Execute as / التنفيذ باسم: <b>Me / أنا</b><br>• Who has access / من يمكنه الوصول: <b>Anyone / أي شخص</b><br>
+  ثم <b>Deploy</b> ← <b>Authorize access</b> واختر حسابك ← Advanced ← Go to … ← Allow.<br>انسخ رابط <b>Web app URL</b> الذي ينتهي بـ <code>/exec</code>.</div>
+  <h4>٤. الصق الرابط هنا</h4><input id="syncUrl" dir="ltr" placeholder="https://script.google.com/macros/s/…/exec">
+  <button class="btn pri block" style="margin-top:10px" onclick="syncConnect(document.getElementById('syncUrl').value,'${k}')">ربط واختبار</button>
+  <button class="btn block" style="margin-top:8px" onclick="closeSheet(1)">إغلاق</button>`)}
+function syncJoin(){openSheet(1,`<h2>ربط جهاز آخر</h2><div class="mute">من الجهاز المربوط أولاً: الإعدادات ← المزامنة ← «ربط جهاز آخر»، وانسخ الرابط وافتحه على هذا الجهاز. أو الصق «رمز الربط» هنا:</div>
+  <input id="joinCode" dir="ltr" placeholder="رمز الربط"><button class="btn pri block" style="margin-top:10px" onclick="syncFromCode(document.getElementById('joinCode').value)">ربط</button>
+  <button class="btn block" style="margin-top:8px" onclick="closeSheet(1)">إغلاق</button>`)}
+async function syncConnect(url,key){url=(url||"").trim();
+ if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url))return toast("الرابط يجب أن يبدأ بـ script.google.com وينتهي بـ /exec");
+ const old=SY;SY={url,key,rev:null,base:null,last:null};
+ try{toast("جارٍ الاختبار…");const r=await api("ping");if(!r.ok)throw new Error(r.error==="unauthorized"?"المفتاح لا يطابق الكود، انسخ الكود من جديد":r.error)}
+ catch(e){SY=old;return alert("تعذّر الاتصال: "+(e.message||e))}
+ saveSY();localStorage.removeItem(SKP);closeSheet(1);await syncNow();render();toast(syncState==="ok"?"تم ربط المزامنة ✓":"تم الربط، لكن المزامنة لم تكتمل")}
+const linkCode=()=>btoa(unescape(encodeURIComponent(SY.url+"|"+SY.key))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+function syncFromCode(code){try{code=(code||"").trim();const m=code.match(/[?&]sync=([^&#]+)/);if(m)code=m[1];
+ const s=decodeURIComponent(escape(atob(code.replace(/-/g,"+").replace(/_/g,"/"))));const[url,key]=s.split("|");if(!url||!key)throw 0;closeSheet(1);syncConnect(url,key)}catch(e){toast("رمز الربط غير صحيح")}}
+function syncShare(){const link=location.origin+location.pathname+"?sync="+linkCode();
+ openSheet(1,`<h2>📱 ربط جهاز آخر</h2><div class="mute">افتح هذا الرابط على الجهاز الآخر (موبايل أو كمبيوتر) فيرتبط تلقائياً ببياناتك.<br><b style="color:var(--red)">الرابط سري</b>، فلا ترسله إلا لنفسك.</div>
+  <input dir="ltr" value="${esc(link)}" readonly onclick="this.select()" style="margin-top:10px">
+  <div class="row wr" style="gap:6px;margin-top:8px"><button class="btn pri" onclick="copyText('${link}')">نسخ الرابط</button>${navigator.share?`<button class="btn" onclick="navigator.share({url:'${link}'}).catch(()=>{})">مشاركة</button>`:""}</div>
+  <button class="btn block" style="margin-top:12px" onclick="closeSheet(1)">إغلاق</button>`)}
+function syncOff(){if(!confirm("إيقاف المزامنة على هذا الجهاز؟ تبقى البيانات على الجهاز وفي Drive."))return;SY=null;saveSY();syncState="off";render()}
+(function(){const m=location.search.match(/[?&]sync=([^&#]+)/);if(m){history.replaceState(null,"",location.pathname+"?v=today");setTimeout(()=>{if(confirm("ربط هذا الجهاز بمزامنة دفتر الحلقات؟ ستُدمج بيانات هذا الجهاز مع البيانات المحفوظة."))syncFromCode(m[1])},300)}})();
+addEventListener("online",()=>syncNow());
+addEventListener("visibilitychange",()=>{if(!SY)return;if(document.hidden){if(syncState==="pending")syncNow()}else syncNow()});
+if(SY&&SY.url)setTimeout(()=>syncNow(),600);
+
 // ================= Settings =================
 function vMore(){const st=S.settings;
  return pageTitle("الإعدادات","",`<button class="btn sm" onclick="go('today')">رجوع</button>`)+`<div class="wrap">
@@ -927,11 +1074,12 @@ function vMore(){const st=S.settings;
   <label>العملة</label><input value="${esc(st.currency)}" onchange="S.settings.currency=this.value.trim()||'ر.ع';save()">
   <label class="ck"><input type="checkbox" ${st.chargeAbsent?"checked":""} onchange="S.settings.chargeAbsent=this.checked;save()"> في نظام «سعر الجلسة»: احسب الغياب بلا عذر</label>
   <label class="ck"><input type="checkbox" ${st.feesInReport?"checked":""} onchange="S.settings.feesInReport=this.checked;save()"> أظهر الرسوم المتبقية في تقرير وليّ الأمر</label></div>
- <div class="card"><h3>🛟 النسخ الاحتياطي</h3>
-  <div class="mute">البيانات محفوظة على هذا الجهاز فقط. خذ نسخة كل أسبوع واحفظها في Google Drive.</div>
+ ${syncCard()}
+ <div class="card"><h3>🛟 نسخة يدوية</h3>
+  <div class="mute">${SY&&SY.url?"المزامنة تحفظ نسخة يومية تلقائياً في Drive، ويمكنك أيضاً تنزيل نسخة يدوية.":"البيانات محفوظة على هذا الجهاز فقط. فعّل المزامنة بالأعلى، أو خذ نسخة كل أسبوع واحفظها في Google Drive."}</div>
   <div class="row wr" style="margin-top:8px"><button class="btn pri" onclick="exportData()">تنزيل نسخة احتياطية</button><button class="btn" onclick="document.getElementById('importFile').click()">استرجاع من نسخة</button></div>
   <div class="mute" style="margin-top:8px">${S.groups.length} حلقة · ${S.students.length} طالب · ${S.sessions.length} جلسة · ${S.memo.length} تسجيل حفظ · ${S.payments.length} دفعة</div></div>
- <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 2.1 · يعمل بدون إنترنت</div></div>`}
+ <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 2.2 · يعمل بدون إنترنت</div></div>`}
 function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function exportData(){download(`دفتر-الحلقات-${today()}.json`,JSON.stringify(S,null,1),"application/json");toast("تم تنزيل النسخة ✓")}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
