@@ -869,9 +869,14 @@ function studentPrint(D,kind){
   (S.settings.feesInReport&&kind==="parent"?`<h3>الرسوم — ${monthLabel(D.fin.m)}</h3><div>المستحق ${money(D.fin.due)} · المدفوع ${money(D.fin.paid)} · المتبقي ${money(D.fin.rem)}</div>`:"")+
   `${sigHTML()}<div class="foot">صدر في ${dateLabel(today())} · دفتر الحلقات</div>`;
 }
+function rangesText(news){const by=new Map();news.filter(e=>e.surah).forEach(e=>{const k=+e.surah;if(!by.has(k))by.set(k,[]);by.get(k).push([Math.max(1,+e.from||1),Math.min(SA[k-1],+e.to||SA[k-1])])});
+ return [...by.entries()].map(([k,arr])=>{arr.sort((x,y)=>x[0]-y[0]);const m=[];arr.forEach(([f,t])=>{const l=m[m.length-1];if(l&&f<=l[1]+1)l[1]=Math.max(l[1],t);else m.push([f,t])});
+  return m.length===1&&m[0][0]===1&&m[0][1]===SA[k-1]?`${SN[k-1]} (كاملة)`:`${SN[k-1]} ${m.map(([f,t])=>f===t?f:f+"–"+t).join("، ")}`}).join(" · ")}
 function superPrint(D){
  return printHead("تقرير حلقة: "+D.g.name+(D.sec?" — "+D.sec.name:""),`${periodLabel(D.from,D.to)} · الجلسات المنفّذة ${D.held}${D.mk?` (تعويض ${D.mk})`:""}${D.canc?` · ملغاة ${D.canc}`:""} · ${D.rows.length} طالب`)+
-  `<table><tr><th>#</th><th>الطالب</th><th>القسم</th><th>الحضور</th><th>الحفظ الجديد</th><th>آيات</th><th>مراجعة</th><th>التقدير</th><th>النجوم</th></tr>${D.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.st.name)}</td><td>${esc(r.sec?r.sec.name:"")}</td><td>${r.att}/${r.tot}</td><td>${esc(r.news.map(memoText).join("، "))}</td><td>${r.newAyat}</td><td>${r.revs}</td><td>${avgName(r.avg)}</td><td>${r.stars}</td></tr>`).join("")}</table>`+
+  (()=>{const ta=D.rows.reduce((a,r)=>a+r.att,0),tt=D.rows.reduce((a,r)=>a+r.tot,0),ay=D.rows.reduce((a,r)=>a+r.newAyat,0),gr=D.rows.filter(r=>r.avg!==null),av=gr.length?gr.reduce((a,r)=>a+r.avg,0)/gr.length:null;
+ return `<table class="kpi"><tr><td>الجلسات المنفّذة<br><b>${D.held}</b></td><td>نسبة الحضور<br><b>${tt?Math.round(ta/tt*100):0}%</b></td><td>آيات الحفظ الجديد<br><b>${ay}</b></td><td>مستوى الحلقة<br><b style="color:#b8862c">${ratingStr(av)}</b><br>${av===null?"":avgName(av)}</td></tr></table>`})()+
+  `<h3>تفاصيل الطلاب</h3><table><tr><th>#</th><th>الطالب</th><th>القسم</th><th>الحضور</th><th>الحفظ الجديد</th><th>آيات</th><th>مراجعة</th><th>المستوى</th><th>⭐</th></tr>${zebra(D.rows.slice().sort((a,b)=>b.stars-a.stars).map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.st.name)}</b></td><td>${esc(r.sec?r.sec.name:"")}</td><td class="${r.a>=2?"bad":r.att===r.tot?"ok":""}">${r.att}/${r.tot}</td><td>${esc(rangesText(r.news))}</td><td>${r.newAyat}</td><td>${r.revs}</td><td style="white-space:nowrap"><span style="color:#b8862c">${ratingStr(r.avg)}</span><br><small>${avgName(r.avg)}</small></td><td><b>${r.stars}</b></td></tr>`))}</table>`+
   (D.top.length?`<h3>🏆 المتميزون</h3><div>${D.top.map(r=>esc(r.st.name)+` (${r.stars} ⭐)`).join("، ")}</div>`:"")+
   (D.attn.length?`<h3>⚠️ يحتاجون متابعة</h3><div>${D.attn.map(r=>esc(r.st.name)).join("، ")}</div>`:"")+
   `${sigHTML()}<div class="foot">صدر في ${dateLabel(today())} · ${esc(S.settings.teacher||"")} · دفتر الحلقات</div>`;
