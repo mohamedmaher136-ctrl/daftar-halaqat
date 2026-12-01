@@ -127,6 +127,12 @@ h4{margin:18px 0 6px;font:600 .98rem var(--fh);display:flex;align-items:center;g
 .cols button.on{border-color:var(--ink)}
 .preview{width:100%;border-radius:14px;border:1px solid var(--line);display:block;margin:8px 0}
 #print{display:none}
+.mus{font-family:"Amiri Quran","Amiri","Traditional Arabic",serif;font-size:1.6rem;line-height:2.5;text-align:justify;direction:rtl;padding:4px 2px}
+.mus w{cursor:pointer;border-radius:6px;padding:0 1px;transition:.15s}
+.mus w.err{background:var(--red2);color:var(--red);text-decoration:underline wavy}
+.ayn{display:inline-grid;place-items:center;min-width:1.55em;height:1.55em;font:600 .55em var(--fb);border:1.5px solid var(--gold);border-radius:50%;margin:0 3px;color:var(--amb);vertical-align:middle}
+.basm{text-align:center;font-family:"Amiri Quran","Amiri",serif;font-size:1.45rem;color:var(--pri2);margin:4px 0}
+.shead{text-align:center;background:var(--soft);border-radius:12px;padding:4px;font-weight:700;margin:10px 0 2px;color:var(--pri2)}
 @keyframes pulse{50%{opacity:.3}}
 /* weekly schedule */
 .wk{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px}
@@ -370,7 +376,7 @@ function vToday(){
  const al=alertsAll();
  return `<div class="hero"><div class="row"><div class="sp"><h1>${hr<12?"صباح الخير":"مساء الخير"}${S.settings.teacher?"، "+esc(S.settings.teacher):""}</h1>
    <div class="d1">${dateLabel(selDate)}</div><div class="d2">${hijri(selDate)}</div></div>
-   ${SY&&SY.url?`<button class="ic" id="syncBtn" onclick="syncNow(1)" aria-label="المزامنة" style="margin-inline-end:6px">${syncIcon()}</button>`:""}<button class="ic" onclick="go('more')" aria-label="الإعدادات">${ic("gear")}</button></div></div>
+   ${SY&&SY.url?`<button class="ic" id="syncBtn" onclick="syncNow(1)" aria-label="المزامنة" style="margin-inline-end:6px">${syncIcon()}</button>`:""}<button class="ic" onclick="browseMushaf(1)" aria-label="المصحف" style="margin-inline-end:6px">${ic("book")}</button><button class="ic" onclick="go('more')" aria-label="الإعدادات">${ic("gear")}</button></div></div>
    <div class="week">${wk}</div><div class="wrap">
    ${installEvt?`<div class="card row"><span class="sp">ثبّت التطبيق على شاشة الموبايل</span><button class="btn pri sm" onclick="doInstall()">تثبيت</button></div>`:""}
    ${al.length&&selDate===t?`<div class="card tap row" onclick="go('follow')" style="background:var(--gold2);border-color:transparent"><span style="font-size:1.3rem">🔔</span><span class="sp">${al.length} تنبيه متابعة يحتاج انتباهك</span><span class="mute">عرض ←</span></div>`:""}
@@ -395,11 +401,11 @@ function segRow(st,kind){
  if(!segs.length)return kind==="rev"?`<div class="mute" style="margin-top:6px">🔁 لا يوجد محفوظ للمراجعة بعد</div>`:"";
  const redo=kind==="new"&&(memPtr(st,draft.date)||{}).redo;
  return `<div style="margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:7px 9px;background:var(--paper)"><div class="row" style="gap:6px"><span class="sp"><b>${lbl}:</b> ${redo?'<span class="chip red">إعادة</span> ':""}${esc(segsText(segs))}</span>
-  <button class="btn sm" onclick="adjSeg('${st.id}','${kind}',-1)">−</button><button class="btn sm" onclick="adjSeg('${st.id}','${kind}',1)">+</button><button class="btn sm ghost" title="تفصيل" onclick="memoForm('${st.id}','${draft.date}','${kind}')">✏️</button></div>
+  <button class="btn sm" onclick="adjSeg('${st.id}','${kind}',-1)">−</button><button class="btn sm" onclick="adjSeg('${st.id}','${kind}',1)">+</button><button class="btn sm" title="المصحف" onclick="openMushaf('${st.id}','${kind}')">📖</button><button class="btn sm ghost" title="تفصيل" onclick="memoForm('${st.id}','${draft.date}','${kind}')">✏️</button></div>
   <div class="seg" style="margin-top:6px;display:flex">${GRADES.map(gr=>`<button style="flex:1" class="${gr==="يحتاج إعادة"?"a":""}" onclick="recSeg('${st.id}','${kind}','${gr}')">${GSHORT[gr]}</button>`).join("")}</div></div>`}
 function adjSeg(sid,kind,d){const k=sid+"_"+kind;draft.adj[k]=(draft.adj[k]||0)+d*(kind==="rev"?5:1);const st=ST(sid),base=kind==="new"?newAmt(st):revAmt(st);if(base+draft.adj[k]<1)draft.adj[k]=1-base;drawSession(1)}
-function recSeg(sid,kind,grade){const st=ST(sid),k=sid+"_"+kind,segs=kind==="new"?newSegs(st,draft.date,draft.adj[k]):revSegs(st,draft.date,draft.adj[k]);
- const before=badgesOf(sid).length;segs.forEach(x=>S.memo.push({id:uid(),studentId:sid,date:draft.date,kind,surah:x.surah,from:x.from,to:x.to,grade,errors:0,notes:""}));
+function recSeg(sid,kind,grade,errs,mist){const st=ST(sid),k=sid+"_"+kind,segs=kind==="new"?newSegs(st,draft.date,draft.adj[k]):revSegs(st,draft.date,draft.adj[k]);
+ const before=badgesOf(sid).length;segs.forEach((x,i)=>S.memo.push({id:uid(),studentId:sid,date:draft.date,kind,surah:x.surah,from:x.from,to:x.to,grade,errors:i?0:(errs||0),mist:i?[]:(mist||[]),notes:""}));
  delete draft.next[sid];delete draft.nextRev[sid];save();const nb=badgesOf(sid).slice(before);if(nb.length)toast("🎉 "+nb.map(b=>b.title).join("، "));drawSession(1)}
 function undoSeg(sid,kind){S.memo=S.memo.filter(e=>!(e.studentId===sid&&e.date===draft.date&&e.kind===kind));delete draft.next[sid];delete draft.nextRev[sid];save();drawSession(1)}
 function starReasons(sid){const cur=draft.bonusR[sid]||[];
@@ -409,6 +415,31 @@ function starReasons(sid){const cur=draft.bonusR[sid]||[];
   ${cur.length?`<h4>نجوم اليوم</h4>${cur.map((r,i)=>`<div class="row"><span class="sp">${esc(r)}</span><button class="btn sm ghost danger" onclick="draft.bonusR['${sid}'].splice(${i},1);draft.bonus['${sid}']=draft.bonusR['${sid}'].length;starReasons('${sid}');drawSession(1)">✕</button></div>`).join("")}`:""}
   <button class="btn block" style="margin-top:12px" onclick="closeSheet(2)">تم</button>`)}
 function addStar(sid,r){draft.bonusR[sid]=draft.bonusR[sid]||[];if(draft.bonusR[sid].length>=3)return toast("الحد ٣ نجوم تشجيع في الجلسة");draft.bonusR[sid].push(r);draft.bonus[sid]=draft.bonusR[sid].length;closeSheet(2);drawSession(1);toast("⭐ "+r)}
+// ---------- Mushaf (Tanzil Uthmani text, unmodified) ----------
+let QT=null,MK=new Set(),MS=null;
+async function loadQuran(){if(QT)return QT;const t=await (await fetch("quran-uthmani.txt")).text();const q=[];t.split("\n").forEach(l=>{if(!l||l[0]==="#")return;const p=l.split("|");if(p.length<3)return;(q[+p[0]]=q[+p[0]]||[])[+p[1]]=p.slice(2).join("|").trim()});QT=q;return q}
+function loadQFont(){if(document.getElementById("qfont"))return;const l=document.createElement("link");l.id="qfont";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap";document.head.appendChild(l)}
+const BASM=()=>QT[1][1];
+function ayahWords(s,a){let w=QT[s][a].split(" ");if(a===1&&s!==1&&s!==9&&QT[s][a].startsWith(BASM()))w=w.slice(BASM().split(" ").length);return w}
+function ayahHTML(s,a){const pre=a===1&&s!==1&&s!==9&&QT[s][a].startsWith(BASM())?`<div class="basm">${BASM()}</div>`:"";
+ return pre+ayahWords(s,a).map((w,i)=>`<w data-k="${s}:${a}:${i}" class="${MK.has(s+":"+a+":"+i)?"err":""}" onclick="mkWord(this)">${w}</w>`).join(" ")+` <span class="ayn">${a}</span> `}
+function segsHTML(segs){let h="",last=0;segs.forEach(x=>{if(x.surah!==last){h+=`<div class="shead">سورة ${SN[x.surah-1]}</div>`;last=x.surah}for(let a=x.from;a<=x.to;a++)h+=ayahHTML(x.surah,a)});return `<div class="mus">${h}</div>`}
+function mkWord(el){const k=el.dataset.k;MK.has(k)?MK.delete(k):MK.add(k);el.classList.toggle("err");const c=document.getElementById("mkCount");if(c)c.textContent=MK.size}
+const mushafCredit=`<div class="mute" style="text-align:center;margin-top:10px;font-size:.75rem">نص المصحف: مشروع تنزيل · <a href="https://tanzil.net" target="_blank" rel="noopener">tanzil.net</a></div>`;
+const mushafFail=n=>`<h2>تعذّر فتح المصحف</h2><div class="mute">يحتاج اتصالاً بالإنترنت أول مرة فقط، ثم يعمل بدون إنترنت.</div><button class="btn block" style="margin-top:10px" onclick="closeSheet(${n})">إغلاق</button>`;
+async function openMushaf(sid,kind){const st=ST(sid),k=sid+"_"+kind,segs=kind==="new"?newSegs(st,draft.date,draft.adj[k]):revSegs(st,draft.date,draft.adj[k]);if(!segs.length)return;
+ loadQFont();MK=new Set();MS={sid,kind};const T=`📖 ${kind==="new"?"تسميع الحفظ":"تسميع المراجعة"} — ${esc(st.name)}`;openSheet(2,`<h2>${T}</h2><div class="mute">جارٍ فتح المصحف…</div>`);
+ try{await loadQuran()}catch(e){return openSheet(2,mushafFail(2))}
+ openSheet(2,`<h2>${T}</h2><div class="mute">${esc(segsText(segs))} · اضغط على الكلمة التي أخطأ فيها</div>
+  ${segsHTML(segs)}${mushafCredit}
+  <div style="position:sticky;bottom:-22px;background:var(--paper);padding:10px 0 4px;border-top:1px solid var(--line)"><div class="row"><span class="sp">الأخطاء: <b id="mkCount">0</b></span><button class="btn sm ghost" onclick="MK.clear();document.querySelectorAll('.mus w.err').forEach(e=>e.classList.remove('err'));document.getElementById('mkCount').textContent=0">مسح</button><button class="btn sm ghost" onclick="closeSheet(2)">إغلاق</button></div>
+  <div class="seg" style="margin-top:6px;display:flex">${GRADES.map(gr=>`<button style="flex:1" class="${gr==="يحتاج إعادة"?"a":""}" onclick="finishMushaf('${gr}')">${GSHORT[gr]}</button>`).join("")}</div></div>`)}
+function finishMushaf(grade){const mist=[...MK].map(k=>{const[s,a,i]=k.split(":").map(Number);return{s,a,w:ayahWords(s,a)[i]||""}});closeSheet(2);recSeg(MS.sid,MS.kind,grade,mist.length,mist)}
+async function browseMushaf(s){s=+s||1;loadQFont();MK=new Set();openSheet(1,`<h2>📖 المصحف</h2><div class="mute">جارٍ التحميل…</div>`);
+ try{await loadQuran()}catch(e){return openSheet(1,mushafFail(1))}
+ openSheet(1,`<div class="row" style="position:sticky;top:-8px;background:var(--paper);padding:6px 0;z-index:2"><h2 class="sp">📖 المصحف</h2><button class="btn sm" ${s<=1?"disabled":""} onclick="browseMushaf(${s-1})">→</button>
+  <select style="width:auto" onchange="browseMushaf(this.value)">${SN.map((n,i)=>`<option value="${i+1}" ${s===i+1?"selected":""}>${i+1}. ${n}</option>`).join("")}</select><button class="btn sm" ${s>=114?"disabled":""} onclick="browseMushaf(${s+1})">←</button></div>
+  ${segsHTML([{surah:s,from:1,to:SA[s-1]}])}${mushafCredit}<button class="btn block" style="margin-top:10px" onclick="closeSheet(1)">إغلاق</button>`)}
 function stuBlock(st,g){
  const a=draft.att[st.id],here=a==="p"||a==="l",memo=S.memo.filter(e=>e.studentId===st.id&&e.date===draft.date);
  const stars=(a==="p"?1:0)+(+draft.bonus[st.id]||0)+memo.reduce((x,e)=>x+memoStars(e),0),reasons=draft.bonusR[st.id]||[];
@@ -481,7 +512,7 @@ function sessData(xid){
  const x=S.sessions.find(s=>s.id===xid);if(!x)return null;const g=G(x.groupId),sec=SEC(g,x.sectionId);
  const rows=Object.keys(x.att).map(ST).filter(Boolean).sort(byName).map(st=>{const id=st.id,memo=S.memo.filter(e=>e.studentId===id&&e.date===x.date),gr=memo.map(e=>GS[e.grade]);
   return{st,sec:secOf(st),att:x.att[id],news:memo.filter(e=>e.kind==="new"),revs:memo.filter(e=>e.kind==="rev"),skills:memo.filter(e=>e.kind==="skill"),avg:gr.length?gr.reduce((a,b)=>a+b,0)/gr.length:null,
-   stars:(x.att[id]==="p"?1:0)+(+(x.bonus&&x.bonus[id])||0)+memo.reduce((a,e)=>a+memoStars(e),0),tot:starsDetail(id).total,reasons:(x.bonusR&&x.bonusR[id])||[],note:(x.sn&&x.sn[id])||"",next:(x.next&&x.next[id])||"",nextRev:(x.nextRev&&x.nextRev[id])||"",
+   stars:(x.att[id]==="p"?1:0)+(+(x.bonus&&x.bonus[id])||0)+memo.reduce((a,e)=>a+memoStars(e),0),tot:starsDetail(id).total,reasons:(x.bonusR&&x.bonusR[id])||[],mist:memo.flatMap(e=>(e.mist||[]).map(m=>m.w)).filter(Boolean),note:(x.sn&&x.sn[id])||"",next:(x.next&&x.next[id])||"",nextRev:(x.nextRev&&x.nextRev[id])||"",
    sent:S.reports.some(r=>r.sid===id&&r.sess===xid),sentSup:S.reports.some(r=>r.sid===id&&r.sessSup===xid)}});
  return{x,g,sec,rows,nextDate:nextOccDate(x.groupId,x.sectionId,x.date),present:rows.filter(r=>r.att==="p"||r.att==="l").length};
 }
@@ -496,7 +527,7 @@ function sessParentText(D,r){
   if(r.news.length||r.revs.length||r.skills.length){L.push("","🎙️ *تسميع اليوم:*");r.news.forEach(e=>L.push(`• الحفظ: ${mLine(e)}`));r.revs.forEach(e=>L.push(`• المراجعة: ${mLine(e)}`));r.skills.forEach(e=>L.push(`• ${mLine(e)}`))}
   else L.push("🎙️ لم يُسمّع اليوم");
   if(r.avg!==null)L.push("",`📊 المستوى اليوم: ${ratingStr(r.avg)} (${avgName(r.avg)})`);
-  L.push(`⭐ نجوم اليوم: ${r.stars} · المجموع ${r.tot} · ${levelOf(r.tot).icon} ${levelOf(r.tot).name}`);if(r.reasons.length)L.push(`🌟 نجوم التشجيع: ${r.reasons.join("، ")}`)}
+  L.push(`⭐ نجوم اليوم: ${r.stars} · المجموع ${r.tot} · ${levelOf(r.tot).icon} ${levelOf(r.tot).name}`);if(r.reasons.length)L.push(`🌟 نجوم التشجيع: ${r.reasons.join("، ")}`);if(r.mist.length)L.push(`🔴 كلمات تحتاج مراجعة في البيت: ${r.mist.join(" · ")}`)}
  if(r.note)L.push(`📝 ملاحظة المعلم: ${r.note}`);
  if(r.next||r.nextRev){L.push("",`🎯 *المطلوب للجلسة القادمة${D.nextDate?" ("+dateLabel(D.nextDate)+")":""}:*`);if(r.next)L.push(`• الحفظ: ${r.next}`);if(r.nextRev)L.push(`• المراجعة: ${r.nextRev}`)}
  L.push("","🏠 نرجو التسميع للطالب في البيت قبل الجلسة القادمة.",`جزاكم الله خيراً 🌷${S.settings.teacher?"\n"+S.settings.teacher:""}`);return L.join("\n");
@@ -1067,6 +1098,7 @@ async function drawDaily(D,r){
   x.fillStyle="#1c2b28";x.font=`700 31px ${CF.b}`;x.fillText(memoText(e),835,y+60);x.textAlign="left";x.fillStyle=e.grade==="يحتاج إعادة"?"#b4523a":"#0e4a40";x.font=`700 28px ${CF.b}`;x.fillText(e.grade+(e.errors?`  ·  ${errTxt(+e.errors)}`:""),90,y+60);x.textAlign="right";y+=112});
  y+=10;y=sectionTitle(x,y,"المطلوب للجلسة القادمة"+(D.nextDate?" — "+dateLabel(D.nextDate):""),"🎯");
  [["الحفظ",r.next],["المراجعة",r.nextRev]].forEach(([k,v])=>{box(x,y,88,"#fffdf8","#e2bf6e");x.fillStyle="#9c6a08";x.font=`700 28px ${CF.h}`;x.fillText(k+":",990,y+56);x.fillStyle="#1c2b28";x.font=`500 30px ${CF.b}`;x.fillText(v||"—",840,y+56);y+=104});
+ if(r.mist.length){y=sectionTitle(x,y+6,"كلمات تحتاج مراجعة في البيت","🔴");y=lines(x,y,[r.mist.join("  ·  ")],30,"#b4523a")}
  if(r.reasons.length){y=sectionTitle(x,y+6,"نجوم التشجيع","🌟");y=lines(x,y,[r.reasons.join("  ·  ")])}
  if(r.note){y=sectionTitle(x,y+6,"ملاحظة المعلم","📝");y=lines(x,y,[r.note])}
  y+=14;x.save();x.setLineDash([12,10]);x.strokeStyle="#c79a3e";x.lineWidth=3;rr(x,60,y,960,110,24);x.stroke();x.restore();
@@ -1434,7 +1466,7 @@ function vMore(){const st=S.settings;
   <div class="mute">${SY&&SY.url?"المزامنة تحفظ نسخة يومية تلقائياً في Drive، ويمكنك أيضاً تنزيل نسخة يدوية.":"البيانات محفوظة على هذا الجهاز فقط. فعّل المزامنة بالأعلى، أو خذ نسخة كل أسبوع واحفظها في Google Drive."}</div>
   <div class="row wr" style="margin-top:8px"><button class="btn pri" onclick="exportData()">تنزيل نسخة احتياطية</button><button class="btn" onclick="document.getElementById('importFile').click()">استرجاع من نسخة</button></div>
   <div class="mute" style="margin-top:8px">${S.groups.length} حلقة · ${S.students.length} طالب · ${S.sessions.length} جلسة · ${S.memo.length} تسجيل حفظ · ${S.payments.length} دفعة</div></div>
- <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 4 · يعمل بدون إنترنت</div></div>`}
+ <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 4.1 · يعمل بدون إنترنت<br>نص المصحف: مشروع تنزيل (Tanzil) · <a href="https://tanzil.net" target="_blank" rel="noopener">tanzil.net</a></div></div>`}
 function loadSignature(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=Math.min(900,im.width),H=Math.round(im.height*W/im.width),c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(im,0,0,W,H);S.settings.signature=c.toDataURL("image/png");save();render();toast("تم حفظ التوقيع ✓")};im.src=r.result};r.readAsDataURL(f);inp.value=""}
 function download(name,text,type){deliverFile(new Blob([text],{type}),name)}
 function exportData(){download(`دفتر-الحلقات-${today()}.json`,JSON.stringify(S,null,1),"application/json");toast("تم تنزيل النسخة ✓")}
