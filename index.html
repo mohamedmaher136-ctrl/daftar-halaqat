@@ -229,7 +229,7 @@ const I={
 const ic=(n,c="i")=>`<svg class="${c}" viewBox="0 0 24 24">${I[n]}</svg>`;
 
 // ================= state =================
-const blank=()=>({settings:{currency:"ر.ع",teacher:"",center:"",chargeAbsent:true,feesInReport:true,workStart:"15:00",workEnd:"22:00",workDays:[0,1,2,3,4,6],receiptSeq:0},groups:[],students:[],sessions:[],memo:[],payments:[],reports:[]});
+const blank=()=>({settings:{currency:"ر.ع",teacher:"",center:"",chargeAbsent:true,feesInReport:true,workStart:"15:00",workEnd:"22:00",workDays:[0,1,2,3,4,6],receiptSeq:0,signature:""},groups:[],students:[],sessions:[],memo:[],payments:[],reports:[]});
 function migrate(s){const b=blank();s=Object.assign(b,s,{settings:Object.assign(b.settings,s.settings||{})});
  s.groups.forEach(g=>{g.sections=g.sections||[]});s.sessions.forEach(x=>{x.sectionId=x.sectionId||"";x.att=x.att||{};x.bonus=x.bonus||{};x.sn=x.sn||{};x.next=x.next||{};x.nextRev=x.nextRev||{}});
  s.students.forEach(st=>{st.sectionId=st.sectionId||""});return s}
@@ -494,7 +494,7 @@ async function sessSuperImg(xid){const box=document.getElementById("simg");box.i
  box.innerHTML=`<img class="preview" src="${c.toDataURL()}"><button class="btn pri block" onclick="shareCanvas(lastCanvas,'متابعة-الحلقة.png')">${ic("img")}مشاركة الصورة</button>`}
 function sessPrint(D){return printHead("متابعة الحفظ: "+D.g.name+(D.sec?" — "+D.sec.name:""),`${dateLabel(D.x.date)} · ${hijri(D.x.date)} · الحضور ${D.present} من ${D.rows.length}`)+
  `<table><tr><th>#</th><th>الطالب</th><th>الحضور</th><th>تسميع اليوم — الحفظ</th><th>تسميع اليوم — المراجعة</th><th>المستوى</th><th>⭐</th><th>حفظ القادمة</th><th>مراجعة القادمة</th></tr>${zebra(D.rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.st.name)}</b>${r.sec?`<br><small>${esc(r.sec.name)}</small>`:""}</td><td class="${r.att==="a"?"bad":r.att==="p"?"ok":"mid"}">${ATT[r.att]}</td><td>${esc([...r.news,...r.skills].map(mLine).join("، "))}</td><td>${esc(r.revs.map(mLine).join("، "))}</td><td style="color:#b8862c;white-space:nowrap">${ratingStr(r.avg)}<br><small style="color:#555">${r.avg===null?"":avgName(r.avg)}</small></td><td>${r.stars}</td><td>${esc(r.next)}</td><td>${esc(r.nextRev)}</td></tr>`))}</table>`+
- (D.x.notes?`<h3>ملاحظات الجلسة</h3><div>${esc(D.x.notes)}</div>`:"")+`<div class="foot">${D.nextDate?"الجلسة القادمة: "+dateLabel(D.nextDate)+" · ":""}${esc(S.settings.teacher||"")} · دفتر الحلقات</div>`}
+ (D.x.notes?`<h3>ملاحظات الجلسة</h3><div>${esc(D.x.notes)}</div>`:"")+`${sigHTML()}<div class="foot">${D.nextDate?"الجلسة القادمة: "+dateLabel(D.nextDate)+" · ":""}${esc(S.settings.teacher||"")} · دفتر الحلقات</div>`}
 function dailyPrint(D,sid){const r=D.rows.find(x=>x.st.id===sid),here=r.att==="p"||r.att==="l";
  return printHead("متابعة الحفظ اليومية",`<b>${esc(r.st.name)}</b> · ${esc(D.g.name)}${r.sec?" — "+esc(r.sec.name):""} · ${dateLabel(D.x.date)} · ${hijri(D.x.date)}`)+
  `<table class="kpi"><tr><td>الحضور<br><b class="${here?"ok":"bad"}">${ATT[r.att]}</b></td><td>المستوى اليوم<br><b style="color:#b8862c">${ratingStr(r.avg)}</b><br>${r.avg===null?"":avgName(r.avg)}</td><td>نجوم اليوم<br><b>+${r.stars}</b></td><td>المستوى العام<br><b>${levelOf(r.tot).icon} ${levelOf(r.tot).name}</b></td></tr></table>`+
@@ -502,7 +502,7 @@ function dailyPrint(D,sid){const r=D.rows.find(x=>x.st.id===sid),here=r.att==="p
  `<h3>🎯 المطلوب للجلسة القادمة${D.nextDate?" — "+dateLabel(D.nextDate):""}</h3><table><tr><th style="width:25%">الحفظ</th><td>${esc(r.next||"—")}</td></tr><tr><th>المراجعة</th><td>${esc(r.nextRev||"—")}</td></tr></table>`+
  (r.note?`<h3>📝 ملاحظة المعلم</h3><div>${esc(r.note)}</div>`:"")+
  `<h3>🏠 متابعة البيت</h3><table><tr><td style="height:46px">☐ تم التسميع في البيت &nbsp;&nbsp;&nbsp; توقيع وليّ الأمر: ................................</td></tr></table>`+
- `<div class="foot">${esc(S.settings.teacher||"")} · دفتر الحلقات</div>`}
+ `${sigHTML()}<div class="foot">${esc(S.settings.teacher||"")} · دفتر الحلقات</div>`}
 async function drawSessionImg(D){
  await fontsReady();const[c,x]=cv(8000);x.fillStyle="#f6f1e6";x.fillRect(0,0,1080,8000);
  heroBand(x,260,"متابعة الحفظ",D.g.name+(D.sec?" — "+D.sec.name:""),`${dateLabel(D.x.date)} · ${hijri(D.x.date)}`);
@@ -822,6 +822,7 @@ async function sendReport(kind,id,from,to,out){
   document.getElementById("sh2").scrollTop=1e5}
 }
 const printHead=(t,sub)=>`<table style="width:100%;border:none;border-bottom:3px solid #c79a3e;margin-bottom:12px"><tr><td style="border:none;padding:0 0 6px;background:none"><h1>${esc(t)}</h1><div style="color:#555">${sub}</div></td><td style="border:none;text-align:left;vertical-align:bottom;color:#555;padding:0 0 6px;background:none">${esc(S.settings.center||"")}<br>${esc(S.settings.teacher||"")}</td></tr></table>`;
+const sigHTML=()=>S.settings.signature?`<div style="text-align:center;margin-top:22px"><img src="${S.settings.signature}" alt="${esc(S.settings.teacher||"")}" style="height:70px;max-width:70%"></div>`:"";
 const zebra=rows=>rows.map((r,i)=>i%2?r.replace("<tr>",'<tr class="alt">'):r).join("");
 const DOC_CSS="body{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;font-size:12pt;color:#1c2b28;line-height:1.5}h1{font-family:'Reem Kufi','Segoe UI',Tahoma;color:#0e4a40;font-size:20pt;margin:0}h3{color:#0e4a40;font-size:13pt;margin:16pt 0 6pt;padding-bottom:3pt;border-bottom:2pt solid #c79a3e}table{border-collapse:collapse;width:100%;margin:4pt 0}td,th{border:1pt solid #d9d2c2;padding:5pt 6pt;text-align:right;vertical-align:top;font-size:11pt}th{background:#0e4a40;color:#ffffff;font-weight:bold}tr.alt td{background:#f8f4ea}.foot{color:#888;font-size:9pt;margin-top:18pt;border-top:1pt solid #ddd;padding-top:4pt}.kpi td{text-align:center;background:#fbf7ee}.kpi b{font-size:15pt;color:#0e4a40}.ok{color:#17705a;font-weight:bold}.bad{color:#b4523a;font-weight:bold}.mid{color:#9c6a08;font-weight:bold}";
 function exportOut(html,name,fmt){
@@ -856,7 +857,7 @@ function monthlyPrint(D){const m=D.from.slice(0,7),rk=rankOf(D.st,m),ay=D.news.r
  `<h3>💬 كلمة المعلم</h3><div>${esc(D.notes.length?D.notes[D.notes.length-1]:encourage(D))}</div>`+
  `<h3>🎯 هدف الفترة القادمة</h3><table><tr><th style="width:22%">الحفظ</th><td>${esc(D.next||"—")}</td></tr><tr><th>المراجعة</th><td>${esc(D.nextRev||"—")}</td></tr></table>`+
  (S.settings.feesInReport?`<h3>💰 الرسوم — ${monthLabel(D.fin.m)}</h3><table><tr><th>المستحق</th><th>المدفوع</th><th>المتبقي</th></tr><tr><td>${money(D.fin.due)}</td><td>${money(D.fin.paid)}</td><td class="${D.fin.rem>0?"bad":"ok"}">${D.fin.rem>0?money(D.fin.rem):"مدفوع ✓"}</td></tr></table>`:"")+
- `<h3>✍️ ملاحظات وليّ الأمر</h3><table><tr><td style="height:60px"></td></tr></table><div class="foot">${esc(S.settings.teacher||"")} · صدر في ${dateLabel(today())} · دفتر الحلقات</div>`}
+ `<h3>✍️ ملاحظات وليّ الأمر</h3><table><tr><td style="height:60px"></td></tr></table>${sigHTML()}<div class="foot">${esc(S.settings.teacher||"")} · صدر في ${dateLabel(today())} · دفتر الحلقات</div>`}
 function studentPrint(D,kind){
  const r=(arr,lbl)=>arr.length?`<h3>${lbl}</h3><table><tr><th>التاريخ</th><th>المقدار</th><th>التقدير</th><th>ملاحظة</th></tr>${arr.map(e=>`<tr><td>${shortDate(e.date)}</td><td>${esc(memoText(e))}${e.errors?` (${errTxt(+e.errors)})`:""}</td><td>${esc(e.grade)}</td><td>${esc(e.notes||"")}</td></tr>`).join("")}</table>`:"";
  return printHead((kind==="card"?"بطاقة إنجاز: ":"تقرير الطالب: ")+D.st.name,`${esc(D.g.name)}${D.sec?" — "+esc(D.sec.name):""} · ${periodLabel(D.from,D.to)}`)+
@@ -866,19 +867,19 @@ function studentPrint(D,kind){
   (D.allBadges.length?`<h3>الشارات</h3><div>${D.allBadges.map(b=>`${b.icon} ${esc(b.title)}`).join(" · ")}</div>`:"")+
   (D.next||D.nextRev?`<h3>المطلوب للجلسة القادمة</h3><table><tr><th style="width:22%">الحفظ</th><td>${esc(D.next||"—")}</td></tr><tr><th>المراجعة</th><td>${esc(D.nextRev||"—")}</td></tr></table>`:"")+
   (S.settings.feesInReport&&kind==="parent"?`<h3>الرسوم — ${monthLabel(D.fin.m)}</h3><div>المستحق ${money(D.fin.due)} · المدفوع ${money(D.fin.paid)} · المتبقي ${money(D.fin.rem)}</div>`:"")+
-  `<div class="foot">صدر في ${dateLabel(today())} · دفتر الحلقات</div>`;
+  `${sigHTML()}<div class="foot">صدر في ${dateLabel(today())} · دفتر الحلقات</div>`;
 }
 function superPrint(D){
  return printHead("تقرير حلقة: "+D.g.name+(D.sec?" — "+D.sec.name:""),`${periodLabel(D.from,D.to)} · الجلسات المنفّذة ${D.held}${D.mk?` (تعويض ${D.mk})`:""}${D.canc?` · ملغاة ${D.canc}`:""} · ${D.rows.length} طالب`)+
   `<table><tr><th>#</th><th>الطالب</th><th>القسم</th><th>الحضور</th><th>الحفظ الجديد</th><th>آيات</th><th>مراجعة</th><th>التقدير</th><th>النجوم</th></tr>${D.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.st.name)}</td><td>${esc(r.sec?r.sec.name:"")}</td><td>${r.att}/${r.tot}</td><td>${esc(r.news.map(memoText).join("، "))}</td><td>${r.newAyat}</td><td>${r.revs}</td><td>${avgName(r.avg)}</td><td>${r.stars}</td></tr>`).join("")}</table>`+
   (D.top.length?`<h3>🏆 المتميزون</h3><div>${D.top.map(r=>esc(r.st.name)+` (${r.stars} ⭐)`).join("، ")}</div>`:"")+
   (D.attn.length?`<h3>⚠️ يحتاجون متابعة</h3><div>${D.attn.map(r=>esc(r.st.name)).join("، ")}</div>`:"")+
-  `<div class="foot">صدر في ${dateLabel(today())} · ${esc(S.settings.teacher||"")} · دفتر الحلقات</div>`;
+  `${sigHTML()}<div class="foot">صدر في ${dateLabel(today())} · ${esc(S.settings.teacher||"")} · دفتر الحلقات</div>`;
 }
 
 // ================= Canvas images =================
 const CF={h:'"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif',b:'"IBM Plex Sans Arabic",Tahoma,sans-serif'};
-async function fontsReady(){try{await Promise.all([document.fonts.load('700 40px "Reem Kufi"'),document.fonts.load('400 30px "IBM Plex Sans Arabic"'),document.fonts.load('700 30px "IBM Plex Sans Arabic"')])}catch(e){}}
+async function fontsReady(){await sigImage();try{await Promise.all([document.fonts.load('700 40px "Reem Kufi"'),document.fonts.load('400 30px "IBM Plex Sans Arabic"'),document.fonts.load('700 30px "IBM Plex Sans Arabic"')])}catch(e){}}
 function cv(h){const c=document.createElement("canvas");c.width=1080;c.height=h;const x=c.getContext("2d");x.direction="rtl";x.textAlign="right";x.textBaseline="alphabetic";return[c,x]}
 function crop(c,h){const[o,x]=cv(Math.ceil(h));x.drawImage(c,0,0);return o}
 function poly(x,pts){x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath()}
@@ -896,7 +897,12 @@ function sectionTitle(x,y,t,icon){y+=22;x.fillStyle="#0e4a40";x.font=`700 36px $
 function lines(x,y,arr,size=31,color="#1c2b28"){x.font=`400 ${size}px ${CF.b}`;x.fillStyle=color;arr.forEach(t=>{wrapT(x,t,950).forEach(l=>{x.fillText(l,1020,y);y+=size*1.55})});return y+8}
 function tiles(x,y,items){const w=(960-24*(items.length-1))/items.length;items.forEach((it,i)=>{const X=1020-w-(w+24)*i;x.fillStyle="#fffdf8";rr(x,X,y,w,150,26);x.fill();x.strokeStyle="#eae1cf";x.lineWidth=2;x.stroke();
  x.textAlign="center";x.fillStyle=it.c||"#0e4a40";x.font=`700 52px ${CF.h}`;x.fillText(it.v,X+w/2,y+78);x.fillStyle="#6f7a73";x.font=`400 26px ${CF.b}`;x.fillText(it.l,X+w/2,y+122);x.textAlign="right"});return y+186}
-function footer(x,y){x.fillStyle="#0e4a40";x.fillRect(0,y,1080,90);x.fillStyle="#e2bf6e";x.font=`500 28px ${CF.h}`;x.fillText(S.settings.teacher||"دفتر الحلقات",1020,y+56);x.textAlign="left";x.fillStyle="#d6e2dc";x.font=`400 24px ${CF.b}`;x.fillText((S.settings.center?S.settings.center+" · ":"")+"دفتر الحلقات",60,y+56);x.textAlign="right";return y+90}
+let _sigSrc=null,_sigImg=null;
+function sigImage(){const src=S.settings.signature;if(!src)return Promise.resolve(null);if(_sigSrc===src&&_sigImg)return Promise.resolve(_sigImg);
+ return new Promise(r=>{const im=new Image();im.onload=()=>{_sigSrc=src;_sigImg=im;r(im)};im.onerror=()=>r(null);im.src=src})}
+function footer(x,y){if(_sigImg&&_sigSrc===S.settings.signature){const h=118,w=Math.min(760,_sigImg.width*h/_sigImg.height);x.fillStyle="#0e4a40";x.fillRect(0,y,1080,h+50);x.drawImage(_sigImg,540-w/2,y+22,w,h);return y+h+50}
+ return footer0(x,y)}
+function footer0(x,y){x.fillStyle="#0e4a40";x.fillRect(0,y,1080,90);x.fillStyle="#e2bf6e";x.font=`500 28px ${CF.h}`;x.fillText(S.settings.teacher||"دفتر الحلقات",1020,y+56);x.textAlign="left";x.fillStyle="#d6e2dc";x.font=`400 24px ${CF.b}`;x.fillText((S.settings.center?S.settings.center+" · ":"")+"دفتر الحلقات",60,y+56);x.textAlign="right";return y+90}
 async function drawParent(D,title){
  await fontsReady();const[c,x]=cv(4200);x.fillStyle="#f6f1e6";x.fillRect(0,0,1080,4200);
  heroBand(x,260,title||"تقرير وليّ الأمر",D.st.name,`${D.g.name}${D.sec?" — "+D.sec.name:""} · ${periodLabel(D.from,D.to)}`);
@@ -1006,7 +1012,7 @@ async function drawReceipt(p){
   const yy=y+70+i*72;x.fillStyle="#6f7a73";x.font=`400 27px ${CF.b}`;x.fillText(k,990,yy);x.textAlign="left";x.fillStyle=i===3?"#0e4a40":"#1c2b28";x.font=`${i===3?700:600} ${i===3?34:29}px ${CF.b}`;x.fillText(v,90,yy);x.textAlign="right";
   if(i<6){x.fillStyle="#eae1cf";x.fillRect(90,yy+24,900,2)}});
  y+=600;x.save();x.translate(230,y+80);x.rotate(-.18);x.strokeStyle="#17705a";x.lineWidth=5;poly(x,star8(0,0,95,72));x.stroke();x.fillStyle="#17705a";x.textAlign="center";x.font=`700 34px ${CF.h}`;x.fillText("مدفوع",0,12);x.restore();
- x.fillStyle="#1c2b28";x.font=`600 28px ${CF.b}`;x.fillText("المستلم: "+(S.settings.teacher||""),990,y+50);x.fillStyle="#6f7a73";x.font=`400 26px ${CF.b}`;x.fillText("التوقيع: ..............................",990,y+110);
+ x.fillStyle="#1c2b28";x.font=`600 28px ${CF.b}`;x.fillText("المستلم: "+(S.settings.teacher||""),990,y+50);if(_sigImg&&_sigSrc===S.settings.signature){const h=92,w=Math.min(560,_sigImg.width*h/_sigImg.height);x.drawImage(_sigImg,990-w,y+70,w,h)}else{x.fillStyle="#6f7a73";x.font=`400 26px ${CF.b}`;x.fillText("التوقيع: ..............................",990,y+110)}
  y=footer(x,y+190);return crop(c,y);
 }
 async function drawHonor(gid,month,rows,sub){
@@ -1146,7 +1152,7 @@ function feesPrint(m){const all=S.students.filter(s=>s.groupId&&G(s.groupId)&&(s
  S.groups.map(g=>{const arr=D.filter(d=>d.st.groupId===g.id).sort((a,b)=>byName(a.st,b.st));if(!arr.length)return"";const gd=r3(arr.reduce((a,d)=>a+d.due,0)),gp=r3(arr.reduce((a,d)=>a+d.paid,0));
   return `<h3>${esc(g.name)} <span style="font-weight:400;font-size:10pt;color:#555">— ${PRICING[g.pricing]}: ${money(g.price)}</span></h3><table><tr><th>#</th><th>الطالب</th><th>القسم</th><th>الحضور</th><th>المستحق</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th>آخر دفعة</th></tr>${zebra(arr.map((d,i)=>`<tr><td>${i+1}</td><td><b>${esc(d.st.name)}</b></td><td>${esc(secOf(d.st)?secOf(d.st).name:"")}</td><td>${d.att}/${d.held}</td><td>${money(d.due)}</td><td>${money(d.paid)}</td><td class="${d.rem>0?"bad":""}">${d.rem>0?money(d.rem):"—"}</td><td class="${L[d.cls][1]}">${L[d.cls][0]}</td><td>${d.last?shortDate(d.last.date):"—"}</td></tr>`))}<tr><td colspan="4"><b>المجموع</b></td><td><b>${money(gd)}</b></td><td><b>${money(gp)}</b></td><td class="bad"><b>${money(r3(gd-gp))}</b></td><td colspan="2"></td></tr></table>`}).join("")+
  (arT>0?`<h3>⏳ المتأخرات من الشهور السابقة</h3><table><tr><th>الطالب</th><th>الشهور</th><th>المبلغ</th></tr>${zebra(D.filter(d=>d.ar.tot>0).map(d=>`<tr><td>${esc(d.st.name)}</td><td>${d.ar.months.map(monthLabel).join("، ")}</td><td class="bad">${money(d.ar.tot)}</td></tr>`))}</table>`:"")+
- `<div class="foot">صدر في ${dateLabel(today())} · ${esc(S.settings.teacher||"")} · دفتر الحلقات</div>`}
+ `${sigHTML()}<div class="foot">صدر في ${dateLabel(today())} · ${esc(S.settings.teacher||"")} · دفتر الحلقات</div>`}
 function delPay(id,sid){if(!confirm("حذف هذه الدفعة؟"))return;S.payments=S.payments.filter(p=>p.id!==id);save();render();openStudent(sid)}
 
 // ================= Cloud sync (Google Drive via Apps Script) =================
@@ -1308,12 +1314,17 @@ function vMore(){const st=S.settings;
   <label>العملة</label><input value="${esc(st.currency)}" onchange="S.settings.currency=this.value.trim()||'ر.ع';save()">
   <label class="ck"><input type="checkbox" ${st.chargeAbsent?"checked":""} onchange="S.settings.chargeAbsent=this.checked;save()"> في نظام «سعر الجلسة»: احسب الغياب بلا عذر</label>
   <label class="ck"><input type="checkbox" ${st.feesInReport?"checked":""} onchange="S.settings.feesInReport=this.checked;save()"> أظهر الرسوم المتبقية في تقرير وليّ الأمر</label></div>
+ <div class="card"><h3>✍️ التوقيع المعتمد</h3><div class="mute">يظهر في ختام كل الأوراق والتقارير والإيصالات (الصور وPDF). يُحفظ في بياناتك الخاصة ويتزامن مع أجهزتك.</div>
+  ${S.settings.signature?`<div style="background:#0e4a40;border-radius:14px;padding:12px;margin-top:10px;text-align:center"><img src="${S.settings.signature}" style="max-width:100%;max-height:90px"></div>`:`<div class="mute" style="margin-top:8px">لا يوجد توقيع بعد.</div>`}
+  <div class="row wr" style="gap:6px;margin-top:10px"><button class="btn" onclick="document.getElementById('sigFile').click()">${S.settings.signature?"تغيير التوقيع":"رفع صورة التوقيع"}</button>${S.settings.signature?`<button class="btn danger" onclick="if(confirm('إزالة التوقيع من التقارير؟')){S.settings.signature='';save();render()}">إزالة</button>`:""}</div>
+  <input type="file" id="sigFile" accept="image/*" hidden onchange="loadSignature(this)"></div>
  ${syncCard()}
  <div class="card"><h3>🛟 نسخة يدوية</h3>
   <div class="mute">${SY&&SY.url?"المزامنة تحفظ نسخة يومية تلقائياً في Drive، ويمكنك أيضاً تنزيل نسخة يدوية.":"البيانات محفوظة على هذا الجهاز فقط. فعّل المزامنة بالأعلى، أو خذ نسخة كل أسبوع واحفظها في Google Drive."}</div>
   <div class="row wr" style="margin-top:8px"><button class="btn pri" onclick="exportData()">تنزيل نسخة احتياطية</button><button class="btn" onclick="document.getElementById('importFile').click()">استرجاع من نسخة</button></div>
   <div class="mute" style="margin-top:8px">${S.groups.length} حلقة · ${S.students.length} طالب · ${S.sessions.length} جلسة · ${S.memo.length} تسجيل حفظ · ${S.payments.length} دفعة</div></div>
- <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 3 · يعمل بدون إنترنت</div></div>`}
+ <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 3.1 · يعمل بدون إنترنت</div></div>`}
+function loadSignature(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=Math.min(900,im.width),H=Math.round(im.height*W/im.width),c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(im,0,0,W,H);S.settings.signature=c.toDataURL("image/png");save();render();toast("تم حفظ التوقيع ✓")};im.src=r.result};r.readAsDataURL(f);inp.value=""}
 function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function exportData(){download(`دفتر-الحلقات-${today()}.json`,JSON.stringify(S,null,1),"application/json");toast("تم تنزيل النسخة ✓")}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
