@@ -843,11 +843,18 @@ async function canvasPdf(c){
  const xref=len,total=3+3*N;push(`xref\n0 ${total}\n0000000000 65535 f \n`);for(let n=1;n<total;n++)push(String(offs[n]).padStart(10,"0")+" 00000 n \n");
  push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);return new Blob(chunks,{type:"application/pdf"})}
 const safeName=n=>n.replace(/[\\/:*?"<>|]/g,"-");
-async function deliverFile(blob,name){name=safeName(name);const f=new File([blob],name,{type:blob.type});
- if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name==="AbortError")return}}
- const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();
- if(navigator.standalone)setTimeout(()=>window.open(u,"_blank"),300);setTimeout(()=>{a.remove()},4000);toast("تم حفظ الملف في التنزيلات ✓")}
-async function pdfOut(drawFn,name){toast("جارٍ تجهيز ملف PDF…");try{const c=await drawFn();const b=await canvasPdf(c);await deliverFile(b,name+".pdf")}catch(e){alert("تعذّر إنشاء PDF: "+(e.message||e))}}
+let readyFile=null,readyUrl=null;
+function deliverFile(blob,name){name=safeName(name);const f=new File([blob],name,{type:blob.type});
+ if(!(navigator.canShare&&navigator.canShare({files:[f]}))){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),4000);toast("تم حفظ الملف في التنزيلات ✓");return}
+ readyFile=f;if(readyUrl)URL.revokeObjectURL(readyUrl);readyUrl=URL.createObjectURL(blob);
+ const kb=Math.max(1,Math.round(blob.size/1024)),icon=/pdf/.test(blob.type)?"📄":/image/.test(blob.type)?"🖼️":/word/.test(blob.type)?"📝":"📦";
+ openSheet(2,`<h2>${icon} الملف جاهز</h2><div class="mute" style="word-break:break-all">${esc(name)} · ${kb} KB</div>
+  <button class="btn pri block" style="margin-top:14px;padding:14px;font-size:1.05rem" onclick="shareReady()">📤 مشاركة / حفظ الملف</button>
+  <div class="mute" style="margin-top:8px">من قائمة المشاركة: أرسله على واتساب، أو اختر «حفظ في الملفات».</div>
+  <a class="btn block" style="margin-top:8px" href="${readyUrl}" target="_blank" rel="noopener">فتح الملف</a>
+  <button class="btn block" style="margin-top:8px" onclick="closeSheet(2)">إغلاق</button>`)}
+function shareReady(){if(!readyFile)return;navigator.share({files:[readyFile],title:readyFile.name}).catch(e=>{if(e.name!=="AbortError")toast("تعذّرت المشاركة: "+e.name)})}
+async function pdfOut(drawFn,name){openSheet(2,`<h2>📄 جارٍ تجهيز ملف PDF…</h2><div class="mute">ثوانٍ قليلة</div>`);try{const c=await drawFn();const b=await canvasPdf(c);deliverFile(b,name+".pdf")}catch(e){alert("تعذّر إنشاء PDF: "+(e.message||e))}}
 function exportOut(html,name,fmt,drawFn){
  if(fmt==="pdf"&&drawFn)return pdfOut(drawFn,name);
  if(fmt==="print"){document.getElementById("print").innerHTML=html;setTimeout(()=>print(),150);return}
@@ -1053,9 +1060,7 @@ async function drawHonor(gid,month,rows,sub){
   x.font=`700 34px ${CF.b}`;x.fillText(r.st.name,900,y+10);x.textAlign="left";x.fillStyle="#b8862c";x.font=`700 34px ${CF.h}`;x.fillText(`${r.stars} ⭐`,90,y+10);x.textAlign="right";y+=112});
  y=footer(x,y+10);return crop(c,y);
 }
-async function shareCanvas(c,name){const blob=await new Promise(r=>c.toBlob(r,"image/png"));const f=new File([blob],name,{type:"image/png"});
- if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("تم حفظ الصورة ✓")}
+async function shareCanvas(c,name){const blob=await new Promise(r=>c.toBlob(r,"image/png"));deliverFile(blob,name)}
 
 // ================= Follow-up & honor =================
 function alertsAll(){
@@ -1371,7 +1376,7 @@ function vMore(){const st=S.settings;
   <div class="mute">${SY&&SY.url?"المزامنة تحفظ نسخة يومية تلقائياً في Drive، ويمكنك أيضاً تنزيل نسخة يدوية.":"البيانات محفوظة على هذا الجهاز فقط. فعّل المزامنة بالأعلى، أو خذ نسخة كل أسبوع واحفظها في Google Drive."}</div>
   <div class="row wr" style="margin-top:8px"><button class="btn pri" onclick="exportData()">تنزيل نسخة احتياطية</button><button class="btn" onclick="document.getElementById('importFile').click()">استرجاع من نسخة</button></div>
   <div class="mute" style="margin-top:8px">${S.groups.length} حلقة · ${S.students.length} طالب · ${S.sessions.length} جلسة · ${S.memo.length} تسجيل حفظ · ${S.payments.length} دفعة</div></div>
- <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 3.3 · يعمل بدون إنترنت</div></div>`}
+ <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 3.4 · يعمل بدون إنترنت</div></div>`}
 function loadSignature(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=Math.min(900,im.width),H=Math.round(im.height*W/im.width),c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(im,0,0,W,H);S.settings.signature=c.toDataURL("image/png");save();render();toast("تم حفظ التوقيع ✓")};im.src=r.result};r.readAsDataURL(f);inp.value=""}
 function download(name,text,type){deliverFile(new Blob([text],{type}),name)}
 function exportData(){download(`دفتر-الحلقات-${today()}.json`,JSON.stringify(S,null,1),"application/json");toast("تم تنزيل النسخة ✓")}
