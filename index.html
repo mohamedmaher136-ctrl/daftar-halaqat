@@ -475,7 +475,7 @@ function sessionExport(xid){
  const sent=D.rows.filter(r=>r.sent).length;
  openSheet(1,`<h2>📤 متابعة الحفظ</h2><div class="mute">${esc(D.g.name)}${D.sec?" · "+esc(D.sec.name):""} · ${dateLabel(D.x.date)} · حضر ${D.present} من ${D.rows.length}</div>
   <h4>👤 تقرير الحلقة كاملة للمسؤول${D.g.supName?" — "+esc(D.g.supName):""}</h4>
-  <div class="row wr" style="gap:6px"><button class="btn pri" onclick="sendSessSuper('${xid}')">${ic("wa")}واتساب${D.g.supPhone?"":" (اختر جهة)"}</button><button class="btn" onclick="sessSuperImg('${xid}')">${ic("img")}صورة</button><button class="btn" onclick="exportOut(sessPrint(sessData('${xid}')),'متابعة '+G('${D.g.id}').name+' ${D.x.date}','pdf')">${ic("pdf")}PDF</button><button class="btn" onclick="exportOut(sessPrint(sessData('${xid}')),'متابعة '+G('${D.g.id}').name+' ${D.x.date}','doc')">${ic("word")}Word</button></div>
+  <div class="row wr" style="gap:6px"><button class="btn pri" onclick="sendSessSuper('${xid}')">${ic("wa")}واتساب${D.g.supPhone?"":" (اختر جهة)"}</button><button class="btn" onclick="sessSuperImg('${xid}')">${ic("img")}صورة</button><button class="btn" onclick="exportOut(sessPrint(sessData('${xid}')),'متابعة '+G('${D.g.id}').name+' ${D.x.date}','pdf',()=>drawSessionImg(sessData('${xid}')))">${ic("pdf")}PDF</button><button class="btn" onclick="exportOut(sessPrint(sessData('${xid}')),'متابعة '+G('${D.g.id}').name+' ${D.x.date}','doc')">${ic("word")}Word</button></div>
   ${D.g.supPhone?"":`<div class="mute" style="margin-top:4px">أضف رقم المسؤول من «تعديل الحلقة» ليُرسل له مباشرة.</div>`}
   <div id="simg"></div>
   <h4>👨‍👩‍👦 لكل طالب <span class="mute">(${sent}/${D.rows.length} أُرسل لوليّ الأمر)</span></h4>
@@ -489,7 +489,7 @@ function sendSessSuper(xid,sid){const D=sessData(xid);if(sid){S.reports.push({si
 async function sessParentImg(xid,sid){const D=sessData(xid),r=D.rows.find(r=>r.st.id===sid);toast("جارٍ تجهيز الورقة…");
  const c=await drawDaily(D,r);lastCanvas=c;S.reports.push({sid,date:today(),kind:"session",sess:xid});save();
  openSheet(2,`<h2>ورقة المتابعة اليومية</h2><div class="mute">${esc(r.st.name)} · ${dateLabel(D.x.date)}</div><img class="preview" src="${c.toDataURL()}">
-  <div class="row wr" style="gap:6px"><button class="btn pri sp" onclick="shareCanvas(lastCanvas,'متابعة-${esc(r.st.name)}-${D.x.date}.png')">${ic("img")}مشاركة / حفظ</button><button class="btn" onclick="exportOut(dailyPrint(sessData('${xid}'),'${sid}'),'متابعة ${esc(r.st.name)} ${D.x.date}','pdf')">${ic("pdf")}PDF</button><button class="btn" onclick="closeSheet(2)">إغلاق</button></div>`)}
+  <div class="row wr" style="gap:6px"><button class="btn pri sp" onclick="shareCanvas(lastCanvas,'متابعة-${esc(r.st.name)}-${D.x.date}.png')">${ic("img")}مشاركة / حفظ</button><button class="btn" onclick="exportOut('','متابعة ${esc(r.st.name)} ${D.x.date}','pdf',()=>{const d=sessData('${xid}');return drawDaily(d,d.rows.find(x=>x.st.id==='${sid}'))})">${ic("pdf")}PDF</button><button class="btn" onclick="closeSheet(2)">إغلاق</button></div>`)}
 async function sessSuperImg(xid){const box=document.getElementById("simg");box.innerHTML=`<div class="mute">جارٍ التجهيز…</div>`;const c=await drawSessionImg(sessData(xid));lastCanvas=c;
  box.innerHTML=`<img class="preview" src="${c.toDataURL()}"><button class="btn pri block" onclick="shareCanvas(lastCanvas,'متابعة-الحلقة.png')">${ic("img")}مشاركة الصورة</button>`}
 function sessPrint(D){return printHead("متابعة الحفظ: "+D.g.name+(D.sec?" — "+D.sec.name:""),`${dateLabel(D.x.date)} · ${hijri(D.x.date)} · الحضور ${D.present} من ${D.rows.length}`)+
@@ -815,7 +815,8 @@ async function sendReport(kind,id,from,to,out){
   window.open("https://wa.me/"+ph.replace(/\D/g,"")+"?text="+encodeURIComponent(txt),"_blank");return}
  if(out==="sup"){const st=ST(id),g=G(st.groupId)||{};window.open("https://wa.me/"+(g.supPhone||"")+"?text="+encodeURIComponent(supStudentText(reportData(id,from,to))),"_blank");return}
  if(out==="pdf"||out==="doc"){const html=kind==="super"?superPrint(superData(id,secId,from,to)):(kind==="parent"&&isMonth(from,to))?monthlyPrint(reportData(id,from,to)):studentPrint(reportData(id,from,to),kind);
-  exportOut(html,(kind==="super"?"تقرير "+G(id).name:(isMonth(from,to)&&kind==="parent"?"ورقة متابعة ":"تقرير ")+ST(id).name)+" "+from+(from!==to?" - "+to:""),out);return}
+  const draw=()=>kind==="super"?drawSuper(superData(id,secId,from,to)):kind==="card"?drawCard(reportData(id,from,to)):isMonth(from,to)?drawMonthly(reportData(id,from,to)):drawParent(reportData(id,from,to));
+  exportOut(html,(kind==="super"?"تقرير "+G(id).name:(isMonth(from,to)&&kind==="parent"?"ورقة متابعة ":"تقرير ")+ST(id).name)+" "+from+(from!==to?" - "+to:""),out,draw);return}
  if(out==="img"){const box=document.getElementById("rimg");box.innerHTML=`<div class="mute">جارٍ تجهيز الصورة…</div>`;
   const c=kind==="super"?await drawSuper(superData(id,secId,from,to)):kind==="card"?await drawCard(reportData(id,from,to)):isMonth(from,to)?await drawMonthly(reportData(id,from,to)):await drawParent(reportData(id,from,to));
   lastCanvas=c;box.innerHTML=`<img class="preview" src="${c.toDataURL("image/png")}"><button class="btn pri block" onclick="shareCanvas(lastCanvas,'${kind}-${today()}.png')">${ic("img")}مشاركة / حفظ الصورة</button>`;
@@ -825,9 +826,33 @@ const printHead=(t,sub)=>`<table style="width:100%;border:none;border-bottom:3px
 const sigHTML=()=>S.settings.signature?`<div style="text-align:center;margin-top:22px"><img src="${S.settings.signature}" alt="${esc(S.settings.teacher||"")}" style="height:70px;max-width:70%"></div>`:"";
 const zebra=rows=>rows.map((r,i)=>i%2?r.replace("<tr>",'<tr class="alt">'):r).join("");
 const DOC_CSS="body{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;font-size:12pt;color:#1c2b28;line-height:1.5}h1{font-family:'Reem Kufi','Segoe UI',Tahoma;color:#0e4a40;font-size:20pt;margin:0}h3{color:#0e4a40;font-size:13pt;margin:16pt 0 6pt;padding-bottom:3pt;border-bottom:2pt solid #c79a3e}table{border-collapse:collapse;width:100%;margin:4pt 0}td,th{border:1pt solid #d9d2c2;padding:5pt 6pt;text-align:right;vertical-align:top;font-size:11pt}th{background:#0e4a40;color:#ffffff;font-weight:bold}tr.alt td{background:#f8f4ea}.foot{color:#888;font-size:9pt;margin-top:18pt;border-top:1pt solid #ddd;padding-top:4pt}.kpi td{text-align:center;background:#fbf7ee}.kpi b{font-size:15pt;color:#0e4a40}.ok{color:#17705a;font-weight:bold}.bad{color:#b4523a;font-weight:bold}.mid{color:#9c6a08;font-weight:bold}";
-function exportOut(html,name,fmt){
+async function canvasPdf(c){
+ const PW=595.28,PH=841.89,pagePx=Math.floor(c.width*PH/PW),ctx=c.getContext("2d"),parts=[];let y=0;
+ while(y<c.height){let end=Math.min(c.height,y+pagePx);
+  if(end<c.height){for(let t=end;t>end-300&&t>y+300;t--){const d=ctx.getImageData(0,t,c.width,1).data;let mn=999,mx=0;for(let i=0;i<d.length;i+=16){const v=d[i]+d[i+1]+d[i+2];if(v<mn)mn=v;if(v>mx)mx=v}if(mx-mn<10){end=t;break}}}
+  parts.push([y,end]);y=end}
+ const enc=new TextEncoder(),chunks=[],offs=[];let len=0;const push=b=>{if(typeof b==="string")b=enc.encode(b);chunks.push(b);len+=b.length};
+ const obj=(n,body)=>{offs[n]=len;push(n+" 0 obj\n");body.forEach(push);push("\nendobj\n")};
+ push("%PDF-1.4\n%\u00e2\u00e3\n");const N=parts.length;
+ obj(1,["<< /Type /Catalog /Pages 2 0 R >>"]);obj(2,[`<< /Type /Pages /Kids [${parts.map((_,i)=>(3+3*i)+" 0 R").join(" ")}] /Count ${N} >>`]);
+ for(let i=0;i<N;i++){const[a,b]=parts[i],h=b-a,top=i?40:0,t=document.createElement("canvas");t.width=c.width;t.height=h+top;const tx=t.getContext("2d");tx.fillStyle="#f6f1e6";tx.fillRect(0,0,t.width,t.height);tx.drawImage(c,0,a,c.width,h,0,top,c.width,h);
+  const jpg=new Uint8Array(await (await new Promise(r=>t.toBlob(r,"image/jpeg",0.92))).arrayBuffer()),ph=t.height*PW/c.width,cs=`q ${PW.toFixed(2)} 0 0 ${ph.toFixed(2)} 0 ${(PH-ph).toFixed(2)} cm /Im0 Do Q`;
+  obj(3+3*i,[`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${5+3*i} 0 R >> >> /Contents ${4+3*i} 0 R >>`]);
+  obj(4+3*i,[`<< /Length ${cs.length} >>\nstream\n`,cs,"\nendstream"]);
+  obj(5+3*i,[`<< /Type /XObject /Subtype /Image /Width ${t.width} /Height ${t.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`,jpg,"\nendstream"])}
+ const xref=len,total=3+3*N;push(`xref\n0 ${total}\n0000000000 65535 f \n`);for(let n=1;n<total;n++)push(String(offs[n]).padStart(10,"0")+" 00000 n \n");
+ push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);return new Blob(chunks,{type:"application/pdf"})}
+const safeName=n=>n.replace(/[\\/:*?"<>|]/g,"-");
+async function deliverFile(blob,name){name=safeName(name);const f=new File([blob],name,{type:blob.type});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name==="AbortError")return}}
+ const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();
+ if(navigator.standalone)setTimeout(()=>window.open(u,"_blank"),300);setTimeout(()=>{a.remove()},4000);toast("تم حفظ الملف في التنزيلات ✓")}
+async function pdfOut(drawFn,name){toast("جارٍ تجهيز ملف PDF…");try{const c=await drawFn();const b=await canvasPdf(c);await deliverFile(b,name+".pdf")}catch(e){alert("تعذّر إنشاء PDF: "+(e.message||e))}}
+function exportOut(html,name,fmt,drawFn){
+ if(fmt==="pdf"&&drawFn)return pdfOut(drawFn,name);
+ if(fmt==="print"){document.getElementById("print").innerHTML=html;setTimeout(()=>print(),150);return}
  if(fmt==="doc"){const doc=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(name)}</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page Section1{size:21cm 29.7cm;margin:1.8cm}div.Section1{page:Section1}${DOC_CSS}</style></head><body dir="rtl" lang="AR-SA"><div class="Section1" dir="rtl">${html}</div></body></html>`;
-  download(name.replace(/[\\/:*?"<>|]/g,"-")+".doc","\ufeff"+doc,"application/msword");toast("تم تنزيل ملف Word ✓");return}
+  deliverFile(new Blob(["\ufeff"+doc],{type:"application/msword"}),name+".doc");return}
  document.getElementById("print").innerHTML=html;setTimeout(()=>print(),150)}
 const isMonth=(f,t)=>f.endsWith("-01")&&f.slice(0,7)===t.slice(0,7);
 function supStudentText(D){const L=[`السلام عليكم ورحمة الله وبركاته${D.g.supName?" أ/ "+D.g.supName:""}`,`📊 *متابعة الطالب: ${D.st.name}*`,`🕌 ${D.g.name}${D.sec?" — "+D.sec.name:""} · 🗓️ ${periodLabel(D.from,D.to)}`,""];
@@ -1149,7 +1174,25 @@ function bulkRemind(m){const list=S.students.filter(s=>s.active!==false&&G(s.gro
   ${list.map(s=>{const sent=S.reports.some(r=>r.sid===s.id&&r.kind==="remind"&&r.month===m&&r.date===today());return `<div class="stu row"><div class="sp"><b>${esc(s.name)}</b><div class="mute">المتبقي ${money(r3(dueFor(s,m).due-paidFor(s.id,m)))}</div></div>${s.parentPhone?`<button class="btn sm ${sent?"":"pri"}" onclick="remindOne('${s.id}','${m}')">${sent?"✓ أُرسل":ic("wa")+"إرسال"}</button>`:`<span class="mute">لا يوجد رقم</span>`}</div>`}).join("")}
   <button class="btn block" style="margin-top:10px" onclick="closeSheet(2)">تم</button>`)}
 function feesExport(m){openSheet(2,`<h2>كشف حساب ${monthLabel(m)}</h2><div class="mute">ملف منسّق: ملخص الشهر، وجدول لكل حلقة (المستحق، المدفوع، المتبقي، الحالة)، والمتأخرات.</div>
-  <div class="row wr" style="gap:6px;margin-top:12px"><button class="btn pri" onclick="exportOut(feesPrint('${m}'),'كشف حساب ${monthLabel(m)}','pdf')">${ic("pdf")}PDF / طباعة</button><button class="btn" onclick="exportOut(feesPrint('${m}'),'كشف حساب ${monthLabel(m)}','doc')">${ic("word")}Word</button><button class="btn" onclick="closeSheet(2)">إغلاق</button></div>`)}
+  <div class="row wr" style="gap:6px;margin-top:12px"><button class="btn pri" onclick="exportOut('','كشف حساب ${monthLabel(m)}','pdf',()=>drawFees('${m}'))">${ic("pdf")}PDF</button><button class="btn" onclick="exportOut(feesPrint('${m}'),'كشف حساب ${monthLabel(m)}','doc')">${ic("word")}Word</button><button class="btn" onclick="closeSheet(2)">إغلاق</button></div>`)}
+async function drawFees(m){
+ await fontsReady();const all=S.students.filter(s=>s.groupId&&G(s.groupId)&&(s.active!==false||paidFor(s.id,m)>0)),D=all.map(st=>Object.assign({st,ar:arrearsOf(st,m)},payStatus(st,m)));
+ const tD=r3(D.reduce((a,d)=>a+d.due,0)),tP=r3(D.reduce((a,d)=>a+d.paid,0)),arT=r3(D.reduce((a,d)=>a+d.ar.tot,0));
+ const[c,x]=cv(12000);x.fillStyle="#f6f1e6";x.fillRect(0,0,1080,12000);
+ heroBand(x,260,"كشف حساب",monthLabel(m),`${S.settings.center||"دفتر الحلقات"} · نسبة التحصيل ${tD?Math.round(tP/tD*100):0}%`);
+ let y=tiles(x,300,[{v:moneyT(tD),l:"المستحق"},{v:moneyT(tP),l:"المحصّل",c:"#17705a"},{v:moneyT(r3(tD-tP)),l:"المتبقي",c:"#b4523a"}]);
+ const CL={paid:["مدفوع ✓","#17705a","#e3efe8"],partial:["جزئي","#9c6a08","#fbefd2"],unpaid:["لم يدفع","#b4523a","#f7e4dd"],none:["—","#6f7a73","#eae1cf"]};
+ S.groups.forEach(g=>{const arr=D.filter(d=>d.st.groupId===g.id).sort((a,b)=>byName(a.st,b.st));if(!arr.length)return;
+  y=sectionTitle(x,y,`${g.name} — ${moneyT(r3(arr.reduce((a,d)=>a+d.paid,0)))} من ${moneyT(r3(arr.reduce((a,d)=>a+d.due,0)))}`,"🕌");
+  arr.forEach((d,i)=>{const h=d.ar.tot>0?124:92;x.fillStyle=i%2?"#f6f1e6":"#fffdf8";rr(x,60,y-6,960,h,18);x.fill();
+   x.fillStyle="#1c2b28";x.font=`700 30px ${CF.b}`;x.fillText(d.st.name+(secOf(d.st)?`  (${secOf(d.st).name})`:""),1000,y+34);
+   x.fillStyle="#6f7a73";x.font=`400 25px ${CF.b}`;x.fillText(`المستحق ${moneyT(d.due)} · المدفوع ${moneyT(d.paid)}${d.rem>0?" · المتبقي "+moneyT(d.rem):""}`,1000,y+72);
+   if(d.ar.tot>0){x.fillStyle="#b4523a";x.fillText(`متأخرات: ${moneyT(d.ar.tot)} (${d.ar.months.map(monthLabel).join("، ")})`,1000,y+106)}
+   const L=CL[d.cls];x.font=`700 25px ${CF.b}`;const w=x.measureText(L[0]).width+40;x.fillStyle=L[2];rr(x,80,y+14,w,46,23);x.fill();x.textAlign="center";x.fillStyle=L[1];x.fillText(L[0],80+w/2,y+46);x.textAlign="right";
+   y+=h+10});y+=10});
+ if(arT>0){y=sectionTitle(x,y,"إجمالي المتأخرات من الشهور السابقة","⏳");y=lines(x,y,[moneyT(arT)+" على "+D.filter(d=>d.ar.tot>0).length+" طالب"],30,"#b4523a")}
+ y=footer(x,y+10);return crop(c,y);
+}
 function feesPrint(m){const all=S.students.filter(s=>s.groupId&&G(s.groupId)&&(s.active!==false||paidFor(s.id,m)>0));const D=all.map(st=>Object.assign({st,ar:arrearsOf(st,m)},payStatus(st,m)));
  const tD=r3(D.reduce((a,d)=>a+d.due,0)),tP=r3(D.reduce((a,d)=>a+d.paid,0)),arT=r3(D.reduce((a,d)=>a+d.ar.tot,0));const L={paid:["مدفوع","ok"],partial:["جزئي","mid"],unpaid:["لم يدفع","bad"],none:["—",""]};
  return printHead("كشف حساب "+monthLabel(m),`${D.length} طالب · ${S.groups.length} حلقة`)+
@@ -1328,9 +1371,9 @@ function vMore(){const st=S.settings;
   <div class="mute">${SY&&SY.url?"المزامنة تحفظ نسخة يومية تلقائياً في Drive، ويمكنك أيضاً تنزيل نسخة يدوية.":"البيانات محفوظة على هذا الجهاز فقط. فعّل المزامنة بالأعلى، أو خذ نسخة كل أسبوع واحفظها في Google Drive."}</div>
   <div class="row wr" style="margin-top:8px"><button class="btn pri" onclick="exportData()">تنزيل نسخة احتياطية</button><button class="btn" onclick="document.getElementById('importFile').click()">استرجاع من نسخة</button></div>
   <div class="mute" style="margin-top:8px">${S.groups.length} حلقة · ${S.students.length} طالب · ${S.sessions.length} جلسة · ${S.memo.length} تسجيل حفظ · ${S.payments.length} دفعة</div></div>
- <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 3.1 · يعمل بدون إنترنت</div></div>`}
+ <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 3.3 · يعمل بدون إنترنت</div></div>`}
 function loadSignature(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=Math.min(900,im.width),H=Math.round(im.height*W/im.width),c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(im,0,0,W,H);S.settings.signature=c.toDataURL("image/png");save();render();toast("تم حفظ التوقيع ✓")};im.src=r.result};r.readAsDataURL(f);inp.value=""}
-function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function download(name,text,type){deliverFile(new Blob([text],{type}),name)}
 function exportData(){download(`دفتر-الحلقات-${today()}.json`,JSON.stringify(S,null,1),"application/json");toast("تم تنزيل النسخة ✓")}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.groups)||!Array.isArray(d.students))throw 0;
