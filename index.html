@@ -152,13 +152,13 @@ h4{margin:18px 0 6px;font:600 .98rem var(--fh);display:flex;align-items:center;g
   body{background:#fff;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #app,nav,.ov,.toast,.fab{display:none!important}
   #print{display:block;font:11pt/1.55 var(--fb)}
-  #print h1{font:700 20pt var(--fh);margin:0;color:#0e4a40}
-  #print h3{font:700 13pt var(--fh);color:#0e4a40;margin:16px 0 6px;padding-bottom:3px;border-bottom:2px solid #c79a3e}
+  #print h1{font:700 19pt var(--fb);margin:0;color:#0e4a40}
+  #print h3{font:700 13pt var(--fb);color:#0e4a40;margin:16px 0 6px;padding-bottom:3px;border-bottom:2px solid #c79a3e}
   #print table{width:100%;border-collapse:collapse;font-size:10pt;margin:4px 0}
   #print td,#print th{border:1px solid #d9d2c2;padding:5px 6px;text-align:right;vertical-align:top}
   #print th{background:#0e4a40;color:#fff}
   #print tr.alt td{background:#f8f4ea}
-  #print .kpi td{text-align:center;background:#fbf7ee}#print .kpi b{font:700 15pt var(--fh);color:#0e4a40}
+  #print .kpi td{text-align:center;background:#fbf7ee}#print .kpi b{font:700 15pt var(--fb);color:#0e4a40}
   #print .ok{color:#17705a;font-weight:700}#print .bad{color:#b4523a;font-weight:700}#print .mid{color:#9c6a08;font-weight:700}
   #print .foot{margin-top:18px;color:#777;font-size:9pt;border-top:1px solid #ddd;padding-top:6px}
   #print tr{page-break-inside:avoid}
@@ -187,6 +187,9 @@ const juzName=j=>JUZ_NAMES[j]||("الجزء "+(j+1));
 const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const TYPES={quran:"تحفيظ قرآن",arabic:"تأسيس لغة عربية",other:"أخرى"};
+const PAYMODES={students:"👥 من رسوم الطلاب",session:"💵 مبلغ لكل جلسة",hour:"⏱️ أجر بالساعة",monthly:"📅 راتب شهري ثابت",volunteer:"🤲 متطوع (بدون أجر)"};
+const STYPES={both:"حفظ ومراجعة",new:"حفظ فقط",rev:"مراجعة فقط"};
+const STAR_REASONS=["🎯 حفظ متقن بلا أخطاء","🎵 تجويد وصوت جميل","⏰ حضور مبكر","🤝 أدب واحترام","🏠 راجع في البيت","📈 تحسّن ملحوظ","👥 ساعد زملاءه","🏁 أتمّ سورة","💪 اجتهاد ومثابرة"];
 const PRICING={student_month:"اشتراك شهري لكل طالب",student_session:"سعر الجلسة لكل طالب",group_month:"مبلغ شهري للحلقة كاملة"};
 const GRADES=["ممتاز","جيد جداً","جيد","يحتاج إعادة"];
 const GS={"ممتاز":3,"جيد جداً":2,"جيد":1,"يحتاج إعادة":0};
@@ -229,9 +232,9 @@ const I={
 const ic=(n,c="i")=>`<svg class="${c}" viewBox="0 0 24 24">${I[n]}</svg>`;
 
 // ================= state =================
-const blank=()=>({settings:{currency:"ر.ع",teacher:"",center:"",chargeAbsent:true,feesInReport:true,workStart:"15:00",workEnd:"22:00",workDays:[0,1,2,3,4,6],receiptSeq:0,signature:""},groups:[],students:[],sessions:[],memo:[],payments:[],reports:[]});
+const blank=()=>({settings:{currency:"ر.ع",teacher:"",center:"",chargeAbsent:true,feesInReport:true,workStart:"15:00",workEnd:"22:00",workDays:[0,1,2,3,4,6],receiptSeq:0,signature:""},groups:[],students:[],sessions:[],memo:[],payments:[],reports:[],income:[]});
 function migrate(s){const b=blank();s=Object.assign(b,s,{settings:Object.assign(b.settings,s.settings||{})});
- s.groups.forEach(g=>{g.sections=g.sections||[]});s.sessions.forEach(x=>{x.sectionId=x.sectionId||"";x.att=x.att||{};x.bonus=x.bonus||{};x.sn=x.sn||{};x.next=x.next||{};x.nextRev=x.nextRev||{}});
+ s.groups.forEach(g=>{g.sections=g.sections||[];g.payMode=g.payMode||"students";g.dayTypes=g.dayTypes||{}});s.income=s.income||[];s.sessions.forEach(x=>{x.sectionId=x.sectionId||"";x.att=x.att||{};x.bonus=x.bonus||{};x.sn=x.sn||{};x.next=x.next||{};x.nextRev=x.nextRev||{}});
  s.students.forEach(st=>{st.sectionId=st.sectionId||""});return s}
 let S=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s)return migrate(s)}catch(e){}return blank()})();
 function save(){localStorage.setItem(KEY,JSON.stringify(S));scheduleSync()}
@@ -283,6 +286,7 @@ const stuSessions=(sid,from,to)=>S.sessions.filter(x=>x.status==="held"&&x.att&&
 const hasPrice=st=>st.price!==undefined&&st.price!==null&&st.price!=="";
 function dueFor(st,month){
  const g=G(st.groupId);const z={due:0,p:0,l:0,a:0,e:0,held:0};if(!g)return z;
+ if(g.payMode&&g.payMode!=="students"){stuSessions(st.id,month+"-01",lastDay(month)).forEach(x=>{z[x.att[st.id]]++;z.held++});return z}
  stuSessions(st.id,month+"-01",lastDay(month)).forEach(x=>{z[x.att[st.id]]++;z.held++});
  if(g.pricing==="student_session")z.due=(z.p+z.l+(S.settings.chargeAbsent?z.a:0))*(hasPrice(st)?+st.price:+g.price||0);
  else if(g.pricing==="group_month")z.due=hasPrice(st)?+st.price:(+g.price||0)/(activeOf(g.id).length||1);
@@ -328,7 +332,7 @@ const ayatOf=e=>e.kind==="skill"||!e.surah?0:Math.max(0,Math.min(SA[e.surah-1],+
 let view=new URLSearchParams(location.search).get("v")||"today";
 let selDate=today(),feeMonth=monthOf(today()),stuQuery="",stuGroup="",honorMonth=monthOf(today());
 let schedTab="week",feeFilter="all",feeGroup="",draft=null,openStu=new Set(),installEvt=null,lastCanvas=null;
-const NAV=[["today","today","اليوم"],["groups","grid","الجدول"],["students","students","الطلاب"],["follow","follow","المتابعة"],["fees","fees","الحساب"]];
+const NAV=[["today","today","اليوم"],["groups","grid","الجدول"],["students","students","الطلاب"],["follow","follow","المتابعة"],["fees","fees","حسابي"]];
 function go(v){view=v;history.replaceState(null,"","?v="+v);render();scrollTo(0,0)}
 function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2000)}
 function openSheet(n,html,keep){const sh=document.getElementById("sh"+n),top=sh.scrollTop;sh.innerHTML=html;document.getElementById("ov"+n).classList.add("on");sh.scrollTop=keep?top:0}
@@ -377,31 +381,74 @@ function vToday(){
 function openSession(gid,sk,date){
  const g=G(gid),sec=SEC(g,sk),s=sessionAt(gid,sk,date);
  draft=s?JSON.parse(JSON.stringify(s)):{id:uid(),groupId:gid,sectionId:sk||"",date,time:sec?sec.time:g.time,status:"held",att:{},bonus:{},sn:{},next:{},notes:""};
- ["att","bonus","sn","next","nextRev"].forEach(k=>draft[k]=draft[k]||{});
+ ["att","bonus","sn","next","nextRev","bonusR","adj"].forEach(k=>draft[k]=draft[k]||{});draft.stype=draft.stype||typeFor(g,sec,date);
  occStudents(g,sec).forEach(st=>{if(!draft.att[st.id])draft.att[st.id]="p"});
  draft._new=!s;openStu=new Set();drawSession();
 }
 function sessionStudents(){const g=G(draft.groupId),sec=SEC(g,draft.sectionId);const ids=new Set([...occStudents(g,sec).map(s=>s.id),...Object.keys(draft.att)]);return [...ids].map(ST).filter(Boolean).sort(byName)}
+const GSHORT={"ممتاز":"ممتاز","جيد جداً":"ج. جداً","جيد":"جيد","يحتاج إعادة":"إعادة"};
+function segRow(st,kind){
+ const today=S.memo.filter(e=>e.studentId===st.id&&e.date===draft.date&&e.kind===kind);
+ const lbl=kind==="new"?"📖 حفظ":"🔁 مراجعة";
+ if(today.length){const gr=today[0].grade;return `<div class="row" style="margin-top:8px;gap:6px;background:${gr==="يحتاج إعادة"?"var(--red2)":"var(--soft)"};border-radius:12px;padding:6px 10px"><span class="sp"><b>${lbl}:</b> ${esc(segsText(today))} — <b>${esc(gr)}</b>${today.reduce((a,e)=>a+(+e.errors||0),0)?` · ${errTxt(today.reduce((a,e)=>a+(+e.errors||0),0))}`:""}</span><button class="btn sm ghost" onclick="undoSeg('${st.id}','${kind}')">↩︎</button></div>`}
+ const k=st.id+"_"+kind,segs=kind==="new"?newSegs(st,draft.date,draft.adj[k]):revSegs(st,draft.date,draft.adj[k]);
+ if(!segs.length)return kind==="rev"?`<div class="mute" style="margin-top:6px">🔁 لا يوجد محفوظ للمراجعة بعد</div>`:"";
+ const redo=kind==="new"&&(memPtr(st,draft.date)||{}).redo;
+ return `<div style="margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:7px 9px;background:var(--paper)"><div class="row" style="gap:6px"><span class="sp"><b>${lbl}:</b> ${redo?'<span class="chip red">إعادة</span> ':""}${esc(segsText(segs))}</span>
+  <button class="btn sm" onclick="adjSeg('${st.id}','${kind}',-1)">−</button><button class="btn sm" onclick="adjSeg('${st.id}','${kind}',1)">+</button><button class="btn sm ghost" title="تفصيل" onclick="memoForm('${st.id}','${draft.date}','${kind}')">✏️</button></div>
+  <div class="seg" style="margin-top:6px;display:flex">${GRADES.map(gr=>`<button style="flex:1" class="${gr==="يحتاج إعادة"?"a":""}" onclick="recSeg('${st.id}','${kind}','${gr}')">${GSHORT[gr]}</button>`).join("")}</div></div>`}
+function adjSeg(sid,kind,d){const k=sid+"_"+kind;draft.adj[k]=(draft.adj[k]||0)+d*(kind==="rev"?5:1);const st=ST(sid),base=kind==="new"?newAmt(st):revAmt(st);if(base+draft.adj[k]<1)draft.adj[k]=1-base;drawSession(1)}
+function recSeg(sid,kind,grade){const st=ST(sid),k=sid+"_"+kind,segs=kind==="new"?newSegs(st,draft.date,draft.adj[k]):revSegs(st,draft.date,draft.adj[k]);
+ const before=badgesOf(sid).length;segs.forEach(x=>S.memo.push({id:uid(),studentId:sid,date:draft.date,kind,surah:x.surah,from:x.from,to:x.to,grade,errors:0,notes:""}));
+ delete draft.next[sid];delete draft.nextRev[sid];save();const nb=badgesOf(sid).slice(before);if(nb.length)toast("🎉 "+nb.map(b=>b.title).join("، "));drawSession(1)}
+function undoSeg(sid,kind){S.memo=S.memo.filter(e=>!(e.studentId===sid&&e.date===draft.date&&e.kind===kind));delete draft.next[sid];delete draft.nextRev[sid];save();drawSession(1)}
+function starReasons(sid){const cur=draft.bonusR[sid]||[];
+ openSheet(2,`<h2>⭐ نجمة تشجيع — ${esc(ST(sid).name)}</h2><div class="mute">اختر سبب النجمة (حتى ٣ نجوم في الجلسة)</div>
+  <div class="row wr" style="gap:6px;margin-top:10px">${STAR_REASONS.map(r=>`<button class="btn sm" onclick="addStar('${sid}',this.textContent)">${r}</button>`).join("")}</div>
+  <label>سبب آخر</label><div class="row"><input id="starOther" class="sp" placeholder="اكتب السبب"><button class="btn" onclick="const v=document.getElementById('starOther').value.trim();if(v)addStar('${sid}','⭐ '+v)">إضافة</button></div>
+  ${cur.length?`<h4>نجوم اليوم</h4>${cur.map((r,i)=>`<div class="row"><span class="sp">${esc(r)}</span><button class="btn sm ghost danger" onclick="draft.bonusR['${sid}'].splice(${i},1);draft.bonus['${sid}']=draft.bonusR['${sid}'].length;starReasons('${sid}');drawSession(1)">✕</button></div>`).join("")}`:""}
+  <button class="btn block" style="margin-top:12px" onclick="closeSheet(2)">تم</button>`)}
+function addStar(sid,r){draft.bonusR[sid]=draft.bonusR[sid]||[];if(draft.bonusR[sid].length>=3)return toast("الحد ٣ نجوم تشجيع في الجلسة");draft.bonusR[sid].push(r);draft.bonus[sid]=draft.bonusR[sid].length;closeSheet(2);drawSession(1);toast("⭐ "+r)}
 function stuBlock(st,g){
  const a=draft.att[st.id],here=a==="p"||a==="l",memo=S.memo.filter(e=>e.studentId===st.id&&e.date===draft.date);
- const stars=(a==="p"?1:0)+(+draft.bonus[st.id]||0)+memo.reduce((x,e)=>x+memoStars(e),0);
- const ex=openStu.has(st.id)||draft.sn[st.id];
- return `<div class="stu"><div class="row"><span class="nm sp">${esc(st.name)}</span>${stars?starH(stars):""}</div>
-  <div class="row wr" style="margin-top:6px"><div class="seg">${Object.entries(ATT).map(([k,t])=>`<button class="${k}${a===k?" on":""}" onclick="draft.att['${st.id}']='${k}';drawSession(1)">${t}</button>`).join("")}</div></div>
-  ${here?`<div class="row wr" style="margin-top:8px;gap:6px">
-   ${g.type!=="arabic"?`<button class="btn sm" onclick="memoForm('${st.id}','${draft.date}','new')">${ic("book")}حفظ</button><button class="btn sm" onclick="memoForm('${st.id}','${draft.date}','rev')">${ic("rev")}مراجعة</button>`:""}
-   ${g.type!=="quran"?`<button class="btn sm" onclick="memoForm('${st.id}','${draft.date}','skill')">${ic("book")}مهارة</button>`:""}
-   <button class="btn sm" onclick="draft.bonus['${st.id}']=((+draft.bonus['${st.id}']||0)+1)%4;drawSession(1)" title="نجمة تشجيع"><span class="star">${STAR}+${+draft.bonus[st.id]||""}</span></button>
-   <button class="btn sm" onclick="openStu.has('${st.id}')?openStu.delete('${st.id}'):openStu.add('${st.id}');drawSession(1)">${ic("note")}</button></div>`:""}
-  ${memo.length?`<div style="margin-top:6px">${memo.map(e=>`<div class="row mute" style="font-size:.82rem"><span class="sp">• ${e.kind==="new"?"حفظ":e.kind==="rev"?"مراجعة":"مهارة"}: ${esc(memoText(e))} — ${esc(e.grade)}${e.errors?` · ${errTxt(+e.errors)}`:""}</span><button class="btn sm ghost danger" onclick="S.memo=S.memo.filter(x=>x.id!=='${e.id}');save();drawSession(1)">✕</button></div>`).join("")}</div>`:""}
-  ${g.type!=="other"?`<div class="row" style="gap:6px;align-items:flex-end"><div class="sp"><label>🎯 حفظ الجلسة القادمة</label><input value="${esc(draft.next[st.id]??suggestNext(st))}" oninput="draft.next['${st.id}']=this.value" placeholder="مثال: عبس 1–20"></div><div class="sp"><label>🔁 مراجعة الجلسة القادمة</label><input value="${esc(draft.nextRev[st.id]??suggestRev(st))}" oninput="draft.nextRev['${st.id}']=this.value" placeholder="مثال: النبأ والنازعات"></div></div>`:""}
+ const stars=(a==="p"?1:0)+(+draft.bonus[st.id]||0)+memo.reduce((x,e)=>x+memoStars(e),0),reasons=draft.bonusR[st.id]||[];
+ const ex=openStu.has(st.id)||draft.sn[st.id],tp=draft.stype||"both";
+ const nN=draft.next[st.id]??(tp==="rev"&&g.type!=="arabic"?"":suggestNext(st)),nR=draft.nextRev[st.id]??suggestRev(st);
+ return `<div class="stu"><div class="row"><span class="nm sp">${esc(st.name)}</span>${stars?starH(stars):""}${here?`<button class="btn sm" onclick="starReasons('${st.id}')"><span class="star">${STAR}+</span></button>`:""}</div>
+  ${reasons.length?`<div class="row wr" style="gap:4px;margin-top:4px">${reasons.map(r=>`<span class="chip gold">${esc(r)}</span>`).join("")}</div>`:""}
+  <div class="row wr" style="margin-top:6px"><div class="seg">${Object.entries(ATT).map(([k,t])=>`<button class="${k}${a===k?" on":""}" onclick="draft.att['${st.id}']='${k}';drawSession(1)">${t}</button>`).join("")}</div><span class="sp"></span><button class="btn sm ghost" onclick="openStu.has('${st.id}')?openStu.delete('${st.id}'):openStu.add('${st.id}');drawSession(1)">${ic("note")}</button></div>
+  ${here&&g.type!=="arabic"?(tp!=="rev"?segRow(st,"new"):"")+(tp!=="new"?segRow(st,"rev"):""):""}
+  ${here&&g.type!=="quran"?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="memoForm('${st.id}','${draft.date}','skill')">${ic("book")}مهارة</button>${memo.filter(e=>e.kind==="skill").map(e=>`<span class="chip">${esc(e.skill)} — ${esc(e.grade)}</span>`).join(" ")}</div>`:""}
+  ${g.type!=="other"?`<details style="margin-top:6px"><summary class="mute" style="cursor:pointer">🎯 القادم: ${esc([nN&&"حفظ "+nN,nR&&"مراجعة "+nR].filter(Boolean).join(" · ")||"—")} <span style="color:var(--pri2)">(تعديل)</span></summary>
+   <div class="row" style="gap:6px;align-items:flex-end"><div class="sp"><label>حفظ القادمة</label><input value="${esc(nN)}" oninput="draft.next['${st.id}']=this.value"></div><div class="sp"><label>مراجعة القادمة</label><input value="${esc(nR)}" oninput="draft.nextRev['${st.id}']=this.value"></div></div></details>`:""}
   ${ex?`<label>ملاحظة المعلم</label><input value="${esc(draft.sn[st.id])}" oninput="draft.sn['${st.id}']=this.value" placeholder="مثال: يحتاج ضبط المدود">`:""}</div>`;
 }
-function suggestNext(st){const e=S.memo.filter(x=>x.studentId===st.id&&x.kind==="new"&&x.surah).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!e)return"";
+// ---------- automatic memorization / revision pointers ----------
+const stuDir=st=>st.dir||(((G(st.groupId)||{}).type==="quran")?"down":"up");
+const nextSurah=(st,s)=>stuDir(st)==="down"?(s>1?s-1:null):(s<114?s+1:null);
+const newAmt=st=>+st.newAmt||5, revAmt=st=>+st.revAmt||20;
+function memoOf(st,kind,before){return S.memo.filter(e=>e.studentId===st.id&&e.kind===kind&&e.surah&&(!before||e.date<before))}
+function memPtr(st,before){const arr=memoOf(st,"new",before);if(!arr.length)return{s:+st.startS||(stuDir(st)==="down"?114:1),a:+st.startA||1};
+ const lastD=arr.reduce((m,e)=>e.date>m?e.date:m,""),day=arr.filter(e=>e.date===lastD),bad=day.find(e=>e.grade==="يحتاج إعادة");
+ if(bad)return{s:+bad.surah,a:+bad.from,redo:true};const e=day[day.length-1];let s=+e.surah,a=+e.to+1;if(a>SA[s-1]){s=nextSurah(st,s);a=1}return s?{s,a}:null}
+function fillSegs(st,start,amount){const segs=[];if(!start)return segs;let s=start.s,a=start.a,left=Math.max(1,amount);
+ while(left>0&&s){const c=SA[s-1],to=Math.min(c,a+left-1);segs.push({surah:s,from:a,to:(c-to<=2?c:to)});left-=to-a+1;if(to>=c||c-to<=2){s=nextSurah(st,s);a=1}else break}return segs}
+function newSegs(st,before,adj){return fillSegs(st,memPtr(st,before),newAmt(st)+(adj||0))}
+function revSeq(st,before){const m=new Uint8Array(TOTAL+2);memoOf(st,"new",before).forEach(e=>{if(e.grade==="يحتاج إعادة")return;const c=SA[e.surah-1];for(let i=Math.max(1,+e.from);i<=Math.min(c,+e.to);i++)m[gi(+e.surah,i)]=1});
+ const order=[];for(let k=1;k<=114;k++){const s=stuDir(st)==="down"?115-k:k;for(let a=1;a<=SA[s-1];a++)if(m[gi(s,a)])order.push([s,a])}return order}
+function revSegs(st,before,adj){const seq=revSeq(st,before);if(!seq.length)return[];const r=memoOf(st,"rev",before);let i=0;
+ if(r.length){const e=r[r.length-1],k=seq.findIndex(([s,a])=>s===+e.surah&&a===+e.to);i=k>=0?k+1:0}const n=Math.min(seq.length,Math.max(1,revAmt(st)+(adj||0)));if(i>=seq.length||n>=seq.length)i=0;
+ const _n=n,take=[];for(let k=0;k<n;k++)take.push(seq[(i+k)%seq.length]);
+ const segs=[];take.forEach(([s,a])=>{const l=segs[segs.length-1];if(l&&l.surah===s&&a===l.to+1)l.to=a;else segs.push({surah:s,from:a,to:a})});
+ return segs}
+const segTxt=x=>x.from===1&&x.to===SA[x.surah-1]?`${SN[x.surah-1]} كاملة`:x.from===x.to?`${SN[x.surah-1]} آية ${x.from}`:`${SN[x.surah-1]} ${x.from}–${x.to}`;
+const segsText=a=>a.map(segTxt).join(" · ");
+function suggestNext(st){const p=memPtr(st);if(!p)return"";const t=segsText(fillSegs(st,p,newAmt(st)));return p.redo?"إعادة: "+t:t}
+function suggestRev(st){return segsText(revSegs(st))}
+function typeFor(g,sec,date){if(!date)return"both";const d=pdate(date).getDay();return(sec&&sec.dayTypes&&sec.dayTypes[d])||(g.dayTypes&&g.dayTypes[d])||"both"}
+function suggestNextOld(st){const e=S.memo.filter(x=>x.studentId===st.id&&x.kind==="new"&&x.surah).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!e)return"";
  const c=SA[e.surah-1];if(e.grade==="يحتاج إعادة")return `إعادة ${SN[e.surah-1]} ${e.from}–${e.to}`;
  if(+e.to<c)return `حفظ ${SN[e.surah-1]} من آية ${+e.to+1}`;return e.surah<114?`البدء في سورة ${SN[e.surah]}`:""}
-function suggestRev(st){const seen=[];S.memo.filter(x=>x.studentId===st.id&&x.kind==="new"&&x.surah&&x.grade!=="يحتاج إعادة").sort((a,b)=>b.date.localeCompare(a.date)).forEach(e=>{if(!seen.includes(+e.surah))seen.push(+e.surah)});
- return seen.slice(0,2).map(n=>SN[n-1]).join(" و")}
 function drawSession(keep){
  const g=G(draft.groupId),sec=SEC(g,draft.sectionId),list=sessionStudents();
  let rows="";
@@ -413,15 +460,17 @@ function drawSession(keep){
  openSheet(1,`<h2>${esc(g.name)}${sec?` · ${esc(sec.name)}`:""}</h2><div class="mute">${dateLabel(draft.date)} · ${fmtT(draft.time)}${draft.makeup?" · جلسة تعويض":""}</div>
   <div class="row" style="margin-top:10px"><div class="seg">${[["held","تمت"],["cancelled","أُلغيت"]].map(([k,t])=>`<button class="${draft.status===k?"on":""}" onclick="draft.status='${k}';drawSession(1)">${t}</button>`).join("")}</div>
   <span class="sp"></span>${draft.status==="held"?`<span class="mute">حضر ${pres} من ${list.length}</span>`:""}</div>
+  ${draft.status==="held"&&g.type==="quran"?`<div class="seg" style="margin-top:8px;display:flex">${Object.entries(STYPES).map(([k,t])=>`<button style="flex:1" class="${draft.stype===k?"on":""}" onclick="draft.stype='${k}';drawSession(1)">${t}</button>`).join("")}</div>`:""}
   ${draft.status==="held"?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="Object.keys(draft.att).forEach(k=>draft.att[k]='p');drawSession(1)">الكل حاضر</button></div>${rows}`:""}
   <label>ملاحظات عامة للجلسة</label><textarea oninput="draft.notes=this.value">${esc(draft.notes)}</textarea>
   <div class="row" style="margin-top:14px;position:sticky;bottom:0;background:var(--paper);padding:8px 0"><button class="btn pri sp" onclick="saveSession()">حفظ الجلسة</button>
   ${draft._new?"":`<button class="btn" onclick="sessionExport('${draft.id}')">📤</button><button class="btn danger" onclick="delSession()">حذف</button>`}<button class="btn" onclick="closeSheet(1)">إغلاق</button></div>`,keep);
 }
-function saveSession(){const d=JSON.parse(JSON.stringify(draft));delete d._new;
+function saveSession(){const d=JSON.parse(JSON.stringify(draft));delete d._new;delete d.adj;
  const g=G(d.groupId);
  d.nextRev=d.nextRev||{};
- [["next",suggestNext],["nextRev",suggestRev]].forEach(([f,sug])=>{Object.keys(d.att).forEach(k=>{const st=ST(k);if(st&&g.type!=="other"&&d[f][k]===undefined){const prev=S.sessions.filter(x=>x.id!==d.id&&x.date<d.date&&x[f]&&x[f][k]).sort((p,q)=>q.date.localeCompare(p.date))[0];const v=(d.att[k]==="a"||d.att[k]==="e")&&prev?prev[f][k]:sug(st);if(v)d[f][k]=v}});
+ const nt=typeFor(g,SEC(g,d.sectionId),nextOccDate(d.groupId,d.sectionId,d.date));
+ [["next",suggestNext],["nextRev",suggestRev]].forEach(([f,sug])=>{if((f==="next"&&nt==="rev")||(f==="nextRev"&&nt==="new")){Object.keys(d.att).forEach(k=>{if(d[f][k]===undefined)d[f][k]=""});}Object.keys(d.att).forEach(k=>{const st=ST(k);if(st&&g.type!=="other"&&d[f][k]===undefined){const prev=S.sessions.filter(x=>x.id!==d.id&&x.date<d.date&&x[f]&&x[f][k]).sort((p,q)=>q.date.localeCompare(p.date))[0];const v=(d.att[k]==="a"||d.att[k]==="e")&&prev?prev[f][k]:sug(st);if(v)d[f][k]=v}});
   Object.keys(d[f]).forEach(k=>{if(!d[f][k])delete d[f][k]})});
  const i=S.sessions.findIndex(x=>x.id===d.id);if(i>=0)S.sessions[i]=d;else S.sessions.push(d);draft._new=false;
  save();render();toast("تم حفظ الجلسة ✓");
@@ -432,7 +481,7 @@ function sessData(xid){
  const x=S.sessions.find(s=>s.id===xid);if(!x)return null;const g=G(x.groupId),sec=SEC(g,x.sectionId);
  const rows=Object.keys(x.att).map(ST).filter(Boolean).sort(byName).map(st=>{const id=st.id,memo=S.memo.filter(e=>e.studentId===id&&e.date===x.date),gr=memo.map(e=>GS[e.grade]);
   return{st,sec:secOf(st),att:x.att[id],news:memo.filter(e=>e.kind==="new"),revs:memo.filter(e=>e.kind==="rev"),skills:memo.filter(e=>e.kind==="skill"),avg:gr.length?gr.reduce((a,b)=>a+b,0)/gr.length:null,
-   stars:(x.att[id]==="p"?1:0)+(+(x.bonus&&x.bonus[id])||0)+memo.reduce((a,e)=>a+memoStars(e),0),tot:starsDetail(id).total,note:(x.sn&&x.sn[id])||"",next:(x.next&&x.next[id])||"",nextRev:(x.nextRev&&x.nextRev[id])||"",
+   stars:(x.att[id]==="p"?1:0)+(+(x.bonus&&x.bonus[id])||0)+memo.reduce((a,e)=>a+memoStars(e),0),tot:starsDetail(id).total,reasons:(x.bonusR&&x.bonusR[id])||[],note:(x.sn&&x.sn[id])||"",next:(x.next&&x.next[id])||"",nextRev:(x.nextRev&&x.nextRev[id])||"",
    sent:S.reports.some(r=>r.sid===id&&r.sess===xid),sentSup:S.reports.some(r=>r.sid===id&&r.sessSup===xid)}});
  return{x,g,sec,rows,nextDate:nextOccDate(x.groupId,x.sectionId,x.date),present:rows.filter(r=>r.att==="p"||r.att==="l").length};
 }
@@ -447,7 +496,7 @@ function sessParentText(D,r){
   if(r.news.length||r.revs.length||r.skills.length){L.push("","🎙️ *تسميع اليوم:*");r.news.forEach(e=>L.push(`• الحفظ: ${mLine(e)}`));r.revs.forEach(e=>L.push(`• المراجعة: ${mLine(e)}`));r.skills.forEach(e=>L.push(`• ${mLine(e)}`))}
   else L.push("🎙️ لم يُسمّع اليوم");
   if(r.avg!==null)L.push("",`📊 المستوى اليوم: ${ratingStr(r.avg)} (${avgName(r.avg)})`);
-  L.push(`⭐ نجوم اليوم: ${r.stars} · المجموع ${r.tot} · ${levelOf(r.tot).icon} ${levelOf(r.tot).name}`)}
+  L.push(`⭐ نجوم اليوم: ${r.stars} · المجموع ${r.tot} · ${levelOf(r.tot).icon} ${levelOf(r.tot).name}`);if(r.reasons.length)L.push(`🌟 نجوم التشجيع: ${r.reasons.join("، ")}`)}
  if(r.note)L.push(`📝 ملاحظة المعلم: ${r.note}`);
  if(r.next||r.nextRev){L.push("",`🎯 *المطلوب للجلسة القادمة${D.nextDate?" ("+dateLabel(D.nextDate)+")":""}:*`);if(r.next)L.push(`• الحفظ: ${r.next}`);if(r.nextRev)L.push(`• المراجعة: ${r.nextRev}`)}
  L.push("","🏠 نرجو التسميع للطالب في البيت قبل الجلسة القادمة.",`جزاكم الله خيراً 🌷${S.settings.teacher?"\n"+S.settings.teacher:""}`);return L.join("\n");
@@ -457,7 +506,8 @@ function sessSuperText(D,only){
  const L=[`السلام عليكم ورحمة الله وبركاته${D.g.supName?" أ/ "+D.g.supName:""}`,only?`📊 *متابعة الطالب: ${rows[0].st.name}*`:`📊 *متابعة ${D.g.name.startsWith("حلقة")?"":"حلقة "}${D.g.name}${D.sec?" — "+D.sec.name:""}*`,
   `🗓️ ${dateLabel(D.x.date)}${only?` · ${D.g.name}${rows[0].sec?" — "+rows[0].sec.name:""}`:` · الحضور ${D.present} من ${D.rows.length}`}`,""];
  let cur=null;rows.slice().sort((a,b)=>((a.sec&&a.sec.name)||"").localeCompare((b.sec&&b.sec.name)||"","ar")||byName(a.st,b.st)).forEach((r,i)=>{
-  if(!only&&!D.sec&&(D.g.sections||[]).length){const k=r.sec?r.sec.name:"بدون قسم";if(k!==cur){cur=k;L.push(`*— ${k} —*`)}}
+  if(!only&&!D.sec&&(D.g.sections||[]).length){const k=r.sec?r.sec.name:"بدون قسم";if(k!==cur){cur=k;L.push("",`━━━ *${k}* ━━━`)}}
+  if(!only&&L[L.length-1]!=="")L.push("");
   const here=r.att==="p"||r.att==="l";
   L.push(`${only?"":(i+1)+". "}*${r.st.name}* ${here?"✅ حاضر":r.att==="e"?"⚠️ غائب بعذر":"❌ غائب"}`);
   if(here){L.push("   🎙️ تسميع اليوم:");r.news.forEach(e=>L.push(`   • الحفظ: ${mLine(e)}`));r.revs.forEach(e=>L.push(`   • المراجعة: ${mLine(e)}`));r.skills.forEach(e=>L.push(`   • ${mLine(e)}`));
@@ -504,7 +554,7 @@ function dailyPrint(D,sid){const r=D.rows.find(x=>x.st.id===sid),here=r.att==="p
  `<h3>🏠 متابعة البيت</h3><table><tr><td style="height:46px">☐ تم التسميع في البيت &nbsp;&nbsp;&nbsp; توقيع وليّ الأمر: ................................</td></tr></table>`+
  `${sigHTML()}<div class="foot">${esc(S.settings.teacher||"")} · دفتر الحلقات</div>`}
 async function drawSessionImg(D){
- await fontsReady();const[c,x]=cv(8000);x.fillStyle="#f6f1e6";x.fillRect(0,0,1080,8000);
+ await fontsReady();const[c,x]=cv(8000);x.fillStyle="#ffffff";x.fillRect(0,0,1080,8000);
  heroBand(x,260,"متابعة الحفظ",D.g.name+(D.sec?" — "+D.sec.name:""),`${dateLabel(D.x.date)} · ${hijri(D.x.date)}`);
  const gr=D.rows.filter(r=>r.avg!==null),av=gr.length?gr.reduce((a,r)=>a+r.avg,0)/gr.length:null;
  let y=tiles(x,300,[{v:`${D.present}/${D.rows.length}`,l:"الحضور"},{v:avgName(av),l:"مستوى الحلقة"},{v:String(D.rows.reduce((a,r)=>a+r.stars,0)),l:"نجوم اليوم",c:"#b8862c"}]);
@@ -538,6 +588,7 @@ function memoForm(sid,date,kind){
   ||S.memo.filter(e=>e.studentId===sid&&e.kind==="new"&&e.surah).sort((a,b)=>b.date.localeCompare(a.date))[0];
  let s0=last?+last.surah:78,f0=1,t0=SA[s0-1];
  if(kind==="new"&&last&&last.kind==="new"){if(last.grade==="يحتاج إعادة"){f0=+last.from;t0=+last.to}else if(+last.to<SA[s0-1]){f0=+last.to+1;t0=Math.min(SA[s0-1],f0+9)}else if(s0<114){s0=s0+1;f0=1;t0=SA[s0-1]}}
+ if(kind!=="skill"){const sg=kind==="rev"?revSegs(st,date):newSegs(st,date);if(sg.length){s0=sg[0].surah;f0=sg[0].from;t0=sg[0].to}}
  const sOpt=SN.map((n,i)=>`<option value="${i+1}" ${s0===i+1?"selected":""}>${i+1}. ${n} (${SA[i]})</option>`).join("");
  const T={new:"حفظ جديد",rev:"مراجعة",skill:"مهارة"};
  openSheet(2,`<h2>${T[kind]} — ${esc(st.name)}</h2><div class="mute">${dateLabel(date)}</div>
@@ -566,7 +617,7 @@ function vGroups(){
  return pageTitle("الحلقات والدروس",`${S.groups.length} حلقة · ${S.students.filter(s=>s.active!==false).length} طالب`)+`<div class="wrap">`+tabs+
  (S.groups.length?S.groups.map(g=>{const n=activeOf(g.id).length,h=new Set(heldIn(g.id,m).map(x=>x.date)).size,pm=+g.perMonth||8;
   return `<div class="card tap" onclick="groupForm('${g.id}')"><div class="row"><span class="dot" style="background:${gColor(g)};width:12px;height:12px"></span><h3 class="sp">${esc(g.name)}</h3><span class="chip">${TYPES[g.type]}</span></div>
-  <div class="mute" style="margin-top:2px">${(g.days||[]).map(d=>DAYS[d]).join("، ")||"بدون أيام ثابتة"}${g.time?" · "+fmtT(g.time):""} · ${g.duration||60} دقيقة · ${n} طالب</div>
+  <div class="mute" style="margin-top:2px">${(g.days||[]).map(d=>DAYS[d]+((g.dayTypes||{})[d]&&g.dayTypes[d]!=="both"?" ("+(g.dayTypes[d]==="new"?"حفظ":"مراجعة")+")":"")).join("، ")||"بدون أيام ثابتة"}${g.time?" · "+fmtT(g.time):""} · ${g.duration||60} دقيقة · ${n} طالب</div><div class="mute">${PAYMODES[g.payMode||"students"]}${g.payMode&&!["students","volunteer"].includes(g.payMode)?": "+money(g.payRate):""}</div>
   ${(g.sections||[]).length?`<div class="row wr" style="gap:5px;margin-top:6px">${g.sections.map(x=>`<span class="chip" style="background:${x.color}22;color:${x.color}">${esc(x.name)} · ${activeOf(g.id).filter(s=>s.sectionId===x.id).length}${hasOwn(x)?` · ${fmtT(x.time)}`:""}</span>`).join("")}</div>`:""}
   <div class="row" style="margin-top:8px"><div class="bar sp"><i style="width:${Math.min(100,h/pm*100)}%"></i></div><span class="mute">${h}/${pm} هذا الشهر</span></div>
   <div class="row wr" style="margin-top:10px;gap:6px" onclick="event.stopPropagation()"><button class="btn sm" onclick="sectionsManager('${g.id}')">${ic("split")}الأقسام</button><button class="btn sm" onclick="openReport('super','${g.id}')">${ic("pdf")}تقرير المسؤول</button><button class="btn sm" onclick="honorBoard('${g.id}')">${ic("trophy")}لوحة الشرف</button></div></div>`}).join(""):`<div class="empty"><span class="big">👥</span>أضف حلقتك الأولى بالزر +</div>`)+
@@ -614,8 +665,11 @@ function groupForm(id,preset){
   <label>اللون</label><div class="cols" id="gcol">${COLORS.map(c=>`<button style="background:${c}" class="${gColor(g)===c?"on":""}" data-c="${c}" onclick="[...this.parentNode.children].forEach(b=>b.classList.remove('on'));this.classList.add('on')"></button>`).join("")}</div>
   <label>أيام الأسبوع</label><div class="days" id="gdays">${DAYS.map((d,i)=>`<label><input type="checkbox" value="${i}" ${(g.days||[]).includes(i)?"checked":""}>${d}</label>`).join("")}</div>
   <div class="row"><div class="sp"><label>الوقت</label><input type="time" id="gtm" value="${g.time||""}"></div><div class="sp"><label>المدة (دقيقة)</label><input type="number" id="gd" value="${g.duration||60}"></div><div class="sp"><label>جلسات/شهر</label><input type="number" id="gpm" value="${g.perMonth||8}"></div></div>
-  <label>نظام الأجر</label><select id="gp">${Object.entries(PRICING).map(([k,t])=>`<option value="${k}" ${g.pricing===k?"selected":""}>${t}</option>`).join("")}</select>
-  <label>المبلغ (${esc(S.settings.currency)})</label><input type="number" step="0.001" id="gpr" value="${g.price??""}">
+  ${g.type==="quran"?`<label>نوع الجلسة في كل يوم</label><div class="days" id="gdt">${DAYS.map((d,i)=>`<label style="gap:4px">${d}<select data-d="${i}" style="width:auto;padding:3px 6px;font-size:.8rem">${Object.entries(STYPES).map(([k,t])=>`<option value="${k}" ${((g.dayTypes||{})[i]||"both")===k?"selected":""}>${t}</option>`).join("")}</select></label>`).join("")}</div>`:""}
+  <label>💰 مصدر أجري</label><select id="gpm2" onchange="document.getElementById('stuPrice').style.display=this.value==='students'?'':'none';document.getElementById('rateBox').style.display=['students','volunteer'].includes(this.value)?'none':'';document.getElementById('rateLbl').textContent={session:'المبلغ لكل جلسة',hour:'الأجر للساعة',monthly:'الراتب الشهري'}[this.value]||''">${Object.entries(PAYMODES).map(([k,t])=>`<option value="${k}" ${(g.payMode||"students")===k?"selected":""}>${t}</option>`).join("")}</select>
+  <div id="rateBox" style="${["students","volunteer"].includes(g.payMode||"students")?"display:none":""}"><label id="rateLbl">${{session:"المبلغ لكل جلسة",hour:"الأجر للساعة",monthly:"الراتب الشهري"}[g.payMode]||""} (${esc(S.settings.currency)})</label><input type="number" step="0.001" id="grate" value="${g.payRate??""}"></div>
+  <div id="stuPrice" style="${(g.payMode||"students")==="students"?"":"display:none"}"><label>نظام رسوم الطلاب</label><select id="gp">${Object.entries(PRICING).map(([k,t])=>`<option value="${k}" ${g.pricing===k?"selected":""}>${t}</option>`).join("")}</select>
+  <label>المبلغ (${esc(S.settings.currency)})</label><input type="number" step="0.001" id="gpr" value="${g.price??""}"></div>
   <div class="row"><div class="sp"><label>المسؤول عن الحلقة</label><input id="gsn" value="${esc(g.supName)}" placeholder="اختياري"></div><div class="sp"><label>رقمه (واتساب)</label><input id="gsp" type="tel" dir="ltr" value="${esc(g.supPhone)}" placeholder="9689xxxxxxx"></div></div>
   ${id?`<button class="btn block" style="margin-top:12px" onclick="sectionsManager('${id}')">${ic("split")}تقسيم الحلقة إلى أقسام / مستويات (${(g.sections||[]).length})</button>`:`<div class="mute" style="margin-top:8px">بعد الحفظ يمكنك تقسيم الحلقة إلى أقسام (أول/ثاني، صغار/كبار…).</div>`}
   <div class="row" style="margin-top:14px"><button class="btn pri sp" onclick="saveGroup('${id||""}')">حفظ</button>
@@ -623,7 +677,7 @@ function groupForm(id,preset){
 }
 function saveGroup(id){
  const v=x=>document.getElementById(x).value;const name=v("gn").trim();if(!name)return toast("اكتب اسم الحلقة");
- const o={name,type:v("gt"),color:(document.querySelector("#gcol .on")||{}).dataset?.c,days:[...document.querySelectorAll("#gdays input:checked")].map(x=>+x.value),time:v("gtm"),duration:+v("gd")||60,perMonth:+v("gpm")||8,pricing:v("gp"),price:+v("gpr")||0,supName:v("gsn").trim(),supPhone:v("gsp").replace(/[^\d]/g,"")};
+ const o={name,type:v("gt"),color:(document.querySelector("#gcol .on")||{}).dataset?.c,days:[...document.querySelectorAll("#gdays input:checked")].map(x=>+x.value),time:v("gtm"),duration:+v("gd")||60,perMonth:+v("gpm")||8,pricing:v("gp"),price:+v("gpr")||0,supName:v("gsn").trim(),supPhone:v("gsp").replace(/[^\d]/g,""),payMode:v("gpm2"),payRate:+(document.getElementById("grate")||{}).value||0,dayTypes:Object.fromEntries([...document.querySelectorAll("#gdt select")].map(x=>[x.dataset.d,x.value]).filter(([,v])=>v!=="both"))};
  if(o.time&&o.days.length){const cf=blocksAll(id||"__new").filter(b=>o.days.includes(b.d)&&b.s<tmin(o.time)+o.duration&&tmin(o.time)<b.e);
   if(cf.length&&!confirm("⚠️ هذا الموعد يتعارض مع:\n"+cf.map(b=>`${DAYS[b.d]} ${fmtM(b.s)} — ${b.name}`).join("\n")+"\n\nهل تريد الحفظ رغم ذلك؟"))return}
  if(id)Object.assign(G(id),o);else S.groups.push(Object.assign({id:uid(),start:today(),sections:[]},o));
@@ -684,6 +738,11 @@ function studentForm(id){
   <label>اسم وليّ الأمر</label><input id="sp" value="${esc(s.parentName)}">
   <label>رقم وليّ الأمر (واتساب، بالصيغة الدولية)</label><input id="sph" type="tel" dir="ltr" value="${esc(s.parentPhone)}" placeholder="9689xxxxxxx">
   <div class="row"><div class="sp"><label>سعر خاص (اختياري)</label><input id="spr" type="number" step="0.001" value="${s.price??""}"></div><div class="sp"><label>تاريخ الالتحاق</label><input id="sj" type="date" value="${s.joined||""}"></div></div>
+  <details style="margin-top:10px" ${id?"":"open"}><summary style="cursor:pointer;font-weight:600">📖 إعدادات الحفظ والمراجعة</summary>
+   <label>اتجاه الحفظ</label><select id="sdir"><option value="down" ${stuDir(s)==="down"?"selected":""}>تنازلي: من الناس نحو البقرة</option><option value="up" ${stuDir(s)==="up"?"selected":""}>تصاعدي: من الفاتحة والبقرة</option></select>
+   <div class="row"><div class="sp"><label>يبدأ الحفظ من سورة</label><select id="sss"><option value="">تلقائي</option>${SN.map((n,i)=>`<option value="${i+1}" ${+s.startS===i+1?"selected":""}>${i+1}. ${n}</option>`).join("")}</select></div><div style="width:90px"><label>آية</label><input id="ssa" type="number" min="1" value="${s.startA||1}"></div></div>
+   <div class="mute">إذا كان الطالب حافظاً من قبل، اختر أول ما لم يحفظه. بعدها يتحدّث تلقائياً بعد كل تسميع.</div>
+   <div class="row"><div class="sp"><label>مقدار الحفظ المعتاد (آيات)</label><input id="sna" type="number" min="1" value="${s.newAmt||5}"></div><div class="sp"><label>مقدار المراجعة (آيات)</label><input id="sra" type="number" min="1" value="${s.revAmt||20}"></div></div></details>
   <label>ملاحظات</label><textarea id="sno">${esc(s.notes)}</textarea>
   <label class="ck"><input type="checkbox" id="sa" ${s.active!==false?"checked":""}> الطالب مستمر (أزل العلامة إذا توقف)</label>
   <div class="row" style="margin-top:14px"><button class="btn pri sp" onclick="saveStudent('${id||""}')">حفظ</button>
@@ -691,7 +750,7 @@ function studentForm(id){
 }
 function saveStudent(id){
  const v=x=>document.getElementById(x).value;const name=v("sn").trim();if(!name)return toast("اكتب اسم الطالب");
- const o={name,groupId:v("sg"),sectionId:v("ssec"),parentName:v("sp").trim(),parentPhone:v("sph").replace(/[^\d]/g,""),price:v("spr")===""?"":+v("spr"),joined:v("sj"),notes:v("sno"),active:document.getElementById("sa").checked};
+ const o={name,groupId:v("sg"),sectionId:v("ssec"),parentName:v("sp").trim(),parentPhone:v("sph").replace(/[^\d]/g,""),price:v("spr")===""?"":+v("spr"),joined:v("sj"),notes:v("sno"),active:document.getElementById("sa").checked,dir:v("sdir"),startS:v("sss")?+v("sss"):"",startA:+v("ssa")||1,newAmt:+v("sna")||5,revAmt:+v("sra")||20};
  let sid=id;if(id)Object.assign(ST(id),o);else{sid=uid();S.students.push(Object.assign({id:sid},o))}
  save();render();openStudent(sid);toast("تم الحفظ ✓");
 }
@@ -780,7 +839,8 @@ const avgName=v=>v===null?"—":v>=2.5?"ممتاز":v>=1.75?"جيد جداً":v>
 function superText(D){
  const L=[`السلام عليكم ورحمة الله وبركاته${D.g.supName?" أ/ "+D.g.supName:""}`,`📊 *تقرير حلقة: ${D.g.name}${D.sec?" — "+D.sec.name:""}*`,`🗓️ ${periodLabel(D.from,D.to)}`,"",
   `• الجلسات المنفّذة: ${D.held}${D.mk?` (منها ${D.mk} تعويض)`:""}${D.canc?` · ملغاة ${D.canc}`:""}`,`• عدد الطلاب: ${D.rows.length}`,"","*الطلاب:*"];
- D.rows.forEach((r,i)=>L.push(`${i+1}. ${r.st.name}${r.sec?` (${r.sec.name})`:""}: حضور ${r.att}/${r.tot} · حفظ ${r.newAyat} آية · مراجعة ${r.revs} · ${avgName(r.avg)} · ⭐${r.stars}`));
+ D.rows.forEach((r,i)=>L.push("",`${i+1}. *${r.st.name}*${r.sec?` (${r.sec.name})`:""}: حضور ${r.att}/${r.tot} · حفظ ${r.newAyat} آية 
+   مراجعة ${r.revs} · ${avgName(r.avg)} · ⭐${r.stars}`));
  if(D.top.length)L.push("",`🏆 المتميزون: ${D.top.map(r=>r.st.name).join("، ")}`);
  if(D.attn.length)L.push(`⚠️ يحتاجون متابعة: ${D.attn.map(r=>r.st.name).join("، ")}`);
  L.push("",S.settings.teacher||"");return L.join("\n").trim();
@@ -825,7 +885,7 @@ async function sendReport(kind,id,from,to,out){
 const printHead=(t,sub)=>`<table style="width:100%;border:none;border-bottom:3px solid #c79a3e;margin-bottom:12px"><tr><td style="border:none;padding:0 0 6px;background:none"><h1>${esc(t)}</h1><div style="color:#555">${sub}</div></td><td style="border:none;text-align:left;vertical-align:bottom;color:#555;padding:0 0 6px;background:none">${esc(S.settings.center||"")}<br>${esc(S.settings.teacher||"")}</td></tr></table>`;
 const sigHTML=()=>S.settings.signature?`<div style="text-align:center;margin-top:22px"><img src="${S.settings.signature}" alt="${esc(S.settings.teacher||"")}" style="height:70px;max-width:70%"></div>`:"";
 const zebra=rows=>rows.map((r,i)=>i%2?r.replace("<tr>",'<tr class="alt">'):r).join("");
-const DOC_CSS="body{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;font-size:12pt;color:#1c2b28;line-height:1.5}h1{font-family:'Reem Kufi','Segoe UI',Tahoma;color:#0e4a40;font-size:20pt;margin:0}h3{color:#0e4a40;font-size:13pt;margin:16pt 0 6pt;padding-bottom:3pt;border-bottom:2pt solid #c79a3e}table{border-collapse:collapse;width:100%;margin:4pt 0}td,th{border:1pt solid #d9d2c2;padding:5pt 6pt;text-align:right;vertical-align:top;font-size:11pt}th{background:#0e4a40;color:#ffffff;font-weight:bold}tr.alt td{background:#f8f4ea}.foot{color:#888;font-size:9pt;margin-top:18pt;border-top:1pt solid #ddd;padding-top:4pt}.kpi td{text-align:center;background:#fbf7ee}.kpi b{font-size:15pt;color:#0e4a40}.ok{color:#17705a;font-weight:bold}.bad{color:#b4523a;font-weight:bold}.mid{color:#9c6a08;font-weight:bold}";
+const DOC_CSS="body{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;font-size:12pt;color:#1c2b28;line-height:1.5}h1{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma;color:#0e4a40;font-size:20pt;margin:0}h3{color:#0e4a40;font-size:13pt;margin:16pt 0 6pt;padding-bottom:3pt;border-bottom:2pt solid #c79a3e}table{border-collapse:collapse;width:100%;margin:4pt 0}td,th{border:1pt solid #d9d2c2;padding:5pt 6pt;text-align:right;vertical-align:top;font-size:11pt}th{background:#0e4a40;color:#ffffff;font-weight:bold}tr.alt td{background:#f8f4ea}.foot{color:#888;font-size:9pt;margin-top:18pt;border-top:1pt solid #ddd;padding-top:4pt}.kpi td{text-align:center;background:#fbf7ee}.kpi b{font-size:15pt;color:#0e4a40}.ok{color:#17705a;font-weight:bold}.bad{color:#b4523a;font-weight:bold}.mid{color:#9c6a08;font-weight:bold}";
 async function canvasPdf(c){
  const PW=595.28,PH=841.89,pagePx=Math.floor(c.width*PH/PW),ctx=c.getContext("2d"),parts=[];let y=0;
  while(y<c.height){let end=Math.min(c.height,y+pagePx);
@@ -915,7 +975,7 @@ function superPrint(D){
 }
 
 // ================= Canvas images =================
-const CF={h:'"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif',b:'"IBM Plex Sans Arabic",Tahoma,sans-serif'};
+const CF={h:'"IBM Plex Sans Arabic",Tahoma,sans-serif',b:'"IBM Plex Sans Arabic",Tahoma,sans-serif'};
 async function fontsReady(){await sigImage();try{await Promise.all([document.fonts.load('700 40px "Reem Kufi"'),document.fonts.load('400 30px "IBM Plex Sans Arabic"'),document.fonts.load('700 30px "IBM Plex Sans Arabic"')])}catch(e){}}
 function cv(h){const c=document.createElement("canvas");c.width=1080;c.height=h;const x=c.getContext("2d");x.direction="rtl";x.textAlign="right";x.textBaseline="alphabetic";return[c,x]}
 function crop(c,h){const[o,x]=cv(Math.ceil(h));x.drawImage(c,0,0);return o}
@@ -923,25 +983,24 @@ function poly(x,pts){x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.mo
 function rr(x,X,Y,w,h,r){x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h)}
 function wrapT(x,t,w){const out=[];String(t).split("\n").forEach(par=>{let cur="";par.split(" ").forEach(wd=>{const tt=cur?cur+" "+wd:wd;if(x.measureText(tt).width>w&&cur){out.push(cur);cur=wd}else cur=tt});out.push(cur)});return out}
 function heroBand(x,h,t1,t2,t3){
- x.fillStyle="#0e4a40";x.fillRect(0,0,1080,h);
- x.save();x.globalAlpha=.14;x.strokeStyle="#e2bf6e";x.lineWidth=2;for(let yy=0;yy<h+90;yy+=110)for(let xx=0;xx<1180;xx+=110){poly(x,star8(xx+(yy/110%2?55:0),yy,38,28));x.stroke()}x.restore();
- x.fillStyle="#c79a3e";x.fillRect(0,h-10,1080,10);
- x.fillStyle="#e2bf6e";x.font=`500 30px ${CF.h}`;x.fillText(t1,1020,80);
- x.fillStyle="#fbf6ea";x.font=`700 66px ${CF.h}`;x.fillText(t2,1020,165);
- x.fillStyle="#d6e2dc";x.font=`400 30px ${CF.b}`;x.fillText(t3,1020,215);
+ x.fillStyle="#ffffff";x.fillRect(0,0,1080,h);x.fillStyle="#0e4a40";x.fillRect(0,0,1080,16);
+ x.fillStyle="#9c6a08";x.font=`600 30px ${CF.b}`;x.fillText(t1,1020,78);
+ x.fillStyle="#0e4a40";x.font=`700 58px ${CF.b}`;x.fillText(t2,1020,152);
+ x.fillStyle="#6f7a73";x.font=`400 28px ${CF.b}`;x.fillText(t3,1020,200);
+ x.fillStyle="#c79a3e";x.fillRect(60,h-14,960,4);
 }
-function sectionTitle(x,y,t,icon){y+=22;x.fillStyle="#0e4a40";x.font=`700 36px ${CF.h}`;x.fillText((icon?icon+"  ":"")+t,1020,y);x.fillStyle="#c79a3e";x.fillRect(60,y+16,960,3);return y+66}
+function sectionTitle(x,y,t,icon){y+=22;x.fillStyle="#0e4a40";x.font=`700 33px ${CF.b}`;x.fillText((icon?icon+"  ":"")+t,1020,y);x.fillStyle="#e3e8e5";x.fillRect(60,y+16,960,2);return y+62}
 function lines(x,y,arr,size=31,color="#1c2b28"){x.font=`400 ${size}px ${CF.b}`;x.fillStyle=color;arr.forEach(t=>{wrapT(x,t,950).forEach(l=>{x.fillText(l,1020,y);y+=size*1.55})});return y+8}
-function tiles(x,y,items){const w=(960-24*(items.length-1))/items.length;items.forEach((it,i)=>{const X=1020-w-(w+24)*i;x.fillStyle="#fffdf8";rr(x,X,y,w,150,26);x.fill();x.strokeStyle="#eae1cf";x.lineWidth=2;x.stroke();
+function tiles(x,y,items){const w=(960-24*(items.length-1))/items.length;items.forEach((it,i)=>{const X=1020-w-(w+24)*i;x.fillStyle="#f4f6f5";rr(x,X,y,w,150,26);x.fill();x.strokeStyle="#eae1cf";x.lineWidth=2;x.stroke();
  x.textAlign="center";x.fillStyle=it.c||"#0e4a40";x.font=`700 52px ${CF.h}`;x.fillText(it.v,X+w/2,y+78);x.fillStyle="#6f7a73";x.font=`400 26px ${CF.b}`;x.fillText(it.l,X+w/2,y+122);x.textAlign="right"});return y+186}
 let _sigSrc=null,_sigImg=null;
 function sigImage(){const src=S.settings.signature;if(!src)return Promise.resolve(null);if(_sigSrc===src&&_sigImg)return Promise.resolve(_sigImg);
  return new Promise(r=>{const im=new Image();im.onload=()=>{_sigSrc=src;_sigImg=im;r(im)};im.onerror=()=>r(null);im.src=src})}
-function footer(x,y){if(_sigImg&&_sigSrc===S.settings.signature){const h=118,w=Math.min(760,_sigImg.width*h/_sigImg.height);x.fillStyle="#0e4a40";x.fillRect(0,y,1080,h+50);x.drawImage(_sigImg,540-w/2,y+22,w,h);return y+h+50}
+function footer(x,y){if(_sigImg&&_sigSrc===S.settings.signature){const h=104,w=Math.min(560,_sigImg.width*h/_sigImg.height);x.fillStyle="#ffffff";x.fillRect(0,y,1080,h+70);x.fillStyle="#e3e8e5";x.fillRect(60,y+8,960,2);x.drawImage(_sigImg,540-w/2,y+30,w,h);x.fillStyle="#0e4a40";x.fillRect(0,y+h+58,1080,12);return y+h+70}
  return footer0(x,y)}
-function footer0(x,y){x.fillStyle="#0e4a40";x.fillRect(0,y,1080,90);x.fillStyle="#e2bf6e";x.font=`500 28px ${CF.h}`;x.fillText(S.settings.teacher||"دفتر الحلقات",1020,y+56);x.textAlign="left";x.fillStyle="#d6e2dc";x.font=`400 24px ${CF.b}`;x.fillText((S.settings.center?S.settings.center+" · ":"")+"دفتر الحلقات",60,y+56);x.textAlign="right";return y+90}
+function footer0(x,y){x.fillStyle="#ffffff";x.fillRect(0,y,1080,100);x.fillStyle="#e3e8e5";x.fillRect(60,y+8,960,2);x.fillStyle="#0e4a40";x.fillRect(0,y+88,1080,12);x.fillStyle="#0e4a40";x.font=`700 28px ${CF.b}`;x.fillText(S.settings.teacher||"دفتر الحلقات",1020,y+58);x.textAlign="left";x.fillStyle="#6f7a73";x.font=`400 24px ${CF.b}`;x.fillText((S.settings.center?S.settings.center+" · ":"")+"دفتر الحلقات",60,y+58);x.textAlign="right";return y+100}
 async function drawParent(D,title){
- await fontsReady();const[c,x]=cv(4200);x.fillStyle="#f6f1e6";x.fillRect(0,0,1080,4200);
+ await fontsReady();const[c,x]=cv(4200);x.fillStyle="#ffffff";x.fillRect(0,0,1080,4200);
  heroBand(x,260,title||"تقرير وليّ الأمر",D.st.name,`${D.g.name}${D.sec?" — "+D.sec.name:""} · ${periodLabel(D.from,D.to)}`);
  let y=tiles(x,300,[{v:`${D.c.p+D.c.l}/${D.sess.length}`,l:"الحضور"},{v:String(D.stars.total),l:"نجوم الفترة",c:"#b8862c"},{v:D.level.icon,l:D.level.name}]);
  const sec=(t,ic,arr)=>{if(!arr.length)return;y=sectionTitle(x,y,t,ic);y=lines(x,y,arr)};
@@ -957,7 +1016,7 @@ async function drawParent(D,title){
 }
 function encourage(D){const a=D.stars.total;if(D.badges.length)return `ما شاء الله! ${D.badges[D.badges.length-1].title} 🎉`;if(a>=25)return"أداء رائع هذا الشهر، استمر يا بطل!";if(a>=10)return"أحسنت! خطوة بعد خطوة نحو القمة";return"بداية جميلة، نحن فخورون بك"}
 async function drawCard(D){
- await fontsReady();const[c,x]=cv(3600);x.fillStyle="#f6f1e6";x.fillRect(0,0,1080,3600);
+ await fontsReady();const[c,x]=cv(3600);x.fillStyle="#ffffff";x.fillRect(0,0,1080,3600);
  x.fillStyle="#0e4a40";x.fillRect(0,0,1080,620);
  x.save();x.globalAlpha=.13;x.strokeStyle="#e2bf6e";x.lineWidth=2;for(let yy=0;yy<700;yy+=110)for(let xx=0;xx<1180;xx+=110){poly(x,star8(xx+(yy/110%2?55:0),yy,38,28));x.stroke()}x.restore();
  x.textAlign="center";x.fillStyle="#e2bf6e";x.font=`500 32px ${CF.h}`;x.fillText("بطاقة إنجاز",540,80);
@@ -979,7 +1038,7 @@ async function drawCard(D){
  y=footer(x,y);return crop(c,y);
 }
 async function drawSuper(D){
- await fontsReady();const[c,x]=cv(6000);x.fillStyle="#f6f1e6";x.fillRect(0,0,1080,6000);
+ await fontsReady();const[c,x]=cv(6000);x.fillStyle="#ffffff";x.fillRect(0,0,1080,6000);
  heroBand(x,260,"تقرير الحلقة",D.g.name+(D.sec?" — "+D.sec.name:""),periodLabel(D.from,D.to));
  let y=tiles(x,300,[{v:String(D.held),l:"جلسة منفّذة"},{v:String(D.rows.length),l:"طالب"},{v:String(D.rows.reduce((a,r)=>a+r.newAyat,0)),l:"آية حفظ جديد",c:"#b8862c"}]);
  y=sectionTitle(x,y,"الطلاب","👥");
@@ -991,9 +1050,9 @@ async function drawSuper(D){
  y=footer(x,y+10);return crop(c,y);
 }
 function drawRating(x,rightX,cy,n,R){for(let i=0;i<5;i++){x.fillStyle=i<n?"#c79a3e":"#e6dcc6";poly(x,star8(rightX-R-i*R*2.3,cy,R,R*.74));x.fill()}}
-function box(x,y,h,fill,stroke){x.fillStyle=fill||"#fffdf8";rr(x,60,y,960,h,24);x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=3;x.stroke()}}
+function box(x,y,h,fill,stroke){x.fillStyle=fill||"#f4f6f5";rr(x,60,y,960,h,24);x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=3;x.stroke()}}
 async function drawDaily(D,r){
- await fontsReady();const[c,x]=cv(4000);x.fillStyle="#f6f1e6";x.fillRect(0,0,1080,4000);const here=r.att==="p"||r.att==="l";
+ await fontsReady();const[c,x]=cv(4000);x.fillStyle="#ffffff";x.fillRect(0,0,1080,4000);const here=r.att==="p"||r.att==="l";
  heroBand(x,260,"متابعة الحفظ اليومية",r.st.name,`${D.g.name}${r.sec?" — "+r.sec.name:""} · ${dateLabel(D.x.date)} · ${hijri(D.x.date)}`);
  let y=300;const w=(960-48)/3;[[here?"✓ "+ATT[r.att]:ATT[r.att],"الحضور",here?"#17705a":"#b4523a"],["","المستوى اليوم"],[String(r.stars),"نجوم اليوم","#b8862c"]].forEach((t,i)=>{const X=1020-w-(w+24)*i;
   x.fillStyle="#fffdf8";rr(x,X,y,w,150,26);x.fill();x.strokeStyle="#eae1cf";x.lineWidth=2;x.stroke();x.textAlign="center";
@@ -1008,6 +1067,7 @@ async function drawDaily(D,r){
   x.fillStyle="#1c2b28";x.font=`700 31px ${CF.b}`;x.fillText(memoText(e),835,y+60);x.textAlign="left";x.fillStyle=e.grade==="يحتاج إعادة"?"#b4523a":"#0e4a40";x.font=`700 28px ${CF.b}`;x.fillText(e.grade+(e.errors?`  ·  ${errTxt(+e.errors)}`:""),90,y+60);x.textAlign="right";y+=112});
  y+=10;y=sectionTitle(x,y,"المطلوب للجلسة القادمة"+(D.nextDate?" — "+dateLabel(D.nextDate):""),"🎯");
  [["الحفظ",r.next],["المراجعة",r.nextRev]].forEach(([k,v])=>{box(x,y,88,"#fffdf8","#e2bf6e");x.fillStyle="#9c6a08";x.font=`700 28px ${CF.h}`;x.fillText(k+":",990,y+56);x.fillStyle="#1c2b28";x.font=`500 30px ${CF.b}`;x.fillText(v||"—",840,y+56);y+=104});
+ if(r.reasons.length){y=sectionTitle(x,y+6,"نجوم التشجيع","🌟");y=lines(x,y,[r.reasons.join("  ·  ")])}
  if(r.note){y=sectionTitle(x,y+6,"ملاحظة المعلم","📝");y=lines(x,y,[r.note])}
  y+=14;x.save();x.setLineDash([12,10]);x.strokeStyle="#c79a3e";x.lineWidth=3;rr(x,60,y,960,110,24);x.stroke();x.restore();
  x.fillStyle="#1c2b28";x.font=`600 28px ${CF.b}`;x.fillText("☐  تم التسميع في البيت",990,y+48);x.fillStyle="#6f7a73";x.font=`400 26px ${CF.b}`;x.fillText("توقيع وليّ الأمر: ..................................",990,y+90);y+=140;
@@ -1015,7 +1075,7 @@ async function drawDaily(D,r){
 }
 async function drawMonthly(D){
  await fontsReady();const m=D.from.slice(0,7),rk=rankOf(D.st,m),ay=D.news.reduce((a,e)=>a+ayatOf(e),0);
- const[c,x]=cv(5000);x.fillStyle="#f6f1e6";x.fillRect(0,0,1080,5000);
+ const[c,x]=cv(5000);x.fillStyle="#ffffff";x.fillRect(0,0,1080,5000);
  heroBand(x,260,"ورقة المتابعة الشهرية",D.st.name,`${D.g.name}${D.sec?" — "+D.sec.name:""} · ${monthLabel(m)}`);
  let y=tiles(x,300,[{v:`${D.c.p+D.c.l}/${D.sess.length}`,l:"الحضور"},{v:String(ay),l:"آية حفظ جديد",c:"#17705a"},{v:String(D.stars.total),l:"نجوم الشهر",c:"#b8862c"},{v:rk.pos?`${rk.pos}/${rk.of}`:"—",l:"الترتيب في "+(rk.sec||"")}]);
  y=sectionTitle(x,y,"تقويم الحضور","🗓️");
@@ -1042,7 +1102,7 @@ async function drawMonthly(D){
 }
 async function drawReceipt(p){
  await fontsReady();const st=ST(p.studentId)||{name:"—"},g=G(st.groupId)||{name:""},rem=r3(dueFor(st,p.month).due-paidFor(st.id,p.month));
- const[c,x]=cv(1500);x.fillStyle="#f6f1e6";x.fillRect(0,0,1080,1500);
+ const[c,x]=cv(1500);x.fillStyle="#ffffff";x.fillRect(0,0,1080,1500);
  heroBand(x,240,"إيصال استلام رقم "+String(p.no||"—").padStart(4,"0"),moneyT(p.amount),`${S.settings.center||"دفتر الحلقات"}`);
  let y=300;box(x,y,560);
  [["استلمنا من وليّ أمر الطالب/ـة",st.name],["الحلقة",g.name],["عن رسوم شهر",monthLabel(p.month)],["المبلغ",moneyT(p.amount)],["تاريخ الاستلام",dateLabel(p.date)],["ملاحظة",p.note||"—"],["المتبقي من رسوم الشهر",rem>0?moneyT(rem):"لا يوجد ✓"]].forEach(([k,v],i)=>{
@@ -1053,7 +1113,7 @@ async function drawReceipt(p){
  y=footer(x,y+190);return crop(c,y);
 }
 async function drawHonor(gid,month,rows,sub){
- await fontsReady();const g=G(gid);const[c,x]=cv(4000);x.fillStyle="#f6f1e6";x.fillRect(0,0,1080,4000);
+ await fontsReady();const g=G(gid);const[c,x]=cv(4000);x.fillStyle="#ffffff";x.fillRect(0,0,1080,4000);
  heroBand(x,260,"لوحة الشرف 🏆",g.name+(sub?" — "+sub:""),monthLabel(month));let y=330;
  rows.forEach((r,i)=>{const M=["#e9c46a","#cfd6dc","#d9a47a"][i]||"#eae1cf";x.fillStyle="#fffdf8";rr(x,60,y-50,960,96,24);x.fill();
   x.fillStyle=M;x.beginPath();x.arc(960,y-2,32,0,7);x.fill();x.textAlign="center";x.fillStyle="#1c2b28";x.font=`700 32px ${CF.h}`;x.fillText(String(i+1),960,y+10);x.textAlign="right";
@@ -1116,43 +1176,50 @@ function arrearsOf(st,m){let tot=0,months=[];const s0=stuStart(st);for(let k=1;k
 function payStatus(st,m){const d=dueFor(st,m),p=paidFor(st.id,m),rem=r3(d.due-p);const last=S.payments.filter(x=>x.studentId===st.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
  return{due:d.due,paid:p,rem,att:d.p+d.l,held:d.held,last,cls:d.due<=0&&p<=0?"none":rem<=0?"paid":p>0?"partial":"unpaid"}}
 const PST={paid:["✅ مدفوع","chip"],partial:["🟡 جزئي","chip amb"],unpaid:["🔴 لم يدفع","chip red"],none:["— لا رسوم","chip gray"]};
+let feeOpen={};
+function groupMonth(g,m){const ss=S.sessions.filter(x=>x.groupId===g.id&&x.status==="held"&&x.date.startsWith(m)),n=new Set(ss.map(x=>x.date+(x.sectionId||""))).size,hours=r3(n*(+g.duration||60)/60),mode=g.payMode||"students";
+ let exp=0,rec=0,calc="";
+ if(mode==="students"){const st=S.students.filter(s=>s.groupId===g.id&&(s.active!==false||paidFor(s.id,m)>0));exp=r3(st.reduce((a,s)=>a+dueFor(s,m).due,0));rec=r3(st.reduce((a,s)=>a+paidFor(s.id,m),0));calc=`${st.length} طالب · ${PRICING[g.pricing]}: ${moneyT(g.price)}`}
+ else{rec=r3(S.income.filter(i=>i.groupId===g.id&&i.month===m).reduce((a,i)=>a+(+i.amount||0),0));
+  if(mode==="session"){exp=r3(n*(+g.payRate||0));calc=`${n} جلسة × ${moneyT(g.payRate)}`}
+  else if(mode==="hour"){exp=r3(hours*(+g.payRate||0));calc=`${hours} ساعة × ${moneyT(g.payRate)}`}
+  else if(mode==="monthly"){exp=(!g.start||g.start.slice(0,7)<=m)&&m<=monthOf(today())?r3(+g.payRate||0):0;calc=`راتب شهري ${moneyT(g.payRate)}`}
+  else calc=`${n} جلسة · ${hours} ساعة تطوع`}
+ return{g,mode,n,hours,exp,rec,rem:r3(Math.max(0,exp-rec)),calc}}
 function vFees(){
- const m=feeMonth,all=S.students.filter(s=>s.groupId&&G(s.groupId)&&(s.active!==false||paidFor(s.id,m)>0));
- const data=all.map(st=>Object.assign({st,ar:arrearsOf(st,m)},payStatus(st,m)));
- let tDue=0,tPaid=0;data.forEach(d=>{tDue+=d.due;tPaid+=Math.min(d.paid,Math.max(d.due,d.paid))});tDue=r3(tDue);tPaid=r3(tPaid);
- const pct=tDue?Math.min(100,Math.round(tPaid/tDue*100)):0,arT=r3(data.reduce((a,d)=>a+d.ar.tot,0)),arN=data.filter(d=>d.ar.tot>0).length;
- const cnt={all:data.length,paid:data.filter(d=>d.cls==="paid").length,partial:data.filter(d=>d.cls==="partial").length,unpaid:data.filter(d=>d.cls==="unpaid").length,arrears:arN};
- const F=[["all","الكل"],["paid","✅ مدفوع"],["partial","🟡 جزئي"],["unpaid","🔴 لم يدفع"],["arrears","⏳ متأخرات"]];
- const shown=data.filter(d=>(!feeGroup||d.st.groupId===feeGroup)&&(feeFilter==="all"||(feeFilter==="arrears"?d.ar.tot>0:d.cls===feeFilter)));
- const remN=data.filter(d=>d.rem>0).length;
- const groupsHtml=S.groups.filter(g=>!feeGroup||g.id===feeGroup).map(g=>{const arr=shown.filter(d=>d.st.groupId===g.id).sort((a,b)=>byName(a.st,b.st));if(!arr.length)return"";
-  const gd=r3(arr.reduce((a,d)=>a+d.due,0)),gp=r3(arr.reduce((a,d)=>a+d.paid,0));
-  return `<div class="row" style="margin:16px 2px 0"><span class="dot" style="background:${gColor(g)}"></span><b class="sp" style="font-family:var(--fh)">${esc(g.name)}</b><span class="mute">${money(gp)} من ${money(gd)}</span></div>`+
-  arr.map(d=>`<div class="pst ${d.cls}"><div class="row"><b class="sp">${esc(d.st.name)}${secOf(d.st)?` <span class="mute">· ${esc(secOf(d.st).name)}</span>`:""}</b><span class="${PST[d.cls][1]}">${PST[d.cls][0]}</span></div>
-   <div class="mute">المستحق ${money(d.due)} · المدفوع ${money(d.paid)}${d.rem>0?` · <b style="color:var(--red)">المتبقي ${money(d.rem)}</b>`:""} · حضور ${d.att}/${d.held}${d.last?` · آخر دفعة ${shortDate(d.last.date)}`:""}</div>
-   ${d.ar.tot>0?`<div style="color:var(--red);font-size:.84rem">⏳ متأخرات سابقة: ${money(d.ar.tot)} (${d.ar.months.map(monthLabel).join("، ")})</div>`:""}
-   <div class="row wr" style="gap:6px;margin-top:6px">${d.rem>0?`<button class="btn sm pri" onclick="payFull('${d.st.id}','${m}')">✓ دفع ${money(d.rem)}</button><button class="btn sm" onclick="payForm('${d.st.id}','${m}')">دفعة جزئية</button>${d.st.parentPhone?`<button class="btn sm" onclick="remindOne('${d.st.id}','${m}')">${ic("wa")}تذكير</button>`:""}`:""}
-   ${d.ar.tot>0?`<button class="btn sm" onclick="payForm('${d.st.id}','${d.ar.months[d.ar.months.length-1]}')">سداد متأخرات</button>`:""}
-   ${S.payments.some(p=>p.studentId===d.st.id&&p.month===m)?`<button class="btn sm" onclick="receiptsOf('${d.st.id}','${m}')">${ic("receipt")}إيصال</button>`:""}</div></div>`).join("")}).join("");
- const C=2*Math.PI*42;
- return pageTitle("الحساب والمدفوعات","",`<button class="btn sm" onclick="feesExport('${m}')">${ic("pdf")}كشف الحساب</button>`)+`<div class="wrap">
-  <div class="row" style="margin-bottom:6px"><button class="btn sm" onclick="feeMonth=shiftMonth(feeMonth,-1);render()">→ السابق</button><b class="sp" style="text-align:center;font-family:var(--fh);font-size:1.1rem">${monthLabel(m)}</b><button class="btn sm" onclick="feeMonth=shiftMonth(feeMonth,1);render()">التالي ←</button></div>
-  <div class="card row" style="gap:14px"><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="11"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--pri2)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 50 50)"/><text x="50" y="50" text-anchor="middle" font-size="21" font-weight="700" fill="currentColor" dy="2">${pct}%</text><text x="50" y="68" text-anchor="middle" font-size="9" fill="var(--mute)">تحصيل</text></svg>
-   <div class="sp"><div class="row"><span class="sp mute">المستحق</span><b>${money(tDue)}</b></div><div class="row"><span class="sp mute">المحصّل</span><b style="color:var(--pri2)">${money(tPaid)}</b></div><div class="row"><span class="sp mute">المتبقي</span><b style="color:var(--red)">${money(r3(tDue-tPaid))}</b></div>
-   ${arT>0?`<div class="row"><span class="sp mute">متأخرات سابقة</span><b style="color:var(--red)">${money(arT)}</b></div>`:""}</div></div>
-  ${remN?`<button class="btn block" onclick="bulkRemind('${m}')">${ic("wa")}تذكير جماعي لأولياء الأمور (${remN})</button>`:""}
-  <div class="tabs" style="margin-top:10px">${F.map(([k,t])=>`<button class="${feeFilter===k?"on":""}" onclick="feeFilter='${k}';render()">${t} (${cnt[k]})</button>`).join("")}</div>
-  ${S.groups.length>1?`<div class="tabs"><button class="${!feeGroup?"on":""}" onclick="feeGroup='';render()">كل الحلقات</button>${S.groups.map(g=>`<button class="${feeGroup===g.id?"on":""}" onclick="feeGroup='${g.id}';render()">${esc(g.name)}</button>`).join("")}</div>`:""}
-  ${groupsHtml||`<div class="empty">لا يوجد طلاب في هذا التصنيف</div>`}
-  ${yearCard(m.slice(0,4))}
-  <div class="mute" style="padding:8px 2px">نظام «سعر الجلسة» يحسب الحضور والتأخر${S.settings.chargeAbsent?" والغياب بلا عذر":""}، ويمكن تغييره من الإعدادات.</div></div>`;
+ const m=feeMonth,G2=S.groups.map(g=>groupMonth(g,m)),tE=r3(G2.reduce((a,x)=>a+x.exp,0)),tR=r3(G2.reduce((a,x)=>a+x.rec,0)),
+  wH=r3(G2.filter(x=>x.mode!=="volunteer").reduce((a,x)=>a+x.hours,0)),vH=r3(G2.filter(x=>x.mode==="volunteer").reduce((a,x)=>a+x.hours,0)),nS=G2.reduce((a,x)=>a+x.n,0),pct=tE?Math.min(100,Math.round(tR/tE*100)):0,C=2*Math.PI*42;
+ const cards=G2.map(x=>{const g=x.g,vol=x.mode==="volunteer";
+  return `<div class="card"><div class="row"><span class="dot" style="background:${gColor(g)}"></span><h3 class="sp">${esc(g.name)}</h3><span class="chip ${vol?"gold":""}">${PAYMODES[x.mode]}</span></div>
+   <div class="mute">${esc(x.calc)}</div>
+   ${vol?`<div class="row" style="margin-top:6px"><span class="sp">🤲 ساعات التطوع هذا الشهر</span><b>${x.hours}</b></div>`:
+   `<div class="row" style="margin-top:8px;gap:10px"><div class="sp"><div class="mute">المستحق</div><b>${money(x.exp)}</b></div><div class="sp"><div class="mute">المستلم</div><b style="color:var(--pri2)">${money(x.rec)}</b></div><div class="sp"><div class="mute">الباقي</div><b style="color:${x.rem>0?"var(--red)":"var(--pri2)"}">${x.rem>0?money(x.rem):"✓"}</b></div></div>
+   <div class="row wr" style="gap:6px;margin-top:8px">${x.mode==="students"?`<button class="btn sm" onclick="feeOpen['${g.id}']=!feeOpen['${g.id}'];render()">👥 ${feeOpen[g.id]?"إخفاء":"تفاصيل"} الطلاب</button>`:`${x.rem>0?`<button class="btn sm pri" onclick="addIncome('${g.id}','${m}',${x.rem})">✓ استلمت ${money(x.rem)}</button>`:""}<button class="btn sm" onclick="incomeForm('${g.id}','${m}')">تسجيل مبلغ مستلم</button>`}</div>
+   ${x.mode==="students"&&feeOpen[g.id]?stuFeeList(g,m):""}${x.mode!=="students"?incomeList(g,m):""}`}</div>`}).join("");
+ return pageTitle("حسابي","دخلي من الحلقات والدروس",`<button class="btn sm" onclick="feesExport('${m}')">${ic("pdf")}كشف الحساب</button>`)+`<div class="wrap">
+  <div class="row" style="margin-bottom:6px"><button class="btn sm" onclick="feeMonth=shiftMonth(feeMonth,-1);render()">→ السابق</button><b class="sp" style="text-align:center;font-size:1.1rem">${monthLabel(m)}</b><button class="btn sm" onclick="feeMonth=shiftMonth(feeMonth,1);render()">التالي ←</button></div>
+  <div class="card row" style="gap:14px"><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="11"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--pri2)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 50 50)"/><text x="50" y="50" text-anchor="middle" font-size="21" font-weight="700" fill="currentColor" dy="2">${pct}%</text><text x="50" y="68" text-anchor="middle" font-size="9" fill="var(--mute)">مستلم</text></svg>
+   <div class="sp"><div class="row"><span class="sp mute">دخلي هذا الشهر</span><b style="font-size:1.15rem">${money(tE)}</b></div><div class="row"><span class="sp mute">المستلم</span><b style="color:var(--pri2)">${money(tR)}</b></div><div class="row"><span class="sp mute">الباقي لي</span><b style="color:var(--red)">${money(r3(Math.max(0,tE-tR)))}</b></div></div></div>
+  <div class="stat"><div><b>${nS}</b><span class="mute">جلسة منفّذة</span></div><div><b>${wH}</b><span class="mute">ساعة عمل</span></div><div><b style="color:var(--amb)">${vH}</b><span class="mute">ساعة تطوع</span></div></div>
+  ${cards||`<div class="empty">لا توجد حلقات.</div>`}
+  ${yearCard(m.slice(0,4))}</div>`;
 }
-function yearCard(y){const cur=monthOf(today());let tot=0,totDue=0;const ms=[];for(let i=1;i<=12;i++){const mm=y+"-"+pad(i);if(mm>cur){ms.push({mm,due:0,paid:0,fut:1});continue}
- const due=r3(S.students.filter(s=>s.groupId&&G(s.groupId)).reduce((a,s)=>a+dueFor(s,mm).due,0)),paid=r3(S.payments.filter(p=>p.month===mm).reduce((a,p)=>a+(+p.amount||0),0));tot+=paid;totDue+=due;ms.push({mm,due,paid})}
+function stuFeeList(g,m){const arr=S.students.filter(s=>s.groupId===g.id&&(s.active!==false||paidFor(s.id,m)>0)).sort(byName);if(!arr.length)return `<div class="mute" style="margin-top:6px">لا يوجد طلاب بعد. السعر: ${money(g.price)}</div>`;
+ const remN=arr.filter(s=>payStatus(s,m).rem>0).length;
+ return `<div style="margin-top:8px">${arr.map(st=>{const d=payStatus(st,m);return `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="sp">${esc(st.name)} <span class="${PST[d.cls][1]}">${PST[d.cls][0]}</span></span>${d.rem>0?`<button class="btn sm" onclick="payFull('${st.id}','${m}')">✓ ${money(d.rem)}</button>${st.parentPhone?`<button class="btn sm ghost" onclick="remindOne('${st.id}','${m}')">${ic("wa")}</button>`:""}`:`<span class="mute">${money(d.paid)}</span>`}</div>`}).join("")}
+  ${remN?`<button class="btn sm block" style="margin-top:8px" onclick="bulkRemind('${m}')">${ic("wa")}تذكير جماعي (${remN})</button>`:""}</div>`}
+function incomeList(g,m){const l=S.income.filter(i=>i.groupId===g.id&&i.month===m);return l.length?`<div style="margin-top:6px">${l.map(i=>`<div class="row mute" style="font-size:.84rem"><span class="sp">✓ ${money(i.amount)} · ${shortDate(i.date)}${i.note?" · "+esc(i.note):""}</span><button class="btn sm ghost danger" onclick="if(confirm('حذف هذا المبلغ؟')){S.income=S.income.filter(x=>x.id!=='${i.id}');save();render()}">✕</button></div>`).join("")}</div>`:""}
+function addIncome(gid,m,a,date,note){S.income.push({id:uid(),groupId:gid,month:m,amount:r3(a),date:date||today(),note:note||""});save();render();toast("تم تسجيل المبلغ المستلم ✓")}
+function incomeForm(gid,m){const x=groupMonth(G(gid),m);openSheet(2,`<h2>مبلغ مستلم — ${esc(G(gid).name)}</h2>
+  <label>عن شهر</label><input type="month" id="im" value="${m}"><label>المبلغ (${esc(S.settings.currency)})</label><input type="number" step="0.001" id="ia" value="${x.rem||""}">
+  <label>تاريخ الاستلام</label><input type="date" id="idt" value="${today()}"><label>ملاحظة</label><input id="inote" placeholder="من المركز / تحويل…">
+  <div class="row" style="margin-top:14px"><button class="btn pri sp" onclick="const a=+document.getElementById('ia').value;if(!a)return toast('اكتب المبلغ');closeSheet(2);addIncome('${gid}',document.getElementById('im').value,a,document.getElementById('idt').value,document.getElementById('inote').value)">حفظ</button><button class="btn" onclick="closeSheet(2)">إلغاء</button></div>`)}
+function yearCard(y){const cur=monthOf(today());let tot=0,totE=0;const ms=[];for(let i=1;i<=12;i++){const mm=y+"-"+pad(i);if(mm>cur){ms.push({mm,due:0,paid:0});continue}
+ const gm=S.groups.map(g=>groupMonth(g,mm)),due=r3(gm.reduce((a,x)=>a+x.exp,0)),paid=r3(gm.reduce((a,x)=>a+x.rec,0));tot+=paid;totE+=due;ms.push({mm,due,paid})}
  const mx=Math.max(1,...ms.map(x=>Math.max(x.due,x.paid)));
- return `<div class="card"><div class="row"><h3 class="sp">📊 ملخص سنة ${y}</h3><b style="color:var(--pri2)">${money(r3(tot))}</b></div><div class="mute">المحصّل من ${money(r3(totDue))} مستحق</div>
+ return `<div class="card"><div class="row"><h3 class="sp">📊 دخلي في سنة ${y}</h3><b style="color:var(--pri2)">${money(r3(tot))}</b></div><div class="mute">المستلم من ${money(r3(totE))} مستحق</div>
   <div class="ybar">${ms.map(x=>`<div title="${monthLabel(x.mm)}: ${moneyT(x.paid)}" onclick="feeMonth='${x.mm}';render();scrollTo(0,0)" style="cursor:pointer"><u style="height:${x.due/mx*100}%"><i style="height:${x.due?Math.min(100,x.paid/x.due*100):x.paid?100:0}%;position:absolute;bottom:0;left:0;right:0"></i></u>${MONTHS[+x.mm.slice(5)-1].slice(0,3)}</div>`).join("")}</div>
-  <div class="mute" style="margin-top:6px">الرمادي = المستحق · الملوّن = المحصّل · اضغط على الشهر لعرضه</div></div>`}
+  <div class="mute" style="margin-top:6px">الرمادي = المستحق · الملوّن = المستلم · اضغط على الشهر لعرضه</div></div>`}
 function payForm(sid,m){const s=ST(sid),rem=r3(dueFor(s,m).due-paidFor(sid,m));
  openSheet(2,`<h2>تسجيل دفعة — ${esc(s.name)}</h2>
   <label>عن شهر</label><input type="month" id="pm" value="${m}">
@@ -1181,30 +1248,21 @@ function bulkRemind(m){const list=S.students.filter(s=>s.active!==false&&G(s.gro
 function feesExport(m){openSheet(2,`<h2>كشف حساب ${monthLabel(m)}</h2><div class="mute">ملف منسّق: ملخص الشهر، وجدول لكل حلقة (المستحق، المدفوع، المتبقي، الحالة)، والمتأخرات.</div>
   <div class="row wr" style="gap:6px;margin-top:12px"><button class="btn pri" onclick="exportOut('','كشف حساب ${monthLabel(m)}','pdf',()=>drawFees('${m}'))">${ic("pdf")}PDF</button><button class="btn" onclick="exportOut(feesPrint('${m}'),'كشف حساب ${monthLabel(m)}','doc')">${ic("word")}Word</button><button class="btn" onclick="closeSheet(2)">إغلاق</button></div>`)}
 async function drawFees(m){
- await fontsReady();const all=S.students.filter(s=>s.groupId&&G(s.groupId)&&(s.active!==false||paidFor(s.id,m)>0)),D=all.map(st=>Object.assign({st,ar:arrearsOf(st,m)},payStatus(st,m)));
- const tD=r3(D.reduce((a,d)=>a+d.due,0)),tP=r3(D.reduce((a,d)=>a+d.paid,0)),arT=r3(D.reduce((a,d)=>a+d.ar.tot,0));
- const[c,x]=cv(12000);x.fillStyle="#f6f1e6";x.fillRect(0,0,1080,12000);
- heroBand(x,260,"كشف حساب",monthLabel(m),`${S.settings.center||"دفتر الحلقات"} · نسبة التحصيل ${tD?Math.round(tP/tD*100):0}%`);
- let y=tiles(x,300,[{v:moneyT(tD),l:"المستحق"},{v:moneyT(tP),l:"المحصّل",c:"#17705a"},{v:moneyT(r3(tD-tP)),l:"المتبقي",c:"#b4523a"}]);
- const CL={paid:["مدفوع ✓","#17705a","#e3efe8"],partial:["جزئي","#9c6a08","#fbefd2"],unpaid:["لم يدفع","#b4523a","#f7e4dd"],none:["—","#6f7a73","#eae1cf"]};
- S.groups.forEach(g=>{const arr=D.filter(d=>d.st.groupId===g.id).sort((a,b)=>byName(a.st,b.st));if(!arr.length)return;
-  y=sectionTitle(x,y,`${g.name} — ${moneyT(r3(arr.reduce((a,d)=>a+d.paid,0)))} من ${moneyT(r3(arr.reduce((a,d)=>a+d.due,0)))}`,"🕌");
-  arr.forEach((d,i)=>{const h=d.ar.tot>0?124:92;x.fillStyle=i%2?"#f6f1e6":"#fffdf8";rr(x,60,y-6,960,h,18);x.fill();
-   x.fillStyle="#1c2b28";x.font=`700 30px ${CF.b}`;x.fillText(d.st.name+(secOf(d.st)?`  (${secOf(d.st).name})`:""),1000,y+34);
-   x.fillStyle="#6f7a73";x.font=`400 25px ${CF.b}`;x.fillText(`المستحق ${moneyT(d.due)} · المدفوع ${moneyT(d.paid)}${d.rem>0?" · المتبقي "+moneyT(d.rem):""}`,1000,y+72);
-   if(d.ar.tot>0){x.fillStyle="#b4523a";x.fillText(`متأخرات: ${moneyT(d.ar.tot)} (${d.ar.months.map(monthLabel).join("، ")})`,1000,y+106)}
-   const L=CL[d.cls];x.font=`700 25px ${CF.b}`;const w=x.measureText(L[0]).width+40;x.fillStyle=L[2];rr(x,80,y+14,w,46,23);x.fill();x.textAlign="center";x.fillStyle=L[1];x.fillText(L[0],80+w/2,y+46);x.textAlign="right";
-   y+=h+10});y+=10});
- if(arT>0){y=sectionTitle(x,y,"إجمالي المتأخرات من الشهور السابقة","⏳");y=lines(x,y,[moneyT(arT)+" على "+D.filter(d=>d.ar.tot>0).length+" طالب"],30,"#b4523a")}
- y=footer(x,y+10);return crop(c,y);
+ await fontsReady();const G2=S.groups.map(g=>groupMonth(g,m)),tE=r3(G2.reduce((a,x)=>a+x.exp,0)),tR=r3(G2.reduce((a,x)=>a+x.rec,0)),vH=r3(G2.filter(x=>x.mode==="volunteer").reduce((a,x)=>a+x.hours,0));
+ const[c,x]=cv(8000);x.fillStyle="#ffffff";x.fillRect(0,0,1080,8000);
+ heroBand(x,240,"كشف حسابي",monthLabel(m),S.settings.center||S.settings.teacher||"");
+ let y=tiles(x,280,[{v:moneyT(tE),l:"دخلي هذا الشهر"},{v:moneyT(tR),l:"المستلم",c:"#17705a"},{v:moneyT(r3(Math.max(0,tE-tR))),l:"الباقي",c:"#b4523a"}]);
+ y=sectionTitle(x,y,"الحلقات والدروس","");
+ G2.forEach((d,i)=>{x.fillStyle=i%2?"#f4f6f5":"#ffffff";x.fillRect(60,y-6,960,104);
+  x.fillStyle="#1c2b28";x.font=`700 31px ${CF.b}`;x.fillText(d.g.name,1000,y+34);x.fillStyle="#6f7a73";x.font=`400 25px ${CF.b}`;x.fillText(PAYMODES[d.mode].replace(/^\S+ /,"")+" · "+d.calc,1000,y+74);
+  x.textAlign="left";if(d.mode==="volunteer"){x.fillStyle="#9c6a08";x.font=`700 28px ${CF.b}`;x.fillText(`🤲 ${d.hours} ساعة`,80,y+50)}else{x.fillStyle="#0e4a40";x.font=`700 30px ${CF.b}`;x.fillText(moneyT(d.exp),80,y+34);x.font=`400 24px ${CF.b}`;x.fillStyle=d.rem>0?"#b4523a":"#17705a";x.fillText(d.rem>0?"الباقي "+moneyT(d.rem):"مستلم ✓",80,y+74)}x.textAlign="right";y+=112});
+ if(vH){y=lines(x,y+20,[`🤲 إجمالي ساعات التطوع: ${vH} ساعة — تقبّل الله منك`],29,"#9c6a08")}
+ y=footer(x,y+20);return crop(c,y);
 }
-function feesPrint(m){const all=S.students.filter(s=>s.groupId&&G(s.groupId)&&(s.active!==false||paidFor(s.id,m)>0));const D=all.map(st=>Object.assign({st,ar:arrearsOf(st,m)},payStatus(st,m)));
- const tD=r3(D.reduce((a,d)=>a+d.due,0)),tP=r3(D.reduce((a,d)=>a+d.paid,0)),arT=r3(D.reduce((a,d)=>a+d.ar.tot,0));const L={paid:["مدفوع","ok"],partial:["جزئي","mid"],unpaid:["لم يدفع","bad"],none:["—",""]};
- return printHead("كشف حساب "+monthLabel(m),`${D.length} طالب · ${S.groups.length} حلقة`)+
- `<table class="kpi"><tr><td>المستحق<br><b>${money(tD)}</b></td><td>المحصّل<br><b class="ok">${money(tP)}</b></td><td>المتبقي<br><b class="bad">${money(r3(tD-tP))}</b></td><td>نسبة التحصيل<br><b>${tD?Math.round(tP/tD*100):0}%</b></td><td>متأخرات سابقة<br><b class="bad">${money(arT)}</b></td></tr></table>`+
- S.groups.map(g=>{const arr=D.filter(d=>d.st.groupId===g.id).sort((a,b)=>byName(a.st,b.st));if(!arr.length)return"";const gd=r3(arr.reduce((a,d)=>a+d.due,0)),gp=r3(arr.reduce((a,d)=>a+d.paid,0));
-  return `<h3>${esc(g.name)} <span style="font-weight:400;font-size:10pt;color:#555">— ${PRICING[g.pricing]}: ${money(g.price)}</span></h3><table><tr><th>#</th><th>الطالب</th><th>القسم</th><th>الحضور</th><th>المستحق</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th>آخر دفعة</th></tr>${zebra(arr.map((d,i)=>`<tr><td>${i+1}</td><td><b>${esc(d.st.name)}</b></td><td>${esc(secOf(d.st)?secOf(d.st).name:"")}</td><td>${d.att}/${d.held}</td><td>${money(d.due)}</td><td>${money(d.paid)}</td><td class="${d.rem>0?"bad":""}">${d.rem>0?money(d.rem):"—"}</td><td class="${L[d.cls][1]}">${L[d.cls][0]}</td><td>${d.last?shortDate(d.last.date):"—"}</td></tr>`))}<tr><td colspan="4"><b>المجموع</b></td><td><b>${money(gd)}</b></td><td><b>${money(gp)}</b></td><td class="bad"><b>${money(r3(gd-gp))}</b></td><td colspan="2"></td></tr></table>`}).join("")+
- (arT>0?`<h3>⏳ المتأخرات من الشهور السابقة</h3><table><tr><th>الطالب</th><th>الشهور</th><th>المبلغ</th></tr>${zebra(D.filter(d=>d.ar.tot>0).map(d=>`<tr><td>${esc(d.st.name)}</td><td>${d.ar.months.map(monthLabel).join("، ")}</td><td class="bad">${money(d.ar.tot)}</td></tr>`))}</table>`:"")+
+function feesPrint(m){const G2=S.groups.map(g=>groupMonth(g,m)),tE=r3(G2.reduce((a,x)=>a+x.exp,0)),tR=r3(G2.reduce((a,x)=>a+x.rec,0));
+ return printHead("كشف حسابي — "+monthLabel(m),`${G2.reduce((a,x)=>a+x.n,0)} جلسة منفّذة`)+
+ `<table class="kpi"><tr><td>دخلي هذا الشهر<br><b>${money(tE)}</b></td><td>المستلم<br><b class="ok">${money(tR)}</b></td><td>الباقي<br><b class="bad">${money(r3(Math.max(0,tE-tR)))}</b></td></tr></table>`+
+ `<h3>الحلقات والدروس</h3><table><tr><th>الحلقة / الدرس</th><th>مصدر الأجر</th><th>الحساب</th><th>المستحق</th><th>المستلم</th><th>الباقي</th></tr>${zebra(G2.map(d=>`<tr><td><b>${esc(d.g.name)}</b></td><td>${PAYMODES[d.mode].replace(/^\S+ /,"")}</td><td>${esc(d.calc)}</td><td>${d.mode==="volunteer"?"تطوع":money(d.exp)}</td><td>${d.mode==="volunteer"?"—":money(d.rec)}</td><td class="${d.rem>0?"bad":"ok"}">${d.mode==="volunteer"?d.hours+" ساعة":d.rem>0?money(d.rem):"✓"}</td></tr>`))}</table>`+
  `${sigHTML()}<div class="foot">صدر في ${dateLabel(today())} · ${esc(S.settings.teacher||"")} · دفتر الحلقات</div>`}
 function delPay(id,sid){if(!confirm("حذف هذه الدفعة؟"))return;S.payments=S.payments.filter(p=>p.id!==id);save();render();openStudent(sid)}
 
@@ -1222,7 +1280,7 @@ function syncStatusText(){if(!SY)return"";const last=SY.last?new Date(SY.last).t
 async function api(action,params,body){const u=new URL(SY.url);u.searchParams.set("action",action);u.searchParams.set("key",SY.key);Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,v));
  const r=await fetch(u.toString(),body===undefined?{}:{method:"POST",body,headers:{"Content-Type":"text/plain;charset=utf-8"}});const t=await r.text();
  try{return JSON.parse(t)}catch(e){throw new Error(r.ok?"الرد غير مفهوم — تأكد من نشر السكربت (Anyone)":"خطأ "+r.status)}}
-const COLS=["groups","students","sessions","memo","payments","reports"];
+const COLS=["groups","students","sessions","memo","payments","reports","income"];
 const kOf=(c,r)=>c==="reports"?JSON.stringify(r):r.id;
 function merge3(base,local,remote){
  base=base||{};const out={settings:{}},bs=base.settings||{},ls=local.settings||{},rs=remote.settings||{};
@@ -1376,7 +1434,7 @@ function vMore(){const st=S.settings;
   <div class="mute">${SY&&SY.url?"المزامنة تحفظ نسخة يومية تلقائياً في Drive، ويمكنك أيضاً تنزيل نسخة يدوية.":"البيانات محفوظة على هذا الجهاز فقط. فعّل المزامنة بالأعلى، أو خذ نسخة كل أسبوع واحفظها في Google Drive."}</div>
   <div class="row wr" style="margin-top:8px"><button class="btn pri" onclick="exportData()">تنزيل نسخة احتياطية</button><button class="btn" onclick="document.getElementById('importFile').click()">استرجاع من نسخة</button></div>
   <div class="mute" style="margin-top:8px">${S.groups.length} حلقة · ${S.students.length} طالب · ${S.sessions.length} جلسة · ${S.memo.length} تسجيل حفظ · ${S.payments.length} دفعة</div></div>
- <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 3.4 · يعمل بدون إنترنت</div></div>`}
+ <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 4 · يعمل بدون إنترنت</div></div>`}
 function loadSignature(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=Math.min(900,im.width),H=Math.round(im.height*W/im.width),c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(im,0,0,W,H);S.settings.signature=c.toDataURL("image/png");save();render();toast("تم حفظ التوقيع ✓")};im.src=r.result};r.readAsDataURL(f);inp.value=""}
 function download(name,text,type){deliverFile(new Blob([text],{type}),name)}
 function exportData(){download(`دفتر-الحلقات-${today()}.json`,JSON.stringify(S,null,1),"application/json");toast("تم تنزيل النسخة ✓")}
