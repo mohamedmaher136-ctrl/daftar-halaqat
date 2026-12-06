@@ -381,6 +381,7 @@ function vToday(){
    <div class="d1">${dateLabel(selDate)}</div><div class="d2">${hijri(selDate)}</div></div>
    ${SY&&SY.url?`<button class="ic" id="syncBtn" onclick="syncNow(1)" aria-label="المزامنة" style="margin-inline-end:6px">${syncIcon()}</button>`:""}<button class="ic" onclick="browseMushaf(1)" aria-label="المصحف" style="margin-inline-end:6px">${ic("book")}</button><button class="ic" onclick="go('more')" aria-label="الإعدادات">${ic("gear")}</button></div></div>
    <div class="week">${wk}</div><div class="wrap">
+   ${!(SY&&SY.url)&&S.students.length?`<div class="card tap row" onclick="go('more')" style="border-color:var(--red)"><span style="font-size:1.2rem">⚠️</span><span class="sp">بياناتك محفوظة على هذا الجهاز فقط. فعّل المزامنة مع Google Drive لحمايتها</span><span class="mute">تفعيل ←</span></div>`:""}
    ${installEvt?`<div class="card row"><span class="sp">ثبّت التطبيق على شاشة الموبايل</span><button class="btn pri sm" onclick="doInstall()">تثبيت</button></div>`:""}
    ${al.length&&selDate===t?`<div class="card tap row" onclick="go('follow')" style="background:var(--gold2);border-color:transparent"><span style="font-size:1.3rem">🔔</span><span class="sp">${al.length} تنبيه متابعة يحتاج انتباهك</span><span class="mute">عرض ←</span></div>`:""}
    ${body}<div class="row" style="justify-content:center;margin:14px 0"><button class="btn sm ghost" onclick="makeupForm()">+ جلسة تعويض / إضافية</button></div></div>`;
@@ -528,6 +529,7 @@ function typeFor(g,sec,date){if(!date)return"both";const d=pdate(date).getDay();
 function drawSession(keep){
  const g=G(draft.groupId),sec=SEC(g,draft.sectionId),list=sessionStudents();
  let rows="";
+ if((draft.order||"smart")==="smart"){const rk=s0=>{const a=draft.att[s0.id];if(a==="a"||a==="e")return 2;return S.memo.some(e=>e.studentId===s0.id&&e.date===draft.date)?1:0};list.sort((x,y)=>rk(x)-rk(y)||byName(x,y))}
  if(!list.length)rows=`<div class="empty">لا يوجد طلاب. أضفهم من «الطلاب».</div>`;
  else if(!sec&&(g.sections||[]).length){const groups={};list.forEach(s=>{(groups[s.sectionId||""]=groups[s.sectionId||""]||[]).push(s)});
   rows=Object.entries(groups).map(([k,arr])=>{const x=SEC(g,k);return `<div class="secH"><span class="dot" style="background:${x?x.color:"#999"}"></span>${x?esc(x.name):"بدون قسم"} <span class="mute">(${arr.length})</span></div>`+arr.map(s=>stuBlock(s,g)).join("")}).join("")}
@@ -537,12 +539,17 @@ function drawSession(keep){
   <div class="row" style="margin-top:10px"><div class="seg">${[["held","تمت"],["cancelled","أُلغيت"]].map(([k,t])=>`<button class="${draft.status===k?"on":""}" onclick="draft.status='${k}';drawSession(1)">${t}</button>`).join("")}</div>
   <span class="sp"></span>${draft.status==="held"?`<span class="mute">حضر ${pres} من ${list.length}</span>`:""}</div>
   ${draft.status==="held"&&g.type==="quran"?`<div class="seg" style="margin-top:8px;display:flex">${Object.entries(STYPES).map(([k,t])=>`<button style="flex:1" class="${draft.stype===k?"on":""}" onclick="draft.stype='${k}';drawSession(1)">${t}</button>`).join("")}</div>`:""}
-  ${draft.status==="held"?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="Object.keys(draft.att).forEach(k=>draft.att[k]='p');drawSession(1)">الكل حاضر</button></div>${rows}`:""}
+  ${draft.status==="held"?`<div class="row wr" style="margin-top:8px;gap:6px"><button class="btn sm" onclick="Object.keys(draft.att).forEach(k=>draft.att[k]='p');drawSession(1)">الكل حاضر</button>${g.type!=="arabic"?`<button class="btn sm" onclick="allExcellent()">⚡ الكل سمّع ممتاز</button>`:""}<span class="sp"></span><div class="seg">${[["smart","الأولوية"],["name","بالاسم"]].map(([k,t])=>`<button class="${(draft.order||"smart")===k?"on":""}" onclick="draft.order='${k}';drawSession(1)">${t}</button>`).join("")}</div></div>${rows}`:""}
   <label>ملاحظات عامة للجلسة</label><textarea oninput="draft.notes=this.value">${esc(draft.notes)}</textarea>
   <div class="row" style="margin-top:14px;position:sticky;bottom:0;background:var(--paper);padding:8px 0"><button class="btn pri sp" onclick="saveSession()">حفظ الجلسة</button>
   ${draft._new?"":`<button class="btn" onclick="sessionExport('${draft.id}')">📤</button><button class="btn danger" onclick="delSession()">حذف</button>`}<button class="btn" onclick="closeSheet(1)">إغلاق</button></div>`,keep);
 }
-function saveSession(){const d=JSON.parse(JSON.stringify(draft));delete d._new;delete d.adj;delete d.rst;delete d.partN;
+function allExcellent(){if(!confirm("تسجيل «سمّع — ممتاز» لكل الحاضرين الذين لم يُسجَّل لهم شيء اليوم؟ بعدها تعدّل المختلفين بزر ↩︎"))return;
+ const g=G(draft.groupId),tp=draft.stype||"both";let n=0;
+ sessionStudents().forEach(st=>{const a=draft.att[st.id];if(a!=="p"&&a!=="l")return;["new","rev"].forEach(kind=>{if((kind==="new"&&tp==="rev")||(kind==="rev"&&tp==="new"))return;if(S.memo.some(e=>e.studentId===st.id&&e.date===draft.date&&e.kind===kind))return;
+  const segs=segsFor(st,kind);if(!segs.length)return;segs.forEach(x=>S.memo.push({id:uid(),studentId:st.id,date:draft.date,kind,surah:x.surah,from:x.from,to:x.to,grade:"ممتاز",errors:0,notes:""}));n++});delete draft.next[st.id];delete draft.nextRev[st.id]});
+ save();drawSession(1);toast(n?"سُجّل الجميع «ممتاز» ✓ — عدّل المختلفين بزر ↩︎":"لا يوجد ما يُسجَّل")}
+function saveSession(){const d=JSON.parse(JSON.stringify(draft));delete d._new;delete d.adj;delete d.rst;delete d.partN;delete d.order;
  d.nextPlan=d.nextPlan||{};d.next=d.next||{};d.nextRev=d.nextRev||{};Object.keys(d.nextPlan).forEach(k=>{const m=(draft.nmode||{})[k];if(m!=="t"){delete d.nextPlan[k];return}const p=d.nextPlan[k];
   if(p.n&&p.n.s)d.next[k]=segTxt(normSeg(p.n));else delete p.n;if(p.r&&p.r.s)d.nextRev[k]=segTxt(normSeg(p.r));else delete p.r});delete d.nmode;
  const g=G(d.groupId);
@@ -607,6 +614,7 @@ function sessionExport(xid){
   ${D.g.supPhone?"":`<div class="mute" style="margin-top:4px">أضف رقم المسؤول من «تعديل الحلقة» ليُرسل له مباشرة.</div>`}
   <div id="simg"></div>
   <h4>👨‍👩‍👦 لكل طالب <span class="mute">(${sent}/${D.rows.length} أُرسل لوليّ الأمر)</span></h4>
+  ${(()=>{const nx=D.rows.find(r=>!r.sent&&r.st.parentPhone);return nx?`<button class="btn pri block" style="margin:6px 0" onclick="sendSessParent('${xid}','${nx.st.id}')">▶ أرسل للتالي: ${esc(nx.st.name)}</button>`:D.rows.some(r=>r.st.parentPhone)?`<div class="chip" style="margin:6px 0">✓ أُرسل لكل أولياء الأمور</div>`:""})()}
   <div class="mute">«وليّ الأمر» رسالة واتساب، «ورقة المتابعة» صورة مصمّمة، «للمسؤول» تقرير هذا الطالب وحده.</div>${rows}
   <div class="row" style="margin-top:12px"><button class="btn sp" onclick="openSession('${D.x.groupId}','${D.x.sectionId||""}','${D.x.date}')">${ic("edit")}تعديل الجلسة</button><button class="btn sp" onclick="closeSheet(1)">تم</button></div>`,1);
 }
@@ -856,7 +864,9 @@ function openStudent(id){
    <button class="btn sm" onclick="openReport('parent','${id}')">${ic("wa")}تقرير وليّ الأمر</button>
    <button class="btn sm" onclick="openReport('card','${id}')">${ic("img")}بطاقة الطالب</button>
    ${s.parentPhone?`<a class="btn sm" href="tel:+${esc(s.parentPhone)}">${ic("phone")}</a>`:""}
-   <button class="btn sm" onclick="payForm('${id}','${m}')">${ic("fees")}دفعة</button></div>
+   <button class="btn sm" onclick="payForm('${id}','${m}')">${ic("fees")}دفعة</button>
+   <button class="btn sm" onclick="parentLink('${id}')">🔗 رابط وليّ الأمر</button></div>
+  ${weeksChart(s)}${mistHTML(id)}
   <div class="stat"><div><b>${d.p+d.l}/${d.held}</b><span class="mute">حضور الشهر</span></div><div><b>${ay}</b><span class="mute">آية محفوظة</span></div><div><b>${money(r3(d.due-paid))}</b><span class="mute">المتبقي</span></div></div>
   ${bd.length?`<h4>🏅 الشارات (${bd.length})</h4><div class="badges">${bd.slice().reverse().map(b=>`<span class="bdg">${b.icon} ${esc(b.title)}</span>`).join("")}</div>`:""}
   ${jp.length?`<h4>تقدّم الحفظ · ${(ay/TOTAL*100).toFixed(1)}% من القرآن</h4>`+jp.sort((a,b)=>b.j-a.j).map(x=>`<div class="row" style="margin:5px 0"><span style="min-width:86px;font-weight:600">${juzName(x.j)}</span><div class="bar sp"><i style="width:${x.n/x.c*100}%"></i></div><span class="mute" style="min-width:58px;text-align:left">${x.n}/${x.c}</span></div>`).join("")+
@@ -1216,6 +1226,7 @@ function alertsAll(){
   if(rep.length>=2)out.push({s,lvl:"amb",ic:"🔁",t:`«يحتاج إعادة» ${rep.length} مرات خلال أسبوعين`,d:rep.map(memoText).join("، "),wa:`السلام عليكم، نرجو مساعدة ${s.name} في مراجعة: ${rep.map(memoText).join("، ")} في البيت. جزاكم الله خيراً`});
   if(g.type==="quran"&&ss.some(x=>x.date>=addDays(t,-7))&&!S.memo.some(e=>e.studentId===s.id&&e.kind==="new"&&e.date>=addDays(t,-8)))out.push({s,lvl:"amb",ic:"📖",t:"لا حفظ جديد منذ أسبوع",d:"حضر جلسات بدون تسجيل حفظ جديد"});
   if(day>=20&&s.parentPhone&&!S.reports.some(r=>r.sid===s.id&&r.date.startsWith(m)))out.push({s,lvl:"sky",ic:"💬",t:"لم يُرسل تقرير لوليّ الأمر هذا الشهر",d:"",rep:1});
+  if(+s.weeklyGoal){const gw=goalInfo(s,addDays(t,1));if(gw&&sessLeft(s,addDays(t,1))<=1&&gw.done<gw.goal/2&&ss.some(x=>x.date>=wkStart(t)))out.push({s,lvl:"amb",ic:"🎯",t:"متأخر عن الهدف الأسبوعي",d:`سمّع ${gw.done} من ${gw.goal} آية هذا الأسبوع`,wa:`السلام عليكم ورحمة الله، ${s.name} سمّع هذا الأسبوع ${gw.done} آية من هدفه (${gw.goal} آية). نرجو تشجيعه على المراجعة والحفظ في البيت. جزاكم الله خيراً`})}
   const pm=shiftMonth(m,-1),pd=dueFor(s,pm),pr=r3(pd.due-paidFor(s.id,pm));
   if(pr>0&&(!s.joined||s.joined.slice(0,7)<=pm))out.push({s,lvl:"red",ic:"💰",t:`رسوم ${monthLabel(pm)} متأخرة`,d:`المتبقي ${moneyT(pr)}`,pay:pm,wa:`السلام عليكم ورحمة الله، تذكير لطيف برسوم ${s.name} لشهر ${monthLabel(pm)}: المتبقي ${moneyT(pr)}. جزاكم الله خيراً`});
   else{const cd=dueFor(s,m),cr=r3(cd.due-paidFor(s.id,m));if(cr>0&&day>=10)out.push({s,lvl:"amb",ic:"💰",t:`رسوم ${monthLabel(m)} لم تُستكمل`,d:`المتبقي ${moneyT(cr)}`,pay:m,wa:`السلام عليكم ورحمة الله، تذكير لطيف برسوم ${s.name} لشهر ${monthLabel(m)}: المتبقي ${moneyT(cr)}. جزاكم الله خيراً`})}
@@ -1389,7 +1400,8 @@ async function syncNow(manual){
    const localStr=JSON.stringify(S);let mStr=localStr;
    if(remote&&g.rev!==SY.rev){const m=migrate(merge3(SY.base?JSON.parse(SY.base):null,JSON.parse(localStr),remote));mStr=JSON.stringify(m);
     if(mStr!==localStr){S=m;localStorage.setItem(KEY,mStr);render();if(isOpen(1)&&!document.getElementById("sh1").innerHTML.includes("حفظ الجلسة"))closeSheet(1)}}
-   if(mStr!==g.data){const p=await api("put",{rev:g.rev},mStr);if(p.conflict)continue;if(!p.ok)throw new Error(p.error||"put");SY.rev=p.rev}else SY.rev=g.rev;
+   let putStr=mStr;try{const o=JSON.parse(mStr);o.pp=buildPP();putStr=JSON.stringify(o)}catch(e){}
+   if(putStr!==g.data){const p=await api("put",{rev:g.rev},putStr);if(p.conflict)continue;if(!p.ok)throw new Error(p.error||"put");SY.rev=p.rev}else SY.rev=g.rev;
    SY.base=mStr;SY.last=Date.now();saveSY();done=true}
   if(!done)throw new Error("تعارض متكرر، أعد المحاولة");
   setSyncState("ok");if(manual===1)toast("تمت المزامنة ✓")}
@@ -1417,6 +1429,10 @@ function doPost(e) { return handle_(e, e.postData ? e.postData.contents : ''); }
 
 function handle_(e, body) {
   const p = e.parameter || {};
+  if (p.action === 'p') {
+    try { const d = JSON.parse(file_().getBlob().getDataAsString() || '{}'); const e = (d.pp || {})[p.t];
+      return out_(e && p.t && String(p.t).length >= 12 ? { ok: true, data: e } : { ok: false }); } catch (err) { return out_({ ok: false }); }
+  }
   if (p.key !== KEY) return out_({ ok: false, error: 'unauthorized' });
   const lock = LockService.getScriptLock();
   lock.waitLock(25000);
@@ -1493,7 +1509,7 @@ function syncOff(){if(!confirm("إيقاف المزامنة على هذا الج
 (function(){const m=location.search.match(/[?&]sync=([^&#]+)/);if(m){history.replaceState(null,"",location.pathname+"?v=today");setTimeout(()=>{if(confirm("ربط هذا الجهاز بمزامنة دفتر الحلقات؟ ستُدمج بيانات هذا الجهاز مع البيانات المحفوظة."))syncFromCode(m[1])},300)}})();
 addEventListener("online",()=>syncNow());
 addEventListener("visibilitychange",()=>{if(!SY)return;if(document.hidden){if(syncState==="pending")syncNow()}else syncNow()});
-if(SY&&SY.url)setTimeout(()=>syncNow(),600);
+if(SY&&SY.url&&!new URLSearchParams(location.search).get("p"))setTimeout(()=>syncNow(),600);
 
 // ================= Settings =================
 function vMore(){const st=S.settings;
@@ -1518,7 +1534,7 @@ function vMore(){const st=S.settings;
   <div class="mute">${SY&&SY.url?"المزامنة تحفظ نسخة يومية تلقائياً في Drive، ويمكنك أيضاً تنزيل نسخة يدوية.":"البيانات محفوظة على هذا الجهاز فقط. فعّل المزامنة بالأعلى، أو خذ نسخة كل أسبوع واحفظها في Google Drive."}</div>
   <div class="row wr" style="margin-top:8px"><button class="btn pri" onclick="exportData()">تنزيل نسخة احتياطية</button><button class="btn" onclick="document.getElementById('importFile').click()">استرجاع من نسخة</button></div>
   <div class="mute" style="margin-top:8px">${S.groups.length} حلقة · ${S.students.length} طالب · ${S.sessions.length} جلسة · ${S.memo.length} تسجيل حفظ · ${S.payments.length} دفعة</div></div>
- <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 5.1 · يعمل بدون إنترنت<br>نص المصحف: مشروع تنزيل (Tanzil) · <a href="https://tanzil.net" target="_blank" rel="noopener">tanzil.net</a></div></div>`}
+ <div class="mute" style="text-align:center;padding:10px">دفتر الحلقات · الإصدار 6 · يعمل بدون إنترنت<br>نص المصحف: مشروع تنزيل (Tanzil) · <a href="https://tanzil.net" target="_blank" rel="noopener">tanzil.net</a></div></div>`}
 function loadSignature(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=Math.min(900,im.width),H=Math.round(im.height*W/im.width),c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(im,0,0,W,H);S.settings.signature=c.toDataURL("image/png");save();render();toast("تم حفظ التوقيع ✓")};im.src=r.result};r.readAsDataURL(f);inp.value=""}
 function download(name,text,type){deliverFile(new Blob([text],{type}),name)}
 function exportData(){download(`دفتر-الحلقات-${today()}.json`,JSON.stringify(S,null,1),"application/json");toast("تم تنزيل النسخة ✓")}
@@ -1535,12 +1551,48 @@ function exportICS(){
   (g.sections||[]).filter(hasOwn).forEach(x=>ev(g.id+x.id,g.name+" · "+x.name,x.days,x.time,g.duration,occStudents(g,x).map(s=>s.name).join("، ")))});
  L.push("END:VCALENDAR");if(!n)return toast("لا توجد حلقات بأيام ووقت ثابت");
  download("مواعيد-الحلقات.ics",L.join("\r\n"),"text/calendar");toast(`تم تصدير ${n} موعد متكرر ✓`)}
+// ================= v6: what's new, charts, mistakes, parent page =================
+const APP_VER="6";
+const WHATSNEW=["⚡ زر «الكل سمّع ممتاز» في الجلسة، ثم تعدّل المختلفين فقط","↕️ ترتيب الطلاب بالأولوية: من لم يسمّع أولاً، والغائبون في الأسفل","▶ زر «أرسل للتالي» لإرسال متابعة أولياء الأمور واحداً بعد الآخر بسرعة","📈 مخطط تقدّم الحفظ أسبوعياً في ملف كل طالب","🔴 الكلمات التي يتكرر الخطأ فيها في ملف الطالب وتقرير وليّ الأمر","🎯 تنبيه في «المتابعة» للطالب المتأخر عن هدفه الأسبوعي","🔗 صفحة خاصة لكل وليّ أمر برابط يتابع منه ابنه (تحتاج المزامنة)","📝 ملاحظات المعلم في كل التقارير، وملاحظات جاهزة بضغطة"];
+function whatsNew(){let seen=null;try{seen=localStorage.getItem("daftar-ver")}catch(e){}if(seen===APP_VER)return;try{localStorage.setItem("daftar-ver",APP_VER)}catch(e){}if(!S.groups.length)return;
+ openSheet(2,`<h2>✨ ما الجديد — الإصدار ${APP_VER}</h2><div class="mute">تم تحديث التطبيق تلقائياً، وبياناتك كما هي.</div><div style="margin-top:10px">${WHATSNEW.map(w=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)">${esc(w)}</div>`).join("")}</div><button class="btn pri block" style="margin-top:14px" onclick="closeSheet(2)">حسناً</button>`)}
+function weeksChart(st){const ws0=wkStart(today()),W=[];for(let i=7;i>=0;i--){const f=addDays(ws0,-7*i);W.push({f,n:heardNew(st,f,addDays(f,7))})}
+ if(!W.some(w=>w.n))return"";const goal=+st.weeklyGoal||0,mx=Math.max(1,goal,...W.map(w=>w.n));
+ return `<h4>📈 الحفظ الجديد أسبوعياً</h4><div style="display:flex;align-items:flex-end;gap:5px;height:110px;position:relative;padding-top:4px">${goal?`<div style="position:absolute;left:0;right:0;bottom:${goal/mx*100}%;border-top:2px dashed var(--gold)" title="الهدف"></div>`:""}${W.map((w,i)=>`<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%"><span style="font-size:.66rem;color:var(--mute)">${w.n||""}</span><i style="display:block;width:100%;height:${w.n/mx*100}%;min-height:${w.n?3:0}px;border-radius:5px 5px 0 0;background:${goal&&w.n>=goal?"var(--pri2)":"var(--gold)"}"></i><span style="font-size:.6rem;color:var(--mute)">${i===7?"هذا":shortDate(w.f).split(" ")[0]}</span></div>`).join("")}</div>${goal?`<div class="mute" style="font-size:.76rem">الخط المتقطّع = الهدف (${goal} آية) · الأخضر = تحقق الهدف</div>`:""}`}
+function topMist(sid){const c={};S.memo.forEach(e=>{if(e.studentId!==sid)return;(e.mist||[]).forEach(m=>{if(m.w)c[m.w]=(c[m.w]||0)+1})});return Object.entries(c).map(([w,n])=>({w,n})).sort((a,b)=>b.n-a.n)}
+function mistHTML(sid){const t=topMist(sid).slice(0,10);if(!t.length)return"";return `<h4>🔴 كلمات يتكرر الخطأ فيها</h4><div class="row wr" style="gap:5px">${t.map(x=>`<span class="chip ${x.n>1?"red":"gray"}" style="font-family:'Amiri Quran','Amiri',serif;font-size:.95rem">${esc(x.w)}${x.n>1?" ×"+x.n:""}</span>`).join("")}</div>`}
+const b64u=v=>btoa(unescape(encodeURIComponent(v))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+function parentLink(sid){const st=ST(sid);
+ if(!(SY&&SY.url))return openSheet(2,`<h2>🔗 رابط وليّ الأمر</h2><div class="mute">صفحة وليّ الأمر تُقرأ من بياناتك المحفوظة في Google Drive، لذلك تحتاج تفعيل المزامنة أولاً من الإعدادات.</div><button class="btn pri block" style="margin-top:12px" onclick="closeSheet(2);closeSheet(1);go('more')">فتح الإعدادات</button>`);
+ if(!st.pTok){const a=new Uint8Array(9);crypto.getRandomValues(a);st.pTok=[...a].map(b=>b.toString(36).padStart(2,"0")).join("").slice(0,16);save();syncNow()}
+ const link=location.origin+location.pathname+"?p="+st.pTok+"&u="+b64u(SY.url),msg=`السلام عليكم ورحمة الله وبركاته${st.parentName?" أ/ "+st.parentName:""}\nهذا رابط متابعة ${st.name} في الحلقة: الحضور والحفظ والنجوم والمطلوب للجلسة القادمة، يتحدّث بعد كل جلسة:\n${link}\n\nجزاكم الله خيراً${S.settings.teacher?"\n"+S.settings.teacher:""}`;
+ openSheet(2,`<h2>🔗 رابط وليّ الأمر — ${esc(st.name)}</h2><div class="mute">صفحة خاصة بهذا الطالب فقط، يفتحها وليّ الأمر في أي وقت. تتحدّث تلقائياً بعد كل مزامنة.</div>
+  <input dir="ltr" readonly value="${esc(link)}" onclick="this.select()" style="margin-top:10px">
+  <div class="row wr" style="gap:6px;margin-top:8px">${st.parentPhone?`<button class="btn pri" onclick="window.open('https://wa.me/${st.parentPhone}?text='+encodeURIComponent(${JSON.stringify(msg).replace(/"/g,"&quot;")}),'_blank')">${ic("wa")}إرسال لوليّ الأمر</button>`:""}<button class="btn" onclick="copyText('${link}')">نسخ الرابط</button><a class="btn" href="${link}" target="_blank" rel="noopener">معاينة</a></div>
+  <button class="btn danger block" style="margin-top:12px" onclick="if(confirm('إلغاء الرابط القديم وإنشاء رابط جديد؟ الرابط القديم سيتوقف.')){delete ST('${sid}').pTok;save();parentLink('${sid}')}">إلغاء الرابط وإنشاء رابط جديد</button>`)}
+function buildPP(){const out={};S.students.forEach(st=>{if(!st.pTok||st.active===false)return;const g=G(st.groupId)||{name:""},sec=secOf(st),tot=starsDetail(st.id).total,L=levelOf(tot),gw=+st.weeklyGoal?goalInfo(st,addDays(today(),1)):null;
+  const sess=stuSessions(st.id,addDays(today(),-45),today()).reverse().slice(0,12).map(x=>({d:x.date,a:x.att[st.id],m:S.memo.filter(e=>e.studentId===st.id&&e.date===x.date).map(e=>({k:e.kind,t:memoText(e),g:e.grade||"",s:e.st||"",e:+e.errors||0})),n:(x.sn&&x.sn[st.id])||"",r:(x.bonusR&&x.bonusR[st.id])||[]}));
+  out[st.pTok]={name:st.name,grp:g.name+(sec?" — "+sec.name:""),teacher:S.settings.teacher||"",center:S.settings.center||"",upd:today(),stars:tot,level:L.icon+" "+L.name,ayat:countArr(memArr(st.id)),goal:gw?{g:gw.goal,d:gw.done}:null,next:suggestNext(st),nextRev:suggestRev(st),badges:badgesOf(st.id).slice(-6).map(b=>b.icon+" "+b.title),mist:topMist(st.id).slice(0,8),sess}});return out}
+async function parentView(tok,u){const app=document.getElementById("app");app.innerHTML=`<div class="wrap" style="padding-top:40px"><div class="empty"><span class="big">📖</span>جارٍ تحميل متابعة الطالب…</div></div>`;
+ try{const url=decodeURIComponent(escape(atob(u.replace(/-/g,"+").replace(/_/g,"/"))));if(!/^https:\/\/script\.google\.com\//.test(url))throw 0;const r=await fetch(url+"?action=p&t="+encodeURIComponent(tok));const j=await r.json();if(!j.ok)throw 0;renderParent(j.data)}
+ catch(e){app.innerHTML=`<div class="wrap" style="padding-top:40px"><div class="empty"><span class="big">🔗</span>تعذّر فتح صفحة المتابعة.<br>تأكد من الرابط، أو اطلب رابطاً جديداً من المعلم.</div></div>`}}
+function renderParent(P){document.title="متابعة "+P.name;const A={p:"حاضر",l:"متأخر",a:"غائب",e:"بعذر"};
+ document.getElementById("app").innerHTML=`<div class="hero"><div class="d2">متابعة الطالب</div><h1>${esc(P.name)}</h1><div class="d1">${esc(P.grp)}${P.center?" · "+esc(P.center):""}</div></div><div class="wrap" style="margin-top:-24px">
+  <div class="stat"><div><b>${P.stars}</b><span class="mute">نجمة</span></div><div><b>${esc(P.level)}</b><span class="mute">المستوى</span></div><div><b>${P.ayat}</b><span class="mute">آية محفوظة</span></div></div>
+  ${P.goal?`<div class="card"><div class="row"><b class="sp">🎯 الهدف الأسبوعي</b><span>${P.goal.d} / ${P.goal.g} آية</span></div><div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,P.goal.d/P.goal.g*100)}%"></i></div></div>`:""}
+  ${P.next||P.nextRev?`<div class="card" style="border-color:var(--gold)"><h3>🎯 المطلوب للجلسة القادمة</h3>${P.next?`<div style="margin-top:6px">📖 الحفظ: <b>${esc(P.next)}</b></div>`:""}${P.nextRev?`<div>🔁 المراجعة: <b>${esc(P.nextRev)}</b></div>`:""}<div class="mute" style="margin-top:6px">🏠 نرجو التسميع للطالب في البيت قبل الجلسة.</div></div>`:""}
+  ${(P.mist||[]).length?`<div class="card"><h3>🔴 كلمات تحتاج مراجعة</h3><div class="row wr" style="gap:5px;margin-top:6px">${P.mist.map(x=>`<span class="chip red" style="font-family:'Amiri Quran','Amiri',serif;font-size:1rem">${esc(x.w)}</span>`).join("")}</div></div>`:""}
+  ${(P.badges||[]).length?`<div class="card"><h3>🏅 الإنجازات</h3><div class="badges" style="margin-top:6px">${P.badges.map(b=>`<span class="bdg">${esc(b)}</span>`).join("")}</div></div>`:""}
+  <h4>🗓️ آخر الجلسات</h4>${(P.sess||[]).map(x=>`<div class="card"><div class="row"><b class="sp">${esc(dateLabel(x.d))}</b><span class="chip ${x.a==="a"?"red":x.a==="e"?"amb":""}">${A[x.a]||""}</span></div>
+   ${x.m.map(m=>`<div style="margin-top:4px">${m.k==="new"?"📖 الحفظ":m.k==="rev"?"🔁 المراجعة":"✏️"}: ${esc(m.t)} — <b>${esc(m.s==="not"?"لم يسمّع":m.s==="away"?"غائب عن التسميع":m.g)}</b>${m.s==="part"?" (جزء)":""}${m.e?` · ${errTxt(m.e)}`:""}</div>`).join("")}
+   ${x.r&&x.r.length?`<div class="mute">⭐ ${x.r.map(esc).join("، ")}</div>`:""}${x.n?`<div class="mute">📝 ${esc(x.n)}</div>`:""}</div>`).join("")||`<div class="empty">لا توجد جلسات مسجّلة بعد</div>`}
+  <div class="mute" style="text-align:center;padding:16px">${P.teacher?esc(P.teacher)+" · ":""}آخر تحديث ${esc(dateLabel(P.upd))}</div></div>`}
 async function doInstall(){if(!installEvt)return;installEvt.prompt();await installEvt.userChoice;installEvt=null;render()}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;render()});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
 addEventListener("visibilitychange",()=>{if(!document.hidden&&view==="today"&&!document.querySelector(".ov.on")){if(selDate<today())selDate=today();render()}});
 addEventListener("afterprint",()=>{document.getElementById("print").innerHTML=""});
-render();
+(function(){const q=new URLSearchParams(location.search);if(q.get("p")&&q.get("u")){parentView(q.get("p"),q.get("u"));return}render();setTimeout(whatsNew,900)})();
 </script>
 </body>
 </html>
