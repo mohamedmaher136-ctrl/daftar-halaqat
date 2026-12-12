@@ -97,6 +97,8 @@ textarea{min-height:60px}
 .jg button.full{border-color:var(--gold);color:var(--amb)}.jg button.full i{background:var(--gold2)}
 .jg button span{position:relative}.jg button.cur{outline:2px solid var(--pri2);outline-offset:1px}
 .jg button.sel{box-shadow:inset 0 0 0 2px var(--gold)}
+.jg button.prior i{background:var(--gold2);background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(185,138,59,.32) 4px 6px)}.jg button.prior{border-color:var(--gold);color:var(--amb)}
+.jg.edit button{border-style:dashed}
 .seg button.on.l,.seg button.on.part{background:var(--sky)}.seg button.on.full{background:var(--pri2)}.seg button.on.not,.seg button.on.away{background:var(--red)}.seg button.on.a{background:var(--red)}.seg button.on.e{background:var(--amb)}
 @media (prefers-color-scheme:dark){.seg button.on{color:#0f1715}}
 .stu{border:1px solid var(--line);border-right:4px solid var(--gold);border-radius:16px;padding:11px 13px;margin:10px 0;background:var(--paper);box-shadow:var(--sh)}
@@ -345,7 +347,8 @@ const paidFor=(sid,month)=>r3(S.payments.filter(p=>p.studentId===sid&&p.month===
 
 // ================= memorization, stars, badges =================
 const memoOk=e=>e.kind==="new"&&e.grade!=="يحتاج إعادة"&&e.surah&&e.st!=="not"&&e.st!=="away";
-function memArr(sid,upto){const m=new Uint8Array(TOTAL+2);S.memo.forEach(e=>{if(e.studentId!==sid||!memoOk(e)||(upto&&e.date>upto))return;const s=+e.surah,c=SA[s-1],f=Math.max(1,+e.from||1),t=Math.min(c,+e.to||c);for(let i=f;i<=t;i++)m[gi(s,i)]=1});return m}
+function memArr(sid,upto){const m=new Uint8Array(TOTAL+2);S.memo.forEach(e=>{if(e.studentId!==sid||!memoOk(e)||(upto&&e.date>upto))return;const s=+e.surah,c=SA[s-1],f=Math.max(1,+e.from||1),t=Math.min(c,+e.to||c);for(let i=f;i<=t;i++)m[gi(s,i)]=1});priorOf(sid).forEach(j=>{for(let g=JUZ[j];g<JUZ[j+1];g++)m[g]=1});return m}
+function priorOf(sid){const st=S.students.find(x=>x.id===sid);return st&&Array.isArray(st.prior)?st.prior.filter(j=>j>=0&&j<30):[]}
 function surahProg(m){const out=[];for(let s=1;s<=114;s++){let n=0;for(let a=1;a<=SA[s-1];a++)n+=m[gi(s,a)];if(n)out.push({s,n,c:SA[s-1]})}return out}
 function juzProg(m){const out=[];for(let j=0;j<30;j++){let n=0;for(let g=JUZ[j];g<JUZ[j+1];g++)n+=m[g];if(n)out.push({j,n,c:JUZ[j+1]-JUZ[j]})}return out}
 const countArr=m=>m.reduce((a,v)=>a+v,0);
@@ -1070,7 +1073,7 @@ function saveStudent(id){
 function delStudent(id){if(!confirm("حذف الطالب وكل سجلاته (الحفظ والمدفوعات)؟ لا يمكن التراجع."))return;
  S.students=S.students.filter(s=>s.id!==id);S.memo=S.memo.filter(e=>e.studentId!==id);S.payments=S.payments.filter(p=>p.studentId!==id);
  S.sessions.forEach(x=>{["att","bonus","sn","next"].forEach(k=>{if(x[k])delete x[k][id]})});save();closeSheet(1);render()}
-function openStudent(id){
+function openStudent(id){PRIOR_EDIT=null;
  const s=ST(id),g=G(s.groupId),sec=secOf(s),m=monthOf(today()),d=dueFor(s,m),paid=paidFor(id,m);
  const tot=starsDetail(id).total,ms=starsDetail(id,m+"-01",lastDay(m)).total,L=levelOf(tot);
  const arr=memArr(id),ay=countArr(arr),sp=surahProg(arr),jp=juzProg(arr),bd=badgesOf(id);
@@ -1093,7 +1096,7 @@ function openStudent(id){
   ${g&&g.type==="lessons"?lessonProgHTML(s):weeksChart(s)+mistHTML(id)}
   <div class="stat"><div><b>${d.p+d.l}/${d.held}</b><span class="mute">حضور الشهر</span></div>${g&&g.type==="lessons"?`<div><b>${lessonProg(s).n}/${lessonProg(s).c}</b><span class="mute">دروس منجزة</span></div>`:`<div><b>${ay}</b><span class="mute">آية محفوظة</span></div>`}<div><b>${money(r3(d.due-paid))}</b><span class="mute">المتبقي</span></div></div>
   ${bd.length?`<h4>🏅 الشارات (${bd.length})</h4><div class="badges">${bd.slice().reverse().map(b=>`<span class="bdg">${b.icon} ${esc(b.title)}</span>`).join("")}</div>`:""}
-  ${jp.length?`<h4>تقدّم الحفظ · ${(ay/TOTAL*100).toFixed(1)}% من القرآن</h4>`+juzGrid(s,arr)+jp.sort((a,b)=>b.j-a.j).map(x=>`<div class="row" style="margin:5px 0"><span style="min-width:86px;font-weight:600">${juzName(x.j)}</span><div class="bar sp"><i style="width:${x.n/x.c*100}%"></i></div><span class="mute" style="min-width:58px;text-align:left">${x.n}/${x.c}</span></div>`).join("")+
+  ${g&&g.type==="quran"&&!jp.length?`<h4>تقدّم الحفظ</h4>`+juzGrid(s,arr):""}${jp.length?`<h4>تقدّم الحفظ · ${(ay/TOTAL*100).toFixed(1)}% من القرآن</h4>`+juzGrid(s,arr)+jp.sort((a,b)=>b.j-a.j).map(x=>`<div class="row" style="margin:5px 0"><span style="min-width:86px;font-weight:600">${juzName(x.j)}</span><div class="bar sp"><i style="width:${x.n/x.c*100}%"></i></div><span class="mute" style="min-width:58px;text-align:left">${x.n}/${x.c}</span></div>`).join("")+
    `<details style="margin-top:6px"><summary class="mute" style="cursor:pointer">تفاصيل السور (${sp.length})</summary>${sp.reverse().map(x=>`<div class="row" style="margin:4px 0;font-size:.86rem"><span style="min-width:86px">${SN[x.s-1]}</span><div class="bar sp"><i style="width:${x.n/x.c*100}%"></i></div><span class="mute" style="min-width:52px;text-align:left">${x.n}/${x.c}</span></div>`).join("")}</details>`:""}
   ${g&&g.type==="quran"?khatmHTML(s):""}
   <h4>سجل الحفظ والمراجعة</h4>${memo.length?memo.slice(0,15).map(e=>`<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0"><div class="sp"><span class="chip ${e.kind==="rev"?"sky":e.kind==="skill"?"gold":""}">${e.kind==="new"?"حفظ":e.kind==="rev"?"مراجعة":e.kind==="lesson"?"درس":"مهارة"}</span> ${esc(memoText(e))} · <span class="${e.grade==="يحتاج إعادة"?"chip red":""}">${esc(e.grade)}</span>${e.errors?` · ${errTxt(+e.errors)}`:""}${e.et?` <span class="mute">(${esc(etTxt(e.et))})</span>`:""}<div class="mute">${dateLabel(e.date)}${e.notes?" · "+esc(e.notes):""}</div></div><button class="btn sm ghost danger" onclick="delMemo('${e.id}','${id}')">✕</button></div>`).join(""):`<div class="mute">لا يوجد تسجيلات بعد.</div>`}
@@ -1103,14 +1106,19 @@ function openStudent(id){
   <button class="btn block" style="margin-top:16px" onclick="closeSheet(1)">إغلاق</button>`);
  if(document.getElementById("khG"))khatmCalc();
 }
-function juzGrid(st,arr){let cur=-1;try{const p=memPtr(st);cur=juzOf(gi(p.s,p.a))}catch(e){}
- const cells=[];for(let j=0;j<30;j++){let n=0;for(let g=JUZ[j];g<JUZ[j+1];g++)n+=arr[g];const c=JUZ[j+1]-JUZ[j];cells.push(`<button class="${n===c?"full":""}${j===cur?" cur":""}" data-j="${j}" title="${juzName(j)}" aria-label="${juzName(j)}: ${Math.round(n/c*100)}٪" onclick="juzInfo('${st.id}',${j})"><i style="height:${Math.round(n/c*100)}%"></i><span>${j+1}</span></button>`)}
- return `<div class="jg">${cells.join("")}</div><div class="mute" style="font-size:.72rem">الذهبي جزء مكتمل · الأخضر بقدر ما حُفظ · الإطار الأخضر هو الجزء الحالي · المس أي جزء لتفاصيله</div><div id="jinfo" style="font-size:.84rem;margin:4px 0 10px"></div>`}
+let PRIOR_EDIT=null;
+function juzCells(st,arr){let cur=-1;try{const p=memPtr(st);cur=juzOf(gi(p.s,p.a))}catch(e){}const pr=new Set(priorOf(st.id)),ed=PRIOR_EDIT===st.id;
+ const cells=[];for(let j=0;j<30;j++){let n=0;for(let g=JUZ[j];g<JUZ[j+1];g++)n+=arr[g];const c=JUZ[j+1]-JUZ[j];cells.push(`<button class="${n===c?"full":""}${pr.has(j)?" prior":""}${j===cur?" cur":""}" data-j="${j}" title="${juzName(j)}" aria-label="${juzName(j)}: ${Math.round(n/c*100)}٪${pr.has(j)?" (محفوظ سابقاً)":""}" onclick="${ed?`togglePrior('${st.id}',${j})`:`juzInfo('${st.id}',${j})`}"><i style="height:${Math.round(n/c*100)}%"></i><span>${j+1}</span></button>`)}
+ const ay=countArr(arr);
+ return `<div class="jg${ed?" edit":""}">${cells.join("")}</div>${ed?`<div class="card" style="background:var(--gold2);margin:4px 0;padding:8px 10px;font-size:.82rem">المس الأجزاء التي حفظها الطالب قبل التسجيل في الحلقة، فتُحسب محفوظة. المسها مرة ثانية لإلغائها.<div style="margin-top:4px"><b>المحفوظ الآن: ${(ay/TOTAL*100).toFixed(1)}% من القرآن</b> · ${pr.size?`منه ${pr.size===1?"جزء واحد":pr.size===2?"جزآن":pr.size<=10?pr.size+" أجزاء":pr.size+" جزءاً"} سابقاً`:"لم يُحدَّد حفظ سابق"}</div><button class="btn sm pri" style="margin-top:6px" onclick="PRIOR_EDIT=null;openStudent('${st.id}')">تم</button></div>`:`<div class="row" style="gap:6px;align-items:flex-start"><div class="mute sp" style="font-size:.72rem">الذهبي جزء مكتمل · المخطط محفوظ سابقاً · الأخضر بقدر ما حُفظ · الإطار الأخضر الجزء الحالي · المس أي جزء لتفاصيله</div><button class="btn sm" style="font-size:.74rem;white-space:nowrap" onclick="PRIOR_EDIT='${st.id}';refreshJG('${st.id}')">تحديد الحفظ السابق</button></div>`}`}
+function juzGrid(st,arr){return `<div id="jgw">${juzCells(st,arr)}</div><div id="jinfo" style="font-size:.84rem;margin:4px 0 10px"></div>`}
+function refreshJG(sid){const el=document.getElementById("jgw"),st=ST(sid);if(el&&st)el.innerHTML=juzCells(st,memArr(sid));const i=document.getElementById("jinfo");if(i)i.innerHTML=""}
+function togglePrior(sid,j){const st=ST(sid);if(!st)return;const a=new Set(priorOf(sid));a.has(j)?a.delete(j):a.add(j);st.prior=[...a].sort((x,y)=>x-y);save();refreshJG(sid)}
 function juzInfo(sid,j){const arr=memArr(sid),c=JUZ[j+1]-JUZ[j];let n=0;for(let g=JUZ[j];g<JUZ[j+1];g++)n+=arr[g];
  const sur=[];for(let s=1;s<=114;s++){const a0=gi(s,1),a1=gi(s,SA[s-1]);if(a1<JUZ[j]||a0>=JUZ[j+1])continue;let k=0,t=0;for(let g=Math.max(a0,JUZ[j]);g<=Math.min(a1,JUZ[j+1]-1);g++){t++;k+=arr[g]}if(k)sur.push(SN[s-1]+(k<t?" (جزئي)":""))}
  const last=S.memo.filter(e=>e.studentId===sid&&e.surah&&e.st!=="not"&&e.st!=="away"&&juzOf(gi(+e.surah,Math.max(1,+e.from||1)))===j).sort((a,b)=>b.date.localeCompare(a.date))[0];
  document.querySelectorAll(".jg button").forEach(b=>b.classList.toggle("sel",+b.dataset.j===j));
- const el=document.getElementById("jinfo");if(el)el.innerHTML=`<div class="card" style="background:var(--bg);margin:0"><b>${juzName(j)}</b> · ${n}/${c} آية (${Math.round(n/c*100)}٪)<div class="mute">${sur.length?esc(sur.join("، ")):"لم يبدأ حفظه بعد"}</div>${last?`<div class="mute">آخر تسميع: ${dateLabel(last.date)} · ${esc(memoText(last))}${last.grade?" · "+esc(last.grade):""}</div>`:""}</div>`}
+ const el=document.getElementById("jinfo");if(el)el.innerHTML=`<div class="card" style="background:var(--bg);margin:0"><b>${juzName(j)}</b> · ${n}/${c} آية (${Math.round(n/c*100)}٪)${priorOf(sid).includes(j)?` <span class="chip gold">محفوظ سابقاً</span>`:""}<div class="mute">${sur.length?esc(sur.join("، ")):"لم يبدأ حفظه بعد"}</div>${last?`<div class="mute">آخر تسميع: ${dateLabel(last.date)} · ${esc(memoText(last))}${last.grade?" · "+esc(last.grade):""}</div>`:""}</div>`}
 let KH=null;
 function khatmGoals(st){let p=29;try{const q=memPtr(st);p=juzOf(gi(q.s,q.a))}catch(e){}const down=stuDir(st)==="down";
  return [["cur","إتمام "+juzName(p),[p]],["amma","إتمام جزء عمّ",[29]],["two","إتمام جزأي تبارك وعمّ",[28,29]],["five","خمسة أجزاء",down?[25,26,27,28,29]:[0,1,2,3,4]],["all","القرآن كاملاً",[...Array(30).keys()]]]}
@@ -1842,9 +1850,9 @@ function exportICS(){
  L.push("END:VCALENDAR");if(!n)return toast("لا توجد حلقات بأيام ووقت ثابت");
  download("مواعيد-الحلقات.ics",L.join("\r\n"),"text/calendar");toast(`تم تصدير ${n} موعد متكرر ✓`)}
 // ================= v6: what's new, charts, mistakes, parent page =================
-const APP_VER="8.1";
+const APP_VER="8.2";
 const WHATSNEW_V7=["🎯 الحفظ والمراجعة بنطاق حر «من… إلى…»: بالسورة أو الجزء أو الحزب أو الربع أو الوجه أو الآية، من زر 🎯 بجانب كل طالب","⚡ بعد التسميع والتقييم يُسجَّل الهدف التالي تلقائياً بنفس المقدار، ويُعاد نفس المقطع إذا كان «يحتاج إعادة»، وتعدّله بضغطة","📅 التقارير بأي فترة: آخر جلسة، آخر ٧ أيام، الشهر، أو من تاريخ إلى تاريخ، للطالب أو للحلقة كاملة","🏆 لوحة الشرف لأي فترة من تقرير المسؤول","🏅 «شهادة اليوم» لكل طالب ممتاز في كل ما سمّعه، جاهزة للمشاركة مع وليّ الأمر","📚 نوع جديد «دروس مادة دراسية» مع قائمة دروس التربية الإسلامية للصف الثاني عشر، والدرس القادم يُحدَّد تلقائياً","🎨 تصميم أهدأ وأرقى بخط مركزي للنصوص"];
-const WHATSNEW=["🎯 الهدف الأسبوعي بأي وحدة: آية أو وجه أو ربع أو حزب أو جزء أو سورة، وتختار هل المقدار لكل حلقة أو للأسبوع","🔢 عدّاد أخطاء بأنواعها (نسيان، حرف، تشكيل، تجويد، تلقين، تردّد) تحت كل تسميع، ويقترح التقدير بإطار ذهبي","🧩 شبكة الأجزاء الثلاثين في صفحة الطالب، تمتلئ بما حفظ، والمس أي جزء لتفاصيله","⚖️ نقاط لكل حالة حضور تدخل في النجوم ولوحة الشرف، تضبطها من الإعدادات","🖼️ «بطاقة الأسبوع» لوليّ الأمر: الحضور يوماً بيوم، والحفظ، والتقدّم في الجزء، وملاحظتك","⏳ «متى يبلغ هدفه؟» في صفحة الطالب: موعد إتمام الجزء أو الهدف بالتاريخين الهجري والميلادي"];
+const WHATSNEW=["🟨 «تحديد الحفظ السابق» في صفحة الطالب: تلمس الأجزاء التي حفظها قبل الحلقة فتُحسب محفوظة في التقدّم والنسبة","🎯 الهدف الأسبوعي بأي وحدة: آية أو وجه أو ربع أو حزب أو جزء أو سورة، وتختار هل المقدار لكل حلقة أو للأسبوع","🔢 عدّاد أخطاء بأنواعها (نسيان، حرف، تشكيل، تجويد، تلقين، تردّد) تحت كل تسميع، ويقترح التقدير بإطار ذهبي","🧩 شبكة الأجزاء الثلاثين في صفحة الطالب، تمتلئ بما حفظ، والمس أي جزء لتفاصيله","⚖️ نقاط لكل حالة حضور تدخل في النجوم ولوحة الشرف، تضبطها من الإعدادات","🖼️ «بطاقة الأسبوع» لوليّ الأمر: الحضور يوماً بيوم، والحفظ، والتقدّم في الجزء، وملاحظتك","⏳ «متى يبلغ هدفه؟» في صفحة الطالب: موعد إتمام الجزء أو الهدف بالتاريخين الهجري والميلادي"];
 function whatsNew(){let seen=null;try{seen=localStorage.getItem("daftar-ver")}catch(e){}if(seen===APP_VER)return;try{localStorage.setItem("daftar-ver",APP_VER)}catch(e){}if(!S.groups.length)return;
  openSheet(2,`<h2>✨ ما الجديد — الإصدار ${APP_VER}</h2><div class="mute">تم تحديث التطبيق تلقائياً، وبياناتك كما هي.</div><div style="margin-top:10px">${WHATSNEW.map(w=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)">${esc(w)}</div>`).join("")}</div><button class="btn pri block" style="margin-top:14px" onclick="closeSheet(2)">حسناً</button>`)}
 function weeksChart(st){const ws0=wkStart(today()),W=[];for(let i=7;i>=0;i--){const f=addDays(ws0,-7*i);W.push({f,n:heardNew(st,f,addDays(f,7))})}
