@@ -12,18 +12,18 @@
 <meta name="apple-mobile-web-app-title" content="دفتر الحلقات">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Markazi+Text:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&family=Amiri:wght@400;700&display=swap">
 <style>
-:root{--bg:#f6f1e6;--paper:#fffdf8;--ink:#1c2b28;--mute:#6f7a73;--line:#eae1cf;--pri:#0e4a40;--pri2:#17705a;--soft:#e3efe8;--gold:#c79a3e;--gold2:#f6ecd6;--red:#b4523a;--red2:#f7e4dd;--amb:#9c6a08;--amb2:#fbefd2;--sky:#2f6f9f;--sky2:#e2edf6;--sh:0 1px 2px rgba(14,74,64,.06),0 8px 22px rgba(14,74,64,.07);
---fh:"Reem Kufi","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;--fb:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif}
+:root{--bg:#f4f0e7;--paper:#fffdf9;--ink:#1d2a27;--mute:#6b766f;--line:#e8dfcd;--pri:#0d4a42;--pri2:#15705b;--soft:#e5efe9;--gold:#b98a3b;--gold2:#f6eddb;--red:#b4523a;--red2:#f7e4dd;--amb:#9c6a08;--amb2:#fbefd2;--sky:#2f6f9f;--sky2:#e2edf6;--sh:0 1px 1px rgba(13,74,66,.04),0 12px 28px -14px rgba(13,74,66,.22);
+--fh:"Reem Kufi","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;--fb:"Markazi Text","IBM Plex Sans Arabic","Segoe UI",Tahoma,serif;--fu:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1715;--paper:#17211e;--ink:#e9efe9;--mute:#97a49c;--line:#26332e;--pri:#0b3c34;--pri2:#5cc59f;--soft:#1c342c;--gold:#ddb563;--gold2:#3a3020;--red:#ea8670;--red2:#3b2420;--amb:#e5b54d;--amb2:#372c15;--sky:#7fb4e0;--sky2:#1b2b3a;--sh:0 1px 2px #0006}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 var(--fb)}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:18.5px/1.55 var(--fb);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 #app{max-width:560px;margin:0 auto;padding:0 0 calc(96px + env(safe-area-inset-bottom))}
 .wrap{padding:0 14px}
 /* hero */
-.hero{position:relative;background:var(--pri);color:#fbf6ea;padding:calc(18px + env(safe-area-inset-top)) 18px 46px;border-radius:0 0 28px 28px;overflow:hidden}
+.hero{position:relative;background:linear-gradient(165deg,#0f5248 0%,#0d4a42 48%,#0a3b35 100%);box-shadow:inset 0 -3px 0 rgba(185,138,59,.55);color:#fbf6ea;padding:calc(18px + env(safe-area-inset-top)) 18px 46px;border-radius:0 0 28px 28px;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:0;background-image:var(--pattern);background-size:88px;opacity:.16}
 .hero>*{position:relative}
 .hero h1{margin:0;font:700 1.55rem/1.3 var(--fh)}
@@ -37,7 +37,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .row{display:flex;align-items:center;gap:8px}
 .wr{flex-wrap:wrap}
 .sp{flex:1;min-width:0}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:13px 15px;margin:10px 0;box-shadow:var(--sh)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin:10px 0;box-shadow:var(--sh)}
 .card.tap{cursor:pointer}
 .card h3{margin:0;font:600 1.05rem/1.4 var(--fh)}
 .mute{color:var(--mute);font-size:.86rem}
@@ -46,7 +46,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .time{font:700 1.15rem/1.2 var(--fh);color:var(--pri2);min-width:70px;text-align:center}
 .time small{display:block;font:400 .72rem var(--fb);color:var(--mute)}
 .btn{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:9px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
-.btn.pri{background:var(--pri);border-color:var(--pri);color:#fbf6ea}
+.btn.pri{background:linear-gradient(180deg,var(--pri2),var(--pri));border-color:var(--pri);color:#fbf6ea;box-shadow:0 6px 14px -8px rgba(13,74,66,.6)}
 .btn.gold{background:var(--gold);border-color:var(--gold);color:#1c2b28}
 .btn.sm{padding:5px 11px;font-size:.85rem;border-radius:10px}
 .btn.danger{color:var(--red)}
@@ -88,7 +88,7 @@ textarea{min-height:60px}
 .seg button.on{background:var(--pri2);color:#fff}
 .seg button.on.l,.seg button.on.part{background:var(--sky)}.seg button.on.full{background:var(--pri2)}.seg button.on.not,.seg button.on.away{background:var(--red)}.seg button.on.a{background:var(--red)}.seg button.on.e{background:var(--amb)}
 @media (prefers-color-scheme:dark){.seg button.on{color:#0f1715}}
-.stu{border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:8px 0;background:var(--bg)}
+.stu{border:1px solid var(--line);border-right:4px solid var(--gold);border-radius:16px;padding:11px 13px;margin:10px 0;background:var(--paper);box-shadow:var(--sh)}
 .stu .nm{font-weight:700}
 .secH{display:flex;align-items:center;gap:8px;margin:16px 0 4px;font:600 .95rem var(--fh)}
 .secH::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -127,6 +127,21 @@ h4{margin:18px 0 6px;font:600 .98rem var(--fh);display:flex;align-items:center;g
 .cols button.on{border-color:var(--ink)}
 .preview{width:100%;border-radius:14px;border:1px solid var(--line);display:block;margin:8px 0}
 #print{display:none}
+/* v7 */
+nav button,.chip,.seg button,.tabs button,.week button,.toast,.badge,.bdg,.stat .mute{font-family:var(--fu)}
+.mute{font-size:.9rem}
+.rngprev{background:var(--gold2);border:1px dashed var(--gold);border-radius:16px;padding:11px 13px;margin-top:12px}
+.rngprev b{font:700 1.15rem/1.5 var(--fb);color:var(--pri2)}
+.nxt{color:var(--pri2);font-weight:600}
+.sheet{border-radius:26px 26px 0 0;box-shadow:0 -12px 40px -10px rgba(8,20,17,.35)}
+.sheet>h2{color:var(--pri);font-family:var(--fb);font-weight:700;font-size:1.4rem}
+@media (prefers-color-scheme:dark){.sheet>h2{color:var(--pri2)}.stu{background:var(--paper)}}
+.ptitle h1{letter-spacing:0}
+.tabs{flex-wrap:wrap}
+.prof h2{font-family:var(--fb);font-weight:700;font-size:1.45rem}
+h4{color:var(--pri2);font-family:var(--fb);font-weight:700;font-size:1.08rem}
+.card h3{font:700 1.18rem/1.4 var(--fb)}
+.hero{padding-top:calc(26px + env(safe-area-inset-top))}
 .mus{font-family:"Amiri Quran","Amiri","Traditional Arabic",serif;font-size:1.6rem;line-height:2.5;text-align:justify;direction:rtl;padding:4px 2px}
 .mus w{cursor:pointer;border-radius:6px;padding:0 1px;transition:.15s}
 .mus w.err{background:var(--red2);color:var(--red);text-decoration:underline wavy}
@@ -157,7 +172,7 @@ h4{margin:18px 0 6px;font:600 .98rem var(--fh);display:flex;align-items:center;g
   @page{size:A4;margin:14mm}
   body{background:#fff;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #app,nav,.ov,.toast,.fab{display:none!important}
-  #print{display:block;font:11pt/1.55 var(--fb)}
+  #print{display:block;font:13pt/1.5 var(--fb)}
   #print h1{font:700 19pt var(--fb);margin:0;color:#0e4a40}
   #print h3{font:700 13pt var(--fb);color:#0e4a40;margin:16px 0 6px;padding-bottom:3px;border-bottom:2px solid #c79a3e}
   #print table{width:100%;border-collapse:collapse;font-size:10pt;margin:4px 0}
@@ -192,7 +207,7 @@ const juzName=j=>JUZ_NAMES[j]||("الجزء "+(j+1));
 // ================= constants =================
 const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
-const TYPES={quran:"تحفيظ قرآن",arabic:"تأسيس لغة عربية",other:"أخرى"};
+const TYPES={quran:"تحفيظ قرآن",arabic:"تأسيس لغة عربية",lessons:"دروس مادة دراسية (مثل التربية الإسلامية)",other:"أخرى"};
 const PAYMODES={students:"👥 من رسوم الطلاب",session:"💵 مبلغ لكل جلسة",hour:"⏱️ أجر بالساعة",monthly:"📅 راتب شهري ثابت",volunteer:"🤲 متطوع (بدون أجر)"};
 const STYPES={both:"حفظ ومراجعة",new:"حفظ فقط",rev:"مراجعة فقط"};
 const STAR_REASONS=["🎯 حفظ متقن بلا أخطاء","🎵 تجويد وصوت جميل","⏰ حضور مبكر","🤝 أدب واحترام","🏠 راجع في البيت","📈 تحسّن ملحوظ","👥 ساعد زملاءه","🏁 أتمّ سورة","💪 اجتهاد ومثابرة"];
@@ -246,6 +261,7 @@ function migrate(s){const b=blank();s=Object.assign(b,s,{settings:Object.assign(
  s.groups.forEach(g=>{g.sections=g.sections||[];g.payMode=g.payMode||"students";g.dayTypes=g.dayTypes||{}});s.income=s.income||[];s.sessions.forEach(x=>{x.sectionId=x.sectionId||"";x.att=x.att||{};x.bonus=x.bonus||{};x.sn=x.sn||{};x.next=x.next||{};x.nextRev=x.nextRev||{}});
  s.students.forEach(st=>{st.sectionId=st.sectionId||""});return s}
 let S=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s)return migrate(s)}catch(e){}return blank()})();
+try{const raw=localStorage.getItem(KEY);if(raw&&!localStorage.getItem(KEY+"-before-v7"))localStorage.setItem(KEY+"-before-v7",raw)}catch(e){}
 function save(){localStorage.setItem(KEY,JSON.stringify(S));scheduleSync()}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -334,8 +350,8 @@ function badgesOf(sid){
  Object.entries(byM).forEach(([mm,arr])=>{if(mm<monthOf(today())&&arr.length>=4&&arr.every(v=>v==="p"))out.push({icon:"🎖️",title:"حضور كامل — "+monthLabel(mm),date:lastDay(mm)})});
  return out.sort((a,b)=>a.date.localeCompare(b.date));
 }
-const memoText=e=>e.kind==="skill"?`${e.skill||"مهارة"}`:`${SN[(+e.surah||1)-1]} ${e.from||""}${e.to&&+e.to!==+e.from?"–"+e.to:""}`;
-const ayatOf=e=>e.kind==="skill"||!e.surah||e.st==="not"||e.st==="away"?0:Math.max(0,Math.min(SA[e.surah-1],+e.to||0)-Math.max(1,+e.from||1)+1);
+const memoText=e=>e._segs?compactSegs(e._segs):e.kind==="lesson"?`${e.title||"درس"}${e.act&&e.act!=="learn"?" ("+(LACTS[e.act]||"")+")":""}`:e.kind==="skill"?`${e.skill||"مهارة"}`:`${SN[(+e.surah||1)-1]} ${e.from||""}${e.to&&+e.to!==+e.from?"–"+e.to:""}`;
+const ayatOf=e=>e._segs?(e.st==="not"||e.st==="away"?0:e._segs.reduce((a,x)=>a+x.to-x.from+1,0)):e.kind==="skill"||e.kind==="lesson"||!e.surah||e.st==="not"||e.st==="away"?0:Math.max(0,Math.min(SA[e.surah-1],+e.to||0)-Math.max(1,+e.from||1)+1);
 
 // ================= UI shell =================
 let view=new URLSearchParams(location.search).get("v")||"today";
@@ -391,45 +407,47 @@ function vToday(){
 function openSession(gid,sk,date){
  const g=G(gid),sec=SEC(g,sk),s=sessionAt(gid,sk,date);
  draft=s?JSON.parse(JSON.stringify(s)):{id:uid(),groupId:gid,sectionId:sk||"",date,time:sec?sec.time:g.time,status:"held",att:{},bonus:{},sn:{},next:{},notes:""};
- ["att","bonus","sn","next","nextRev","bonusR","adj","rst","partN","nmode","nextPlan"].forEach(k=>draft[k]=draft[k]||{});draft.stype=draft.stype||typeFor(g,sec,date);
+ ["att","bonus","sn","next","nextRev","bonusR","adj","rst","partN","nmode","nextPlan","ovr","les","lact"].forEach(k=>draft[k]=draft[k]||{});draft.stype=draft.stype||typeFor(g,sec,date);
  occStudents(g,sec).forEach(st=>{if(!draft.att[st.id])draft.att[st.id]="p"});
  draft._new=!s;openStu=new Set();drawSession();
 }
 function sessionStudents(){const g=G(draft.groupId),sec=SEC(g,draft.sectionId);const ids=new Set([...occStudents(g,sec).map(s=>s.id),...Object.keys(draft.att)]);return [...ids].map(ST).filter(Boolean).sort(byName)}
 const GSHORT={"ممتاز":"ممتاز","جيد جداً":"ج. جداً","جيد":"جيد","ضعيف":"ضعيف","يحتاج إعادة":"إعادة"};
-function segsFor(st,kind){const k=st.id+"_"+kind;return kind==="new"?newSegs(st,draft.date,draft.adj[k]):revSegs(st,draft.date,draft.adj[k])}
+function segsFor(st,kind){const k=st.id+"_"+kind;if(draft.ovr&&planOk(draft.ovr[k]))return planSegs(draft.ovr[k]);return kind==="new"?newSegs(st,draft.date,draft.adj[k]):revSegs(st,draft.date,draft.adj[k])}
 function flatAy(segs){const o=[];segs.forEach(x=>{for(let a=x.from;a<=x.to;a++)o.push([x.surah,a])});return o}
 function partSegs(segs,n){const o=[];flatAy(segs).slice(0,n).forEach(([s,a])=>{const l=o[o.length-1];if(l&&l.surah===s&&a===l.to+1)l.to=a;else o.push({surah:s,from:a,to:a})});return o}
 function segRow(st,kind){
  const k=st.id+"_"+kind,today=S.memo.filter(e=>e.studentId===st.id&&e.date===draft.date&&e.kind===kind),lbl=kind==="new"?"📖 الحفظ":"🔁 المراجعة";
  if(today.length){const e0=today[0],s0=e0.st||"full",bad=s0==="not"||s0==="away"||e0.grade==="يحتاج إعادة"||e0.grade==="ضعيف",er=today.reduce((a,e)=>a+(+e.errors||0),0);
-  return `<div class="row" style="margin-top:8px;gap:6px;background:${bad?"var(--red2)":"var(--soft)"};border-radius:12px;padding:7px 10px"><span class="sp"><b>${lbl}:</b> ${esc(segsText(today))}<br><b>${RSTAT[s0]}${e0.grade?" · "+esc(e0.grade):""}</b>${er?" · "+errTxt(er):""}</span><button class="btn sm ghost" onclick="undoSeg('${st.id}','${kind}')">↩︎</button></div>`}
+  const kk=kind==="new"?"n":"r",pl=(draft.nextPlan[st.id]||{})[kk],nxt=draft.nmode[st.id]==="t"&&planOk(pl)?planText(pl):(kind==="new"?suggestNext(st,addDays(draft.date,1)):suggestRev(st,addDays(draft.date,1)));
+  return `<div class="row" style="margin-top:8px;gap:6px;background:${bad?"var(--red2)":"var(--soft)"};border-radius:12px;padding:7px 10px"><span class="sp"><b>${lbl}:</b> ${esc(compactSegs(today))}<br><b>${RSTAT[s0]}${e0.grade?" · "+esc(e0.grade):""}</b>${er?" · "+errTxt(er):""}${nxt?`<br><span class="nxt">🎯 التالي${pl&&pl.auto?" (تلقائي)":""}: ${esc(nxt)}</span>`:""}</span><button class="btn sm ghost" onclick="undoSeg('${st.id}','${kind}')">↩︎</button></div>`}
  const segs=segsFor(st,kind);
  if(!segs.length)return kind==="rev"?`<div class="mute" style="margin-top:6px">🔁 لا يوجد محفوظ للمراجعة بعد</div>`:`<div class="mute" style="margin-top:6px">📖 حدّد بداية الحفظ من «تعديل الطالب»</div>`;
  const u=kind==="new"?(st.newUnit||"ayah"):(st.revUnit||"ayah"),gI=kind==="new"&&st.newMode==="goal"&&goalInfo(st,draft.date),useG=gI&&gI.left>0,
-  rs=draft.rst[k]||"full",tp=!!teacherPlan(st,draft.date,kind==="new"?"n":"r"),redo=kind==="new"&&!tp&&(memPtr(st,draft.date)||{}).redo,n=flatAy(segs).length,
+  rs=draft.rst[k]||"full",ov=!!(draft.ovr&&planOk(draft.ovr[k])),tp=!ov&&!!teacherPlan(st,draft.date,kind==="new"?"n":"r"),redo=kind==="new"&&!tp&&(memPtr(st,draft.date)||{}).redo,n=flatAy(segs).length,
   pn=Math.min(n-1,Math.max(1,draft.partN[k]||Math.ceil(n/2))),pe=partSegs(segs,pn).pop();
- const amtLbl=useG?ayN(n):u==="ayah"?ayN(n):fmtAmt(amtOf(st,kind,draft.adj[k]))+" "+ULAB[u];
+ const amtLbl=useG||ov?ayN(n):u==="ayah"?ayN(n):fmtAmt(amtOf(st,kind,draft.adj[k]))+" "+ULAB[u];
  return `<div style="margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:8px 9px;background:var(--paper)">
-  <div class="row" style="gap:6px"><b class="sp">${lbl}</b><button class="btn sm" onclick="adjSeg('${st.id}','${kind}',-1)">−</button><span style="min-width:62px;text-align:center;font-weight:600">${amtLbl}</span><button class="btn sm" onclick="adjSeg('${st.id}','${kind}',1)">+</button><button class="btn sm" title="المصحف" onclick="openMushaf('${st.id}','${kind}')">📖</button><button class="btn sm ghost" title="تفصيل" onclick="memoForm('${st.id}','${draft.date}','${kind}')">✏️</button></div>
-  ${tp?"":`<div class="seg" style="margin-top:6px;display:flex">${kind==="new"&&+st.weeklyGoal?`<button style="flex:1.4" class="${st.newMode==="goal"?"on":""}" onclick="setUnit('${st.id}','new','goal')">🎯 الهدف</button>`:""}${UNAMES.map(([uu,l])=>`<button style="flex:1;padding:6px 2px" class="${!(kind==="new"&&st.newMode==="goal")&&u===uu?"on":""}" onclick="setUnit('${st.id}','${kind}','${uu}')">${l}</button>`).join("")}</div>`}
-  <div style="margin-top:7px">${tp?'<span class="chip sky">حدّده المعلم</span> ':""}${redo?'<span class="chip red">إعادة</span> ':""}<b>${esc(segsText(segs))}</b><div class="mute" style="font-size:.78rem">${unitPos(gi(segs[0].surah,segs[0].from))}${useG?` · الباقي من الهدف ${gI.left} ÷ ${gI.sess} جلسة`:""}</div></div>
+  <div class="row" style="gap:6px"><b class="sp">${lbl}</b>${ov?`<span style="min-width:62px;text-align:center;font-weight:600">${amtLbl}</span>`:`<button class="btn sm" onclick="adjSeg('${st.id}','${kind}',-1)">−</button><span style="min-width:62px;text-align:center;font-weight:600">${amtLbl}</span><button class="btn sm" onclick="adjSeg('${st.id}','${kind}',1)">+</button>`}<button class="btn sm gold" title="نطاق حر: من… إلى…" onclick="rangeEditor('${st.id}','${kind}','today')">🎯</button><button class="btn sm" title="المصحف" onclick="openMushaf('${st.id}','${kind}')">📖</button><button class="btn sm ghost" title="تفصيل" onclick="memoForm('${st.id}','${draft.date}','${kind}')">✏️</button></div>
+  ${tp||ov?"":`<div class="seg" style="margin-top:6px;display:flex">${kind==="new"&&+st.weeklyGoal?`<button style="flex:1.4" class="${st.newMode==="goal"?"on":""}" onclick="setUnit('${st.id}','new','goal')">🎯 الهدف</button>`:""}${UNAMES.map(([uu,l])=>`<button style="flex:1;padding:6px 2px" class="${!(kind==="new"&&st.newMode==="goal")&&u===uu?"on":""}" onclick="setUnit('${st.id}','${kind}','${uu}')">${l}</button>`).join("")}</div>`}
+  <div style="margin-top:7px">${ov?`<span class="chip gold">نطاق حر</span> <button class="btn sm ghost" style="padding:1px 7px" onclick="delete draft.ovr['${k}'];drawSession(1)">✕</button> `:""}${tp?'<span class="chip sky">حدّده المعلم</span> ':""}${redo?'<span class="chip red">إعادة</span> ':""}<b>${esc(segsText(segs))}</b><div class="mute" style="font-size:.78rem">${unitPos(gi(segs[0].surah,segs[0].from))}${useG?` · الباقي من الهدف ${gI.left} ÷ ${gI.sess} جلسة`:""}</div></div>
   <div class="seg" style="margin-top:7px;display:flex">${Object.entries(RSTAT).map(([ss,t])=>`<button style="flex:1;font-size:.74rem;padding:6px 2px" class="${rs===ss?"on "+ss:""}" onclick="setRst('${st.id}','${kind}','${ss}')">${t}</button>`).join("")}</div>
   ${rs==="part"&&n>1?`<div class="row" style="margin-top:6px;gap:6px"><span class="sp">وصل إلى: <b>${esc(SN[pe.surah-1])} آية ${pe.to}</b> <span class="mute">(${ayN(pn)})</span></span><button class="btn sm" onclick="draft.partN['${k}']=${pn}-1;drawSession(1)">−</button><button class="btn sm" onclick="draft.partN['${k}']=${pn}+1;drawSession(1)">+</button></div>`:""}
   ${rs==="full"||rs==="part"?`<div class="seg" style="margin-top:6px;display:flex">${GRADES.map(gr=>`<button style="flex:1;padding:7px 2px" class="${gr==="يحتاج إعادة"||gr==="ضعيف"?"a":""}" onclick="recSeg('${st.id}','${kind}','${gr}')">${GSHORT[gr]}</button>`).join("")}</div>`:""}</div>`}
 function setUnit(sid,kind,u){const st=ST(sid),k=sid+"_"+kind;if(u==="goal")st.newMode="goal";else if(kind==="new"){st.newMode="fixed";if(st.newUnit!==u){st.newUnit=u;st.newAmt=u==="ayah"?5:1}}else if(st.revUnit!==u){st.revUnit=u;st.revAmt=u==="ayah"?20:1}
  delete draft.adj[k];save();drawSession(1)}
 function adjSeg(sid,kind,d){const k=sid+"_"+kind;draft.adj[k]=(draft.adj[k]||0)+d;const st=ST(sid);if(!segsFor(st,kind).length)draft.adj[k]-=d;drawSession(1)}
-function setRst(sid,kind,s){const k=sid+"_"+kind;if(s==="not"||s==="away"){const st=ST(sid),segs=segsFor(st,kind);segs.forEach(x=>S.memo.push({id:uid(),studentId:sid,date:draft.date,kind,surah:x.surah,from:x.from,to:x.to,grade:"",st:s,errors:0,notes:""}));delete draft.rst[k];delete draft.next[sid];delete draft.nextRev[sid];save();drawSession(1);return}
+function setRst(sid,kind,s){const k=sid+"_"+kind;if(s==="not"||s==="away"){const st=ST(sid),segs=segsFor(st,kind);autoNext(st,kind,"carry",segs);segs.forEach(x=>S.memo.push({id:uid(),studentId:sid,date:draft.date,kind,surah:x.surah,from:x.from,to:x.to,grade:"",st:s,errors:0,notes:""}));delete draft.rst[k];delete draft.next[sid];delete draft.nextRev[sid];save();drawSession(1);return}
  draft.rst[k]=s;drawSession(1)}
 function recSeg(sid,kind,grade,errs,mist){const st=ST(sid),k=sid+"_"+kind,rs=draft.rst[k]||"full";let segs=segsFor(st,kind);
  if(rs==="part"){const n=flatAy(segs).length;segs=partSegs(segs,Math.min(n-1,Math.max(1,draft.partN[k]||Math.ceil(n/2))))}
- const before=badgesOf(sid).length;segs.forEach((x,i)=>S.memo.push(Object.assign({id:uid(),studentId:sid,date:draft.date,kind,surah:x.surah,from:x.from,to:x.to,grade,errors:i?0:(errs||0),mist:i?[]:(mist||[]),notes:""},rs==="part"?{st:"part"}:{})));
- delete draft.rst[k];delete draft.partN[k];delete draft.adj[k];delete draft.next[sid];delete draft.nextRev[sid];save();const nb=badgesOf(sid).slice(before);if(nb.length)toast("🎉 "+nb.map(b=>b.title).join("، "));drawSession(1)}
-function undoSeg(sid,kind){S.memo=S.memo.filter(e=>!(e.studentId===sid&&e.date===draft.date&&e.kind===kind));delete draft.next[sid];delete draft.nextRev[sid];save();drawSession(1)}
-function nextPlanBox(st){const pl=(draft.nextPlan[st.id]=draft.nextPlan[st.id]||{}),ref=nextRef(st);
- const dflt=(kk,segs)=>{if(!pl[kk]||!pl[kk].s){const x=segs[0];pl[kk]=x?{s:x.surah,f:x.from,t:segs.filter(y=>y.surah===x.surah).pop().to}:{s:"",f:"",t:""}}return pl[kk]};
- const row=(kk,lbl)=>{const v=dflt(kk,kk==="n"?newSegs(st,addDays(draft.date,1)):revSegs(st,addDays(draft.date,1)));return `<div class="row" style="gap:4px;margin-top:6px"><span style="min-width:54px">${lbl}</span><select style="flex:2;padding:6px" onchange="draft.nextPlan['${st.id}'].${kk}.s=+this.value;draft.nextPlan['${st.id}'].${kk}.f=1;draft.nextPlan['${st.id}'].${kk}.t=SA[this.value-1];drawSession(1)"><option value="">—</option>${SN.map((nm,i)=>`<option value="${i+1}" ${+v.s===i+1?"selected":""}>${nm}</option>`).join("")}</select><input style="flex:1;padding:6px" type="number" inputmode="numeric" value="${v.f||""}" oninput="draft.nextPlan['${st.id}'].${kk}.f=+this.value" placeholder="من"><input style="flex:1;padding:6px" type="number" inputmode="numeric" value="${v.t||""}" oninput="draft.nextPlan['${st.id}'].${kk}.t=+this.value" placeholder="إلى"></div>`};
+ const nx=autoNext(st,kind,grade,segs,rs==="part");const before=badgesOf(sid).length;segs.forEach((x,i)=>S.memo.push(Object.assign({id:uid(),studentId:sid,date:draft.date,kind,surah:x.surah,from:x.from,to:x.to,grade,errors:i?0:(errs||0),mist:i?[]:(mist||[]),notes:""},rs==="part"?{st:"part"}:{})));
+ delete draft.rst[k];delete draft.partN[k];delete draft.adj[k];delete draft.next[sid];delete draft.nextRev[sid];save();const nb=badgesOf(sid).slice(before);if(nb.length)toast("🎉 "+nb.map(b=>b.title).join("، "));else if(nx)toast("🎯 الهدف التالي سُجّل تلقائياً: "+planText(nx));drawSession(1)}
+function undoSeg(sid,kind){const kk=kind==="new"?"n":"r",pl=(draft.nextPlan[sid]||{})[kk];if(pl&&pl.auto){if(pl.src&&!tpObj(ST(sid),draft.date,kk))draft.ovr[sid+"_"+kind]=pl.src;delete draft.nextPlan[sid][kk];if(!Object.keys(draft.nextPlan[sid]).length)delete draft.nmode[sid]}S.memo=S.memo.filter(e=>!(e.studentId===sid&&e.date===draft.date&&e.kind===kind));delete draft.next[sid];delete draft.nextRev[sid];save();drawSession(1)}
+function nextPlanBox(st){const pl=(draft.nextPlan[st.id]=draft.nextPlan[st.id]||{});
+ const dflt=(kk,segs)=>{if(!planOk(pl[kk])){const p=segsPlan(segs);if(p)pl[kk]=withLegacy(p)}return pl[kk]};
+ const row=(kk,lbl)=>{const v=dflt(kk,kk==="n"?newSegs(st,addDays(draft.date,1)):revSegs(st,addDays(draft.date,1)));
+  return `<div class="row" style="gap:6px;margin-top:6px"><span style="min-width:54px">${lbl}</span><span class="sp"><b>${v?esc(planText(v)):"—"}</b>${v&&v.auto?' <span class="chip gold">تلقائي</span>':""}${v?`<div class="mute" style="font-size:.76rem">${planSize(v)}</div>`:""}</span><button class="btn sm" onclick="rangeEditor('${st.id}','${kk==="n"?"new":"rev"}','next')">${ic("edit")}تعديل</button></div>`};
  return row("n","حفظ")+row("r","مراجعة")}
 function starReasons(sid){const cur=draft.bonusR[sid]||[];
  openSheet(2,`<h2>⭐ نجمة تشجيع — ${esc(ST(sid).name)}</h2><div class="mute">اختر سبب النجمة (حتى ٣ نجوم في الجلسة)</div>
@@ -472,8 +490,8 @@ function stuBlock(st,g){
   ${reasons.length?`<div class="row wr" style="gap:4px;margin-top:4px">${reasons.map(r=>`<span class="chip gold">${esc(r)}</span>`).join("")}</div>`:""}
   ${gw?`<div style="margin-top:6px"><div class="row mute" style="font-size:.8rem"><span class="sp">🎯 الهدف الأسبوعي ${gw.goal} آية · سمّع ${gw.done}</span><span>الباقي ${gw.left}</span></div><div class="bar" style="margin-top:3px"><i style="width:${Math.min(100,gw.done/gw.goal*100)}%"></i></div></div>`:""}
   <div class="row wr" style="margin-top:6px"><div class="seg">${Object.entries(ATT).map(([k,t])=>`<button class="${k}${a===k?" on":""}" onclick="draft.att['${st.id}']='${k}';drawSession(1)">${t}</button>`).join("")}</div><span class="sp"></span><button class="btn sm ghost" onclick="openStu.has('${st.id}')?openStu.delete('${st.id}'):openStu.add('${st.id}');drawSession(1)">${ic("note")}${draft.sn[st.id]?" ✓":" ملاحظة"}</button></div>
-  ${here&&g.type!=="arabic"?(tp!=="rev"?segRow(st,"new"):"")+(tp!=="new"?segRow(st,"rev"):""):""}
-  ${here&&g.type!=="quran"?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="memoForm('${st.id}','${draft.date}','skill')">${ic("book")}مهارة</button>${memo.filter(e=>e.kind==="skill").map(e=>`<span class="chip">${esc(e.skill)} — ${esc(e.grade)}</span>`).join(" ")}</div>`:""}
+  ${here&&g.type!=="arabic"&&g.type!=="lessons"?(tp!=="rev"?segRow(st,"new"):"")+(tp!=="new"?segRow(st,"rev"):""):""}${here&&g.type==="lessons"?lessonRow(st):""}
+  ${here&&g.type!=="quran"&&g.type!=="lessons"?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="memoForm('${st.id}','${draft.date}','skill')">${ic("book")}مهارة</button>${memo.filter(e=>e.kind==="skill").map(e=>`<span class="chip">${esc(e.skill)} — ${esc(e.grade)}</span>`).join(" ")}</div>`:""}
   ${g.type==="quran"?`<div style="margin-top:8px;border:1px dashed var(--gold);border-radius:12px;padding:7px 9px"><div class="row" style="gap:6px"><b class="sp">🎯 القادم</b><div class="seg">${[["auto","تلقائي"],["t","يحدده المعلم"]].map(([m,t])=>`<button class="${nm===m?"on":""}" onclick="draft.nmode['${st.id}']='${m}';drawSession(1)">${t}</button>`).join("")}</div></div>
    ${nm==="auto"?`<div class="mute" style="margin-top:4px">${esc([nN&&"حفظ: "+nN,nR&&"مراجعة: "+nR].filter(Boolean).join(" · ")||"—")}</div>`:nextPlanBox(st)}</div>`:""}
   ${ex?`<label>📝 ملاحظة المعلم (تظهر في تقرير وليّ الأمر والمسؤول)</label><input value="${esc(draft.sn[st.id])}" oninput="draft.sn['${st.id}']=this.value" placeholder="اكتب ملاحظة أو اختر من الجاهز">
@@ -505,8 +523,7 @@ function stDays(st){const g=G(st.groupId);if(!g)return[];const sec=secOf(st);ret
 function sessLeft(st,date){const days=stDays(st),ws=wkStart(date);let n=0;for(let i=0;i<7;i++){const d=addDays(ws,i);if(d>=date&&days.includes(pdate(d).getDay()))n++}return n}
 function goalInfo(st,date){const goal=+st.weeklyGoal||0;if(!goal)return null;const ws=wkStart(date),done=heardNew(st,ws,date),left=Math.max(0,goal-done);return{goal,done,left,sess:sessLeft(st,date)}}
 function normSeg(p){const c=SA[p.s-1],f=Math.min(c,Math.max(1,+p.f||1));return{surah:+p.s,from:f,to:Math.min(c,Math.max(f,+p.t||c))}}
-function teacherPlan(st,before,k){if(!before)return null;const prev=S.sessions.filter(x=>x.date<before&&x.nextPlan&&x.nextPlan[st.id]&&x.att&&x.att[st.id]).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!prev)return null;
- const pl=prev.nextPlan[st.id][k];if(!pl||!pl.s)return null;if(S.memo.some(e=>e.studentId===st.id&&e.kind===(k==="n"?"new":"rev")&&e.date>prev.date&&e.date<before&&e.st!=="not"&&e.st!=="away"))return null;return[normSeg(pl)]}
+function teacherPlan(st,before,k){const p=tpObj(st,before,k);return p?planSegs(p):null}
 function segsByUnit(st,p,unit,amt){if(unit==="surah"){const segs=[];let s=p.s,a=p.a,n=Math.max(1,Math.round(amt));while(n>0&&s){segs.push({surah:s,from:a,to:SA[s-1]});n--;s=nextSurah(st,s);a=1}return segs}return fillSegs(st,p,unitCount(p,unit,amt))}
 function amtOf(st,kind,adj){const u=kind==="new"?(st.newUnit||"ayah"):(st.revUnit||"ayah"),base=kind==="new"?(+st.newAmt||(u==="ayah"?5:1)):(+st.revAmt||(u==="ayah"?20:1));
  return u==="ayah"?Math.max(1,base+(adj||0)*(kind==="rev"?5:1)):Math.max(0.5,base+(adj||0)*0.5)}
@@ -521,7 +538,176 @@ function revSegs(st,before,adj){const tp=teacherPlan(st,before,"r");if(tp)return
  n=Math.min(seq.length,Math.max(1,n));if(n>=seq.length)i=0;const take=[];for(let k=0;k<n;k++)take.push(seq[(i+k)%seq.length]);
  const segs=[];take.forEach(([s,a])=>{const l=segs[segs.length-1];if(l&&l.surah===s&&a===l.to+1)l.to=a;else segs.push({surah:s,from:a,to:a})});return segs}
 const segTxt=x=>x.from===1&&x.to===SA[x.surah-1]?`${SN[x.surah-1]} كاملة`:x.from===x.to?`${SN[x.surah-1]} آية ${x.from}`:`${SN[x.surah-1]} ${x.from}–${x.to}`;
-const segsText=a=>a.map(segTxt).join(" · ");
+function compactSegs(segs){const out=[];segs.forEach(x=>{x={surah:+x.surah,from:+x.from,to:+x.to};const full=x.from===1&&x.to===SA[x.surah-1],l=out[out.length-1];
+ if(full&&l&&l.full&&Math.abs(x.surah-l.b)===1&&(l.d===0||l.d===x.surah-l.b)){l.d=x.surah-l.b;l.b=x.surah}else out.push(full?{full:1,a:x.surah,b:x.surah,d:0}:{seg:x})});
+ return out.map(o=>o.seg?segTxt(o.seg):o.a===o.b?`${SN[o.a-1]} كاملة`:`من سورة ${SN[o.a-1]} إلى سورة ${SN[o.b-1]}`).join(" · ")}
+const segsText=a=>compactSegs(a);
+function mergeMemo(arr){const out=[];arr.forEach(e=>{const l=out[out.length-1];if(l&&e.surah&&l.surah&&l.date===e.date&&l.kind===e.kind&&l.grade===e.grade&&(l.st||"")===(e.st||"")){(l._segs=l._segs||[{surah:+l.surah,from:+l.from,to:+l.to}]).push({surah:+e.surah,from:+e.from,to:+e.to});l.errors=(+l.errors||0)+(+e.errors||0);l.mist=(l.mist||[]).concat(e.mist||[])}else out.push(Object.assign({},e))});return out}
+// ---------- free ranges «من… إلى…» (v7) ----------
+const UMAX=u=>u==="ayah"?TOTAL:UDEF[u].length;
+const sOfG=g=>{let lo=0,hi=113;while(lo<hi){const m=(lo+hi+1)>>1;if(OFF[m]<g)lo=m;else hi=m-1}return lo+1};
+const aOfG=g=>g-OFF[sOfG(g)-1];
+const UORDER=[["surah","سورة"],["juz","جزء"],["hizb","حزب"],["rub","ربع"],["page","وجه"],["ayah","آية"]];
+function planOk(p){return !!p&&(p.u?(+p.i>0&&+p.j>0):!!+p.s)}
+function toPlan(p){if(!p)return null;if(p.u)return p;if(+p.s){const n=normSeg(p);return{u:"ayah",i:gi(n.surah,n.from),j:gi(n.surah,n.to)}}return null}
+function withLegacy(p){const q={u:p.u,i:+p.i,j:+p.j};if(p.base)q.base=p.base;if(p.auto)q.auto=1;if(p.src)q.src=p.src;const s=planSegs(q)[0];if(s){q.s=s.surah;q.f=s.from;q.t=s.to}return q}
+function planBounds(p){p=toPlan(p);const i=+p.i,j=+p.j,a=Math.min(i,j),b=Math.max(i,j);return p.u==="ayah"?{lo:a,hi:b,desc:i>j}:{lo:uStart(p.u,a),hi:uEnd(p.u,b),desc:i>j}}
+function planSegs(p){if(!planOk(p))return[];const{lo,hi,desc}=planBounds(p),segs=[];let g=lo;
+ while(g<=hi){const s=sOfG(g),to=Math.min(SA[s-1],hi-OFF[s-1]);segs.push({surah:s,from:g-OFF[s-1],to});g=OFF[s-1]+to+1}
+ return desc?segs.reverse():segs}
+function unitName(u,i){return u==="surah"?"سورة "+SN[i-1]:u==="juz"?juzName(i-1):u==="hizb"?"الحزب "+i:u==="rub"?`الربع ${i} (الحزب ${Math.ceil(i/4)})`:u==="page"?"الوجه "+i:SN[sOfG(i)-1]+" "+aOfG(i)}
+function planText(p){if(!planOk(p))return"";p=toPlan(p);const i=+p.i,j=+p.j;
+ if(p.u==="ayah"){const s1=sOfG(i),s2=sOfG(j);if(s1===s2)return segTxt({surah:s1,from:Math.min(aOfG(i),aOfG(j)),to:Math.max(aOfG(i),aOfG(j))});return `من ${unitName("ayah",i)} إلى ${unitName("ayah",j)}`}
+ return i===j?unitName(p.u,i):`من ${unitName(p.u,i)} إلى ${unitName(p.u,j)}`}
+function planSize(p){const{lo,hi}=planBounds(p),n=hi-lo+1,pg=uAt("page",hi)-uAt("page",lo)+1;return `${ayN(n)} · ${pg===1?"وجه واحد":pg+" أوجه"}`}
+function unitIdx(u,g){return u==="ayah"?g:uAt(u,g)}
+function segsPlan(segs,u){if(!segs.length)return null;const f=segs[0],l=segs[segs.length-1];
+ if(!u)u=segs.every(x=>x.from===1&&x.to===SA[x.surah-1])?"surah":"ayah";
+ const desc=segs.length>1&&f.surah>l.surah,gS=desc?gi(f.surah,f.to):gi(f.surah,f.from),gE=desc?gi(l.surah,l.from):gi(l.surah,l.to);
+ return{u,i:unitIdx(u,gS),j:unitIdx(u,gE)}}
+function planDir(p,st){const i=+p.i,j=+p.j;return j>i?1:j<i?-1:(stuDir(st)==="down"&&p.u!=="ayah"?-1:1)}
+function planNext(p,st,kind){if(!planOk(p))return null;if(p.base&&planOk(p.base))return planNext(p.base,st,kind);p=toPlan(p);
+ const u=p.u,i=+p.i,j=+p.j,n=Math.abs(j-i)+1,M=UMAX(u),d=planDir(p,st);let a=j+d,b=j+d*n;
+ if(u==="ayah"&&sOfG(i)===sOfG(j)){const s=sOfG(j);if(a>OFF[s]||a<OFF[s-1]+1){const ns=nextSurah(st,s);if(!ns)return kind==="rev"?withLegacy({u,i:OFF[0]+1,j:Math.min(SA[0],n)}):null;a=OFF[ns-1]+1;b=a+n-1}
+  const s2=sOfG(a);b=Math.min(b,OFF[s2]);if(OFF[s2]-b<=2)b=OFF[s2];return withLegacy({u,i:a,j:b})}
+ if(d>0){if(a>M){if(kind!=="rev")return null;a=1;b=n}b=Math.min(b,M)}else{if(a<1){if(kind!=="rev")return null;a=M;b=M-n+1}b=Math.max(b,1)}
+ return withLegacy({u,i:a,j:b})}
+function tpObj(st,before,k){if(!before)return null;const prev=S.sessions.filter(x=>x.date<before&&x.nextPlan&&x.nextPlan[st.id]&&x.att&&x.att[st.id]).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!prev)return null;
+ const pl=prev.nextPlan[st.id][k];if(!planOk(pl))return null;if(S.memo.some(e=>e.studentId===st.id&&e.kind===(k==="n"?"new":"rev")&&e.date>prev.date&&e.date<before&&e.st!=="not"&&e.st!=="away"))return null;return pl}
+// after recording: the next target is generated and saved automatically
+function autoNext(st,kind,grade,doneSegs,partial){const k=st.id+"_"+kind,kk=kind==="new"?"n":"r";
+ const src=(draft.ovr&&draft.ovr[k])||tpObj(st,draft.date,kk);if(!src)return null;
+ let nx;
+ if(grade==="يحتاج إعادة"||grade==="carry")nx=withLegacy(Object.assign({},toPlan(src),{base:src.base}));
+ else if(partial&&doneSegs.length){const l=doneSegs[doneSegs.length-1],{hi,desc}=planBounds(src),from=gi(l.surah,l.to)+1;
+  nx=!desc&&from<=hi?withLegacy({u:"ayah",i:from,j:hi,base:src.base||toPlan(src)}):planNext(src,st,kind)}
+ else nx=planNext(src,st,kind);
+ if(!nx)return null;nx.auto=1;nx.src=withLegacy(toPlan(src));delete nx.src.src;
+ draft.nextPlan[st.id]=draft.nextPlan[st.id]||{};draft.nextPlan[st.id][kk]=nx;draft.nmode[st.id]="t";
+ if(draft.ovr)delete draft.ovr[k];return nx}
+// ---------- range editor sheet ----------
+let RE=null;
+function rangeEditor(sid,kind,target){const st=ST(sid),k=sid+"_"+kind,kk=kind==="new"?"n":"r";
+ let p=target==="today"?draft.ovr[k]:(draft.nextPlan[sid]||{})[kk];
+ if(!planOk(p)){const segs=target==="today"?segsFor(st,kind):(kind==="new"?newSegs(st,addDays(draft.date,1)):revSegs(st,addDays(draft.date,1)));p=segsPlan(segs)||{u:"surah",i:stuDir(st)==="down"?114:1,j:stuDir(st)==="down"?114:1}}
+ p=toPlan(p);RE={sid,kind,target,had:target==="today"?!!draft.ovr[k]:planOk((draft.nextPlan[sid]||{})[kk]),p:{u:p.u,i:+p.i,j:+p.j}};drawRE()}
+function reUnit(u){const p=RE.p;if(p.u===u)return;const{lo,hi,desc}=planBounds(p);let i=unitIdx(u,desc?hi:lo),j=unitIdx(u,desc?lo:hi);
+ if(u==="ayah"&&desc){i=hi;j=lo}RE.p={u,i,j};drawRE()}
+function reSet(f,v){RE.p[f]=+v;drawRE()}
+function reAy(f){const s=+document.getElementById("re_s"+f).value,a=Math.min(SA[s-1],Math.max(1,+document.getElementById("re_a"+f).value||1));RE.p[f]=gi(s,a);drawRE()}
+function reSwap(){const p=RE.p;[p.i,p.j]=[p.j,p.i];drawRE()}
+function reOpts(u,val){const M=UMAX(u);let h="";for(let x=1;x<=M;x++)h+=`<option value="${x}" ${x===val?"selected":""}>${u==="surah"?x+". "+SN[x-1]:unitName(u,x)}</option>`;return h}
+function drawRE(){const{sid,kind,target,p}=RE,st=ST(sid),segs=planSegs(p);
+ const pick=f=>p.u==="ayah"?`<div class="row" style="gap:4px"><select id="re_s${f}" style="flex:2;padding:7px" onchange="document.getElementById('re_a${f}').value=('${f}'==='j'?SA[this.value-1]:1);reAy('${f}')">${SN.map((n,x)=>`<option value="${x+1}" ${sOfG(p[f])===x+1?"selected":""}>${x+1}. ${n}</option>`).join("")}</select><input id="re_a${f}" type="number" inputmode="numeric" style="flex:1;padding:7px" value="${aOfG(p[f])}" onchange="reAy('${f}')"></div>`
+  :`<select style="padding:7px" onchange="reSet('${f}',this.value)">${reOpts(p.u,+p[f])}</select>`;
+ openSheet(2,`<h2>🎯 ${kind==="new"?"الحفظ":"المراجعة"} — ${esc(st.name)}</h2><div class="mute">${target==="today"?"نطاق جلسة اليوم":"نطاق الجلسة القادمة"} · اختر الوحدة ثم «من» و«إلى»</div>
+  <div class="seg" style="display:flex;margin-top:10px">${UORDER.map(([u,l])=>`<button style="flex:1;padding:7px 2px" class="${p.u===u?"on":""}" onclick="reUnit('${u}')">${l}</button>`).join("")}</div>
+  <div class="row" style="gap:8px;align-items:flex-end"><div class="sp"><label>من</label>${pick("i")}</div><button class="btn sm ghost" title="عكس الاتجاه" style="margin-bottom:4px" onclick="reSwap()">⇄</button><div class="sp"><label>إلى</label>${pick("j")}</div></div>
+  <div class="rngprev"><b>${esc(planText(p))}</b><div class="mute">${planSize(p)}${segs.length>1?" · "+segs.length+" مقاطع":""}</div><div class="mute" style="font-size:.8rem;margin-top:3px">${esc(segsText(segs.slice(0,6)))}${segs.length>6?" …":""}</div></div>
+  <div class="row" style="margin-top:12px;gap:6px"><button class="btn pri sp" onclick="reSave()">اعتماد النطاق</button>${RE.had?`<button class="btn danger" onclick="reClear()">إزالة</button>`:""}<button class="btn" onclick="closeSheet(2)">إلغاء</button></div>`)}
+function reSave(){const{sid,kind,target,p}=RE,k=sid+"_"+kind,kk=kind==="new"?"n":"r";
+ if(target==="today"){draft.ovr[k]=withLegacy(p);delete draft.adj[k]}else{draft.nextPlan[sid]=draft.nextPlan[sid]||{};draft.nextPlan[sid][kk]=withLegacy(p);draft.nmode[sid]="t"}
+ closeSheet(2);drawSession(1);toast("✓ "+planText(p))}
+function reClear(){const{sid,kind,target}=RE,k=sid+"_"+kind,kk=kind==="new"?"n":"r";if(target==="today")delete draft.ovr[k];else if(draft.nextPlan[sid])delete draft.nextPlan[sid][kk];closeSheet(2);drawSession(1)}
+// ---------- subject lessons track (e.g. Grade 12 Islamic Education) (v7) ----------
+const G12_LESSONS=`## الوحدة الأولى: من الأخطاء الشائعة في التلاوة
+أخطاء عند تطبيق أحكام الميم والنون الساكنتين والتنوين
+أخطاء في تطبيق المدود
+أخطاء عند تطبيق صفات الحروف
+## الوحدة الثانية: قيمنا
+قيم الحضارة الإسلامية
+من القيم الاجتماعية (العفة والطهر)
+من القيم الصحية (التداوي)
+من القيم القيادية
+من القيم المهنية
+## الوحدة الثالثة: عقيدتنا
+عالم الغيب
+الحياة البرزخية
+البعث والحشر
+الحساب
+نعيم الجنة وعذاب النار
+## الوحدة الرابعة: هويتنا
+الهوية الإسلامية
+الهوية وتحويل القبلة
+الثابت والمتجدد في الهوية الإسلامية
+دور العمانيين في تأصيل الهوية الإسلامية
+## الوحدة الخامسة: معاملاتنا
+المعاملات المالية في الإسلام
+حرمة الغش
+من البيوع الجائزة
+من البيوع المنهي عنها
+## الوحدة السادسة: من مدرسة النبوة
+فلاحك باتباع رسولك`;
+const LACTS={learn:"درس جديد",rev:"مراجعة",test:"تقويم"};
+const lessonsOf=g=>(g&&g.lessons)||[];
+function lessonsToText(g){let u="",out=[];lessonsOf(g).forEach(l=>{if(l.u!==u){u=l.u;if(u)out.push("## "+u)}out.push(l.t)});return out.join("\n")}
+function parseLessons(txt,old){const prev=new Map((old||[]).map(l=>[l.u+"|"+l.t,l.id])),byT=new Map((old||[]).map(l=>[l.t,l.id]));let u="";const out=[];
+ String(txt||"").split("\n").map(x=>x.trim()).filter(Boolean).forEach(line=>{if(/^#+/.test(line)){u=line.replace(/^#+\s*/,"");return}out.push({id:prev.get(u+"|"+line)||byT.get(line)||uid(),u,t:line})});return out}
+function lessonDone(st,before){return S.memo.filter(e=>e.studentId===st.id&&e.kind==="lesson"&&e.st!=="not"&&e.st!=="away"&&(!before||e.date<before))}
+function nextLesson(st,before){const g=G(st.groupId),L=lessonsOf(g);if(!L.length)return null;const done=lessonDone(st,before).sort((a,b)=>a.date.localeCompare(b.date));
+ if(!done.length)return L[0];const last=done[done.length-1],k=L.findIndex(l=>l.id===last.lessonId);if(last.grade==="يحتاج إعادة"&&k>=0)return L[k];
+ const ok=new Set(done.filter(e=>e.grade!=="يحتاج إعادة").map(e=>e.lessonId));const after=L.slice(Math.max(0,k+1)).find(l=>!ok.has(l.id));return after||L.find(l=>!ok.has(l.id))||null}
+const lessonTxt=l=>l?l.t:"";
+function lessonProg(st){const L=lessonsOf(G(st.groupId)),ok=new Set(lessonDone(st).filter(e=>e.grade!=="يحتاج إعادة").map(e=>e.lessonId));return{n:L.filter(l=>ok.has(l.id)).length,c:L.length}}
+function lessonRow(st){const g=G(draft.groupId),L=lessonsOf(g),today=S.memo.filter(e=>e.studentId===st.id&&e.date===draft.date&&e.kind==="lesson");
+ if(today.length){const e0=today[0],bad=e0.grade==="يحتاج إعادة"||e0.grade==="ضعيف",nx=nextLesson(st,addDays(draft.date,1));
+  return `<div class="row" style="margin-top:8px;gap:6px;background:${bad?"var(--red2)":"var(--soft)"};border-radius:12px;padding:7px 10px"><span class="sp"><b>📚 ${esc(LACTS[e0.act]||"درس")}:</b> ${esc(e0.title)}<br><b>${esc(e0.grade)}</b>${nx?`<br><span class="mute">🎯 القادم تلقائياً: ${esc(nx.t)}</span>`:""}</span><button class="btn sm ghost" onclick="undoLesson('${st.id}')">↩︎</button></div>`}
+ if(!L.length)return `<div class="mute" style="margin-top:6px">📚 أضف قائمة الدروس من «تعديل الحلقة»</div>`;
+ const k="L_"+st.id,cur=draft.les[k]||(nextLesson(st,draft.date)||L[0]).id,act=draft.lact[k]||"learn";
+ return `<div style="margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:8px 9px;background:var(--paper)">
+  <div class="row" style="gap:6px"><b>📚 الدرس</b><select class="sp" style="padding:6px" onchange="draft.les['${k}']=this.value">${L.map(l=>`<option value="${l.id}" ${l.id===cur?"selected":""}>${esc(l.t)}</option>`).join("")}</select></div>
+  <div class="seg" style="margin-top:6px;display:flex">${Object.entries(LACTS).map(([a,t])=>`<button style="flex:1" class="${a===act?"on":""}" onclick="draft.lact['${k}']='${a}';drawSession(1)">${t}</button>`).join("")}</div>
+  <div class="seg" style="margin-top:6px;display:flex">${GRADES.map(gr=>`<button style="flex:1;padding:7px 2px" class="${gr==="يحتاج إعادة"||gr==="ضعيف"?"a":""}" onclick="recLesson('${st.id}','${gr}')">${GSHORT[gr]}</button>`).join("")}</div></div>`}
+function recLesson(sid,grade){const st=ST(sid),g=G(draft.groupId),L=lessonsOf(g),k="L_"+sid,id=draft.les[k]||(nextLesson(st,draft.date)||L[0]).id,l=L.find(x=>x.id===id);if(!l)return;
+ S.memo.push({id:uid(),studentId:sid,date:draft.date,kind:"lesson",lessonId:l.id,title:l.t,unit:l.u,act:draft.lact[k]||"learn",grade,notes:""});delete draft.les[k];delete draft.lact[k];delete draft.next[sid];save();
+ const nx=nextLesson(st,addDays(draft.date,1));toast(nx?"🎯 الدرس القادم: "+nx.t:"✓ أنهى قائمة الدروس 🎉");drawSession(1)}
+function undoLesson(sid){S.memo=S.memo.filter(e=>!(e.studentId===sid&&e.date===draft.date&&e.kind==="lesson"));save();drawSession(1)}
+
+function lessonProgHTML(st){const g=G(st.groupId),L=lessonsOf(g);if(!L.length)return"";const done=lessonDone(st),pr=lessonProg(st),nx=nextLesson(st);let u="";
+ return `<h4>📚 الدروس · ${pr.n} من ${pr.c}</h4><div class="bar"><i style="width:${pr.c?pr.n/pr.c*100:0}%"></i></div>${nx?`<div class="nxt" style="margin-top:6px">🎯 الدرس القادم: ${esc(nx.t)}</div>`:""}
+ <details style="margin-top:6px"><summary class="mute" style="cursor:pointer">كل الدروس</summary>${L.map(l=>{const es=done.filter(e=>e.lessonId===l.id).sort((a,b)=>a.date.localeCompare(b.date)),e=es[es.length-1];const hd=l.u!==u?(u=l.u,`<div class="secH">${esc(l.u)}</div>`):"";
+  return hd+`<div class="row" style="padding:4px 0;font-size:.95rem"><span style="width:22px">${e?(e.grade==="يحتاج إعادة"?"🔁":"✓"):"○"}</span><span class="sp">${esc(l.t)}</span>${e?`<span class="mute">${esc(e.grade)} · ${shortDate(e.date)}</span>`:""}</div>`}).join("")}</details>`}
+function fillG12(){const t=document.getElementById("gles");if(t.value.trim()&&!confirm("استبدال القائمة الحالية بدروس الصف الثاني عشر؟"))return;t.value=G12_LESSONS}
+// ---------- daily excellence certificate (v7) ----------
+const CERT_SIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAACnCAMAAAC2JR22AAAAkFBMVEVuUR6QZyIvIwdmJA5lShx5WSFuXSqiain/AACJZilRORH///+IZiv//3yoWFRqamqpqVT/fn48KQj/qlWjoxn/fwCsgjThpCpYPBAUdgOrKhsA/wAAampqAGqVeEH/AP8AAH8AAP9VqgCkgED//6oAAACicyWdcCOXayOgbiGcbR5/fwD//wBVVQCecB5ONxF0hFVNAAAAMHRSTlOf6B0TZ9IVCwGlYgFpAgQCAwJEAwMC/gSEAwQBAgL6AQIBA/8DAP7++/79AgED/k4jednnAABbyklEQVR42t29h4LjOJYsChAk5dJUluuZ2WueIwEaSf//dw8RB6RoQIpSVlX3Xu1Oz3RVpkSRgWPjxFHFb3+dw3+W/7YokpyvpPvDs4n/tLkuvcOm18K7Fsn8J5P3X/X9ze+5rUYpU+x/xTvx2zfF3/NSf+Azkmuy9Ff+BiZpmqrM8ZWpFC/+VRu93CyJPNBNj+HdP7IoFtpCpUU+wXSemfVnkihVnDZ8LK7tmqZm2xM+83YkkS/fTv5IOWfd9RfgRh5BUfyfC8Bj5rLj8nME9srSWv7HWuLwmJrIoWwK46yaWwJT/Nhyo5PMppEna4prls5QraxKVt5sV6SlSzYYX/8TR48Vpwqz4ZgYAVb0lA3vR1ukrvS3zSOw/bR9NngE2fX/TACaNlGurEq3YC5MZm2l/ausqrIC/Eq8/OFW8zvy5mGBUz82X0fr4X3fEOAHrYv+RZbNLs7QvKw4zyQr3ZaPLfD9cba23Wj/tv7LlxEEeivd/9m5uPo3rXRdrp6S+KuZfaS1F1vq9O/xwr8SgPu2aPZTA+AxYzUAFXGUezzGqtaXS+VfFq/SY7D2//TPYXpzG3/sbe2fZDN9ZNnXDV7Y/+Bl+sv0zEd/bfnEvilXR352fClltgH1iS5dWde6tGYOhLaZBQP+e8O0qbFle/e30Q2DAuV/rPTH1h+CR0LM/dypyAXqEqD/939vADbzkLvFUXVAFRzW9HXyz9n/jTdMFj9QE4FwyLW3GR6FB2/zBq+8eCndBf5pP3AgX13pb+HdGMYUibOXUk9tnaG3nfjSU6H9NfgrXrIvJyJAmzsO0Nv/rJQvVVod8wHv49Pqv0yFny2dGX62jwxdSYdreljTUTgfVGzPwc47/DPVWd5dt/e/MLn+I6vKY3n/3wiAJs9jcbmP3b5NzE5V1zBo/invJnGUSYlOPqLwqvyPemPo3KXEI9tN7aWHphsGbGd4uNrBxd87HUfn392Z5jyLK7NkCkpemFPnZsmwfcGZuetWv9GiWcYgpR3/XZ6nmb9bb+On4W1RXbnLxX/J3fgvgBItSUfLUCRTzj6UhuyQbfgQs+y/b+u/PG6pratK26wo/vsAcD9LU5v3HMfShxLDg3S1AYDO27MZZDPYPlg/7xy9o0Yc6M1ZCW8MpI1v7rnYwU4imnofmQb/dOtyZsViQVvlg6aZHVIzHH0vDoSNN4HNAgBzXLXNkjsO2Nt/DYsOs+a+jr2D/yY4TOdxZuHxUNU+JsvMBJn+e3qjbPZt+Ncrv9Lmx7f3D8W8aIsb/NKD2z8yW9fekMIJ/3cCoA8dDhOvlxepBRLGtki5itmtmwOwQcLnJPK7AIBlWQUnjPfxbvttGnf5CBDFh7x/kvsCIT7dtk2nFnZS3nBiRPJiVs+Y5MZNg7jI1W7RrLY4OiXtrrkDev+EYeRrHpGbc2jaFBAHAgcY9+6C5YALv+R+kD/hRwFOdTs0rffSL/nmSqxkQzWeUOdCDCyuRN51+Y8GoDlHYvBpkpCoUuOb2D6A5lP3T+kKZ1FOXDCDsnIIwOCE8fLn1Ic3yRhRibYEpu2rdns8Mz5HWKxkNYZR3s/gHIzRBlRPb/yH/zO6wXLZwuGLEg/5at6NTOG4yxEI1v4EDt2hRvThr3pQgvRf0GbXK72CmuQm8AiIlmkyr84l7Xmr8z2zFJvh4/wNqPqLzplJWeWDASbq/2wLODYbRzdCGr8lvk3t4D47v5IgxGDZJOV/nyeZZomIe4A//gsBiHs1qwQnls+xHNQezgiiHbGA7GQNgLAubuY2vRkusyly/VHyBwPBuYpa1QTfB9Z4HI9GaypZ9z/KIQAb3hmfFNWA1Ht/ByVVU7d845YcI5G2cMIIUa1mdGDyZoOzKpIkzWiGYbUH9xU1MPcvRkooL/yDAchWRjt46lps+SBIeyt2JdDD8miInT6Q5fpn6ON+5bLxUzZFjvMIh8MshP/bBSt4gQ+aVNkaf5eAU9zFfPBX8CwOphFWI18MWVOmILi+4/ggZFM7t0fkhkvxiNVFrCH36mNEIN4DSI1zrjFM/fuo5HTewxP4CPdwCz9z/w4MOCS3bbqKlUc8kiQfm5jRVRoVigkVHUlq1bYCNN/4KxIP3jd8nrqGB/FWpCXw91fTfEnUPxiArfHmG/62HYTEyFHHedMZCZ+/QR4M3so04mS9eUobQyhOP8jHWSz6hReA6G+PZvSvfWSiknZamyNYXV3bfITNI/IQ5JmTpzYxgPDUQPewyAuQTE1zw5QTUPfZeCywZGShCVKElMtGSKGexy4Ng8HD8MscGDb4E+v/qy+ZlmLYfDaSTp3/VYUAxZ8+/8bXYkMFGj8iea/PXxDXOD0s7/snZvEId5L2/4NjQMFbV/IU9+EfUWWHzaicmQArXqU9Aq0N7nvn35Jkmkey9Su931s3mBhBO2QWfjU0TABRPTr/DZNHhEhVeXhbZBBktrxoZtweprtBwSXSUQvJOZ6ZSj5iRUCrK15JXaZLpogw9efIP3HjI00C8HVUcMFfV45tOoD4B6KBBeoCbmHq7xbOqff6emrGl6zfUWX0KDWPn2aDs7/eN7gcWJYzAGj/qRZwz1oRTFvvcOEq0qu3YDoZwZTVLrpDjTgDVfbl6kieXsdNNXP1OMwAvoU2Ox6oz3OAjkhK5OBk0vZ90QLS1TuWcfaD1B1W5zwsoKPK5qQmWcPb57E2iAbiHUK45dAf981KjTxPmfDuxiFpzWDjVvHO/KX9kGvYx0I5Gnubtam9B8Azj016kJspAXYGqzp84x1vB4uLOwS1/1AAIjSpkS7YrvON8lMCkzdsVr3j31lSl9wuT6QMtl6eezMmwcuY8PwTpDcV8pu55Wn9hWjNAly8cFyWbjGFQukW5X7L3LbpAajs1AIiBgzuzkNanWM9bDRKLAMrm57XAIjIS6fA+agVhD/wd9X/+qUKjTdGA2aVt3b+i0l/cQ+Axlva3CiNG+KNQX3xv6Rwh83IvL5JnOvDQt7A+vPEht8CwAbNjBLntXeLqH/ukMQPUzWmhrAKsBtWDrVCpWzpTpmJVz4nZocE1Ps1hEsRG+DTnIskLFNryua8f6I2XTLjSRYAyLyzHVbqCMDcjMu+Uh/3CMnnV4IIDk6B0YYuviwC0AMUfrbUqY9iRq249+LwU+oqtLOm2KOOus6vOYO4AzuwTsQ50+ICXD5EqBmcHPiUJz0gbwFpxPEDuQ9XdfK7mIufAmAuxB/SA3hS4YCIxL1JJxWNPle7BCaBf7pftzf3GsQ5SDJwf2P3IkcsQMKCmjx1xE8sg+vVRogHYHW53KLtPFQ+zk2Rq0GSm5bBb/mE5zoHoGGHG7YeUYc5NcsWkJnPBbnTrA2dsk3M1As3FkbRfb0T2qEg451puZgE81J83sE0niVwDz+eymZ2R3PN9soFJ6BG2av5JwJQal4wBz7u1nxWaqEBdOZXJ/WF5+mhVhHgx1o9qnpptAlLvyWmaRTPy+31YK81AtV4PyTxvhZFSgSCdVf4A73B/8renIdZegdAJ9lQ9Fk7VgotrOASL3VnfNqOrN5q+EGa7fMQxQZUDLayEd3AAmb3UlvJxHAqzCL8fDpH6034+WDdx7DfYuWpd9xOxKE8JvRv/0gXXBRXeC+4L4c6/LkHoJneBIRL5urDOP9c0MZK9GYAnlEwQERck7YQf6L+ETGLAAC/TW/9kSG//8DX+PvDaJHy5fABSd8+dAy+U3f7xZ1QeHyGihDJJfFOCHs4rDuZOBpYhQJjCidDMwuYfJ3ieE3YwKxYwlQ2vQsBmECf00YBaFityZz4AgQITsEBvS5UR5HNI+D2/195U898+J9ZhhFOKZyJPyUfhXbpqgdA0FjhwB/dRgC2gF9GIhwbLPtoS+PfjIBQ/ZhbwD0MMzoFWXy6IRCarNR+dRj4IAB9epokzo2ezAGWARgsq1jNty1wQ9jAKZe/455cp5pBBe3RpHnZhKoj+GT+xvoo9Xo3CvuGbKp01/idP7LhgdwcTyvjx7XNSoHDI7DSJIAwUU4jqd/vejXhytSWH4UbzlAJxS1MnVsNV4Wui/RDbQMgrN+RhV1Uq1Y4TqBlwhDHQz0we9kcaxcB2HEdOuLCGWElS3F2+I5gw+jAUuRnmYgd0hWIxAjiVhxnotiBLWm4fQKVzdPc1qfUmibQ2eMWa6Ajn5if0K6StPdiEdGFqss9QCsJaerQYvpzifCpK29uQYiBaTc8e/6rH5Yj/T4jIL0Cv7Dh7Xdw8k54c/Ua/sDesNq70XrWWL5VA8v44NEIgOyQ3bxQKcflPAfghcyca9PMQJMSgKEotEjNb3DjnJCBHIP9uY1hVRGY2ll33XK3tJ2GnebE6FsCaJ4Jp45FsWkeD4GoJSGLCIyMB+a/h6mfK5bFi80+kiYGD+oQswljV4mU0xt0JQXpe+9sUC+t647gtByIAIAXaaFGQr0P4bOr4g4AQXl1uZhApMF17Wo9uvMBgLZccrEtShg+2dIaD26lMYtYIlUkCTnGi9HBiwykwTy3bkPJAKFiOYRx05Wc8bVIK/fOCtFma7Y92JSNJKku2OSPmD8ETDgm6GNuzBJ8nngODcO7AKSHgplRd9uLZ38DDpxuqGmI1B1+m6lD2zeSer6zprLgRm4ARMukKndCRWaiUOvLGGR/SafWCTUx4tUBQFg/ErzcalXOEGBMSFlwm9854aHaa75xwsi4AYzFiGipwNYcL3QgCf7YbLb8Dx5kBgI23cwu36i0eP/lEDyUaJip4iFCamOQgd13wZKHsPSg7nrfNLOBEeO0t5dzwzbOtTMrrIVY7WOXg8hso0ZGiBHS30Cw2TnqfXEFj9vm+/cxANGguNCblfOqmwCwZP5azgk2kzrWEZUYxLjR0AFnA0mAVmW6LQKzB3Pq3huuzEklx2o0/vQxRwXokWBMhdPmj9TMBTfJRuLDQ94XITQ4v+5/PATAli3r9FDencg+CT/A3s1BjJJaaXY4CCTmkd2IRrMn5aaOI1s6cm5pvFAFF1zR2ef9ByTqcBgf8u8EIPsg/rOqecwPANa0aiAA1Wv1uxapMKK7q3c6NouR/A0JgOTKbpl0N2GMnuT8lDcQvAkfMISa89tjxRTmISmvYXZbwRr+teOabVt8kSwVpcfTo5R8jFBpu2EU0B9qH9XdA2DKHEwpKZC9xVrw12zAHdgX/yIBoI472i+FLhcsIG40Wv+VDUNQZugjZ4aZACTANGqaU9qpByDIN5j1YA1juYd7lsj5X7hapeOTxGysWPJctldB8D7JkXNJPvGtSK3hfXwULR54FxImUAebett3Mr9+cYPkNXc/9QuqvjD5jwFQsY6WbDCWipHtysyWDylV5rL0yHd7fd3FH6HSyRCAGHMs0RKOahy0im26ZQDqSkrZtRv81Jdv35qJizhIzRAUDAxMTYMzWEA8+orDRtXqTB6i7cxjGp2hY7JUrfFJcr3V1rx+SL9XsepHU032tk98Tw9jBc/J37K/eEKySU3duwenfqX/9Sl/Cl+EkaurfSQJkV/fJ2Fe9n7hBtMgq/1tcFSvkvadmsVK6XFKEsoo4BEHIJlji/5QIcrxEWD9L04Sr8YoachByoPiMNpk+rYDIJyWDjT3BTPFACunYTktP5Yj0J5tNF+mCc0BNquF6seq3xO+UujkBhnzGZzNdmpH7K9ULmAvS5F0kX8BFk+PAdDfwgzR+aYzof1TXs9WRJSpvXODJkY04xz7ZSFgf0dJeSFoJgAR+yYg2LrVyvjXHoAcnHUT8SICkCVmuzMwQzpZyIBJkuzDhf1adXneX4zDDz905YSbvdQXVIJcBtPa38kk2TZhborgp1Ysr/ultemWrqUkaambK38IgNLk2AJAmaG8W4U53/24qVlQ0s1dACA4q0uDQqAGCAApwHJcK52wbycVGM59xgBYsVfCxvHIo4/xh4zbZzV3LREHp3f3QfPq/5NqUXOqtfSYr6PsLbcvG94oaEJInJQsl3x+qXYQ8VNXoM3xI5M0Sx/9AFYlNuXa81HsSInsXrruUnMafQNTkzC9VLJQdmFSDQ0H1BBZKAQRaS2VhzSHlACvJrxlPvH1WmgRNueEgtVzAJ45ywB2+O6eDWEpZIry2LFG3fglE/mmsr5YYZNilHlQCvj5UuSbTIQOZ2zpfJz36uc2DboHYkAEzdDVwRyGsz+VetCGog6/3xJrwEl9Ln59b3I9aTv7OAWl6HpBFYNspTgAefgqlo0NqXCHlU9+8wCsUIRxwlKJYIO+1VtjtFSM/jkH4C4kTHq3JTQzPl5JTnfMR9Gx7Cm1gOKxfjEz/r5enxUNn3cCDaei/Vv01z/8e/3iHLjBN+UwpGUTSZtHAWjAEd4yj3/2p+dzAARXZfIWIsWxyACQr7cAwGOYmSL3bt23dAC0IuegZm95IgDBCMwx0pNkMxfcFlfOzLt8C/5ei8PPdQ/c7ERLke8JZjfIVqBxT5Q12+tUUmepAyCaOtflh4m6qi5+8cuQmRl4xQxxHgNgk7v6mmz6oPzTJUyTyXjduC5A1kJcvU8G9tI4We7I1kbHgF6t7gOA4FuVMUEbqTimoJxZqTrOg8mG/EQxt983fNNvzWG9DXtm3supGwzocMKSSDrPo0l1F4ANy89STv2+gtLDT/3Lm8NnmQgE1c0dvH971AL6HJrMyvvQShLzSWu9sxFCfMaWp4s1tUTtLltga34dAPBOmkgAWjwhAnAfNc6cf5GAeB99wJYCbh/bnkq+/CDMB+N1TQ0nR1EQp6Tsso/EIO4+rRr0o+AMmlWzXP5yC4g+0xFEjo4dqR7DRBjBVcmfkNNUsSYY21a0gOe4C1YLFhkArOz6+PoAgM72LrhYAmBFiEV+nZkLyWuf5xijO34F/GRqGl1zdV27Z/dNkLA2OrW3xZ/jzTz94ofKwSoMDeWMBB4CIOdsKPRks+v9QOPT997Nm1Pn0LZaAmCyNAhKALrKui3SzgAgKdGrAJSIMiKTyCqx//3MbKqHyKWfFs1VwoYvdcE4eE2u3w+zUDdxx3UxajQHhTl4R1sQYYb9Hbq9Oqjfns6PWsD/LTqJNbsA6e/X03Q/X6Yzj8QRp9+PcQvoyjg9lL/YKSNsAaClDVsHIMxRBGKpHFNvHD/JY2JtGXRCa+swgCLWb3EiQpXr6v4NNSlpTLM7+q5fIEib/uoxEdw59Ar6UYGH2DBQYaE+ldTPd78TfWzbpBMF0eBJaxdngRKA6acAyNo4s2ARNdzvVgGo3S7u4Mqg8/IZZ8XEV4uELkaHkHnkK67FmMTZNUol3tHfIZbj78bxtICMgcwv5GPtihf0Qf7qDf5DAFScDoYGW1n/htMxz8Fm1eoOgHEhiXsAdHcBeA7/VBS/iUw/jQHoUIeZBAFBM/hgPnd7oK6Rc1BQ10E2RzNsT1bP7B32Hke3xYHduzwAkEnIbr5H5TMv6BEMLjEOwLh3BcFAHziiiVKAzov/+VsBGOmOEkc1uHixUA4AnEugTgG4/IhaPPMikJQ5V5vly44kAsAGpSMnQtafsn+B64c4kyXJ23z5nbpVZtqV6I9KlJhL3TAD/IVD0wmBeHgcgE2zUswrlOoi1e0W8IzzpUxhUhlw0KX6nTNUS7XZhPF9HEfNcoEZALQdAM2i9Usz+VI5I83SLXQVOgtoRwA0r6g+s8JgPmUymgA/GllqZzjMl+/OdyLX1K2TszPGteQN3rfOrHWippDiLiSPf4UvK8cLjmq3AsBrlKapwjYELVKH5aeqlObuLdC9BRzTEZYNGelD5wUAJkEQ3S2fG5TH0gBAzlzaMt5XpbwmpX3c6E75FP1Sci/UJ2qgpoMfu6aXjmz1130WsIpy/uV0nTD9AJo6qrjfNlweLCB65phbfmJe2OQrX/Cr6wdgVDxRjwVSiRLibCYPx91XkrjnZ/ZrHvgKfsj3SCa05kmzbCH0N91UUhUvFLad1mreWUDoLNQLAOTgH9SEte1NpFSfwcZJpp4y2e5nSLQ/Ykhf1I/8QSfbpb3r0Pe46GyBirUP1NOSceQmOFG3RNan6c3naS/P9AT5x8Vhpi9kCYX5rPmt2ZtERQmWPnrkALk/kpfLxbrPVSkNOGxfVjywujHkBipIdwC41uLFpiTMJEX2YOXMN6mU0gNQ1OYWmCVQuLbc7tQJye3o4aRKNwbLD+5i2hbm7ERPXGT9gEAR9NgSTvo7Uy9FRf7vFOWA1fRw5Du+zIJH5/DaFnbDEF4F9dZ9/BhnrbBa2zM6Y0Ov6VI1XUqYoDVdUJnP98/H2ZBL87g6nZdDQApgGg7tDAW7rziTlzgAr1m6f1v6SEUA6nl9BIwvFSYnM1EGhofVqHy8LBUCAwA70au8+JoFbl4b+WSr3l63GJ3QchOpT24YKLa7c71Ak2RpyHYdFDP55v2Rmr5OouSvt4dae3/5smUyxVB1ulJE7aU9I0eT1vO/YjWOjAVWUIF0bTc0vdcAiBCbW232iwAUHt7O370hAFMRy48AUCYOZndl358rmcp041ItnIY8dYwmCnueAPSmHuf0yxoA6151LdX+t5FdNrFoFiXNj/sBSQKOXklVP9Rdtg+Yi/mPz2qZ0Jmezyzhm7/wlRbzJ5EHMSi3NdlEK/4n8oQPEZldqBR/Q4Xb32xJBmcATBakis8tNiKIoKFo/OSvTxtARmRgox2WTviJ7G1eXTrUwSUdggDc5hf6Mw4AuooueAhAqqlTmIZrY7q/yiGqDwAuhBmUTPcGENvnXv2/5Qcn3NB9zP1hkkbn7+s1hoJhmlAcam5RSiN0g3UARjzX+RuqM5L6joPuXaAXkt+qD8msxN2Qf+6DjLetV4B9JqgzG+/r1cLSWaHfUtcu1gumXrWKcCO51sTWsj6DkcNnqqyY1hZaUYY16efoVWLtksFCOTUBoBMVorlJeTfz55qkDHfjANxJbTZQTExvIXK266tF+nc+ACCEgfRPtiDyhcfiIgKVUytlQLeCQglWV1pp1iePnOklLSiULNVu1j7+T/HCTZH+WxD0TpuZLch3auM25nAELDQaAZWVyGFHwWIUUdoIAN8kl08iOVYmeps9R/RTjSYlArU1I5NIWfSNe9b8dWL2cEDqbKnRZimVf/+hgMIe1py2LGvZarQBpxX9Kk1/543xR9OHqCLmMimzTAAIsQP0CoyzKBMvTffxKK11YDr4webyiEuu+vbIDeXqkYi9zlUmJWwzC/Wl2M4mC8o9rPJ+prLL8Ij7o1S2UmgUgdk6uGg1fe55vLzCB9+pLjX7/f4zV2pCLdFqbASR4LiJhMCQv7BcxjFKXyhZUGb3NI0bqeyFH8Td0ZoA7JKQs0xjs3Mx5ThCUNWBcppH6xp0FJ1Ql7/fq42PTIbpVfG+Xy6Ac0cj+fY2U08c77yNAXDv01+GfnPmYCpBEHm30CGhlvn0e+ybR4KABvcToxhqEguc2mlQXNuQsquIaYorH2Bl8nFZb/NxANLjXDQap25+yylPoDn7MFtdCrHne8pbXTcBN/WtuAGw7n/xIwTnldCLhwn5DxEmdisATDS3eiIXQ5qwONtsZA9WyUG82Kn9kGPCEZSqqzp/eaZztBQwvM6tkWm4PgxKqmXYzBLS7k9RGL1HMT470+tlp50IgMbVsXJnFyi1srvvR1H8IgBWrhZFCirJZ8d5tZIp6wUy4OdxcEhFglUAilyt4+olIXMQgOUQgB6fbE2JlOjb+BZJGkwNj/2SXQMAnUw3nVbCXUby9WDLwKzAT4EPkk036krGPiZfGlh8jyJFiSSjNwEimehEHhRMz084txPpNuW4HNROqhM5AVjWEWkOPN1yuiSryxr8z78Wv+TVzxYFyciaMfB1XqmpZJvf92mH6A4A8fyOSvxZx9sCAEHiuQEwlUfAR76PPE7szK6HAPRvMQiAVQ/A0/p3VRQatFwMuI8kW6wAibJaNu+ibHzt2Djb2nHZy7JEkcQKO0r5XziPx09xiYUsPpSho8DHEJDBAl44YT665PM74BtroXA1xi+TEJYBd3IKuCjTBX2JycHPOPqdjQMCAPBSrgGQw9uZk4Ja7wwAQFaQ5BeNzEhzCd5czowArDm7NbSAiev3IXKjHIq79wDIMnTYBj9n8MgKm5q7tF2Gca8niwtTACbX9WDtiAAQdfkLgk+BHy6Rm+I/QwA0wkofPbG0VMOjhyIq1mSjFHhW4xKhh1n0we6WI4ynXtAPhCZsyaZekAgc65O1ButTymxCvb4LQA+mlwN3REM0/zps8MhAN6noNOnkJd1S3ykA7RiA2I6d7pMRAN29hmRC5WBSZyBiNKNg5Jrjd/7/mKvuniUxAIC3Kd8WqnbNeiNKY2tKhaWTWgb8bLczt+wEZJ+MA93P8R4XMyFOGTYTHEuMo6m4tvW3I64QsVtI8p97/Rc2qdcMsrSmELPVqMfPS1gvL9MSzToAmXocWFvASNHLzblKjaCSyn433bTUiREAlt3cZR8G35o/AsCqiwHXPJLMYYt5MdPNnDnlcT38XoriM0MOACAFz74XsjlKrRZCOta2Dz09/kCR7vbVWw795E+kQTeTr/PBh/PGj2LCM4WRoaCri52aRoDuuk8Wq0wP+dndx/lOI6SSzR2IwI+xcPm1mFXnBYBIK2MA/JDUI1RWPbx2zS3sEWkES1UFrvBdZu2dmYx5GA/EexE3qH6Z0FYAyrbqoE5dWjUB2V52oaOMs/sUgZr9LSk5nf+D6CVdTdGkmOqckK2rIJ4dJNyxVef4a9JNKbrY8YJdeB8ffx3BtB7PBSdcabZbaF2UW1Tct72+iy5TKcHHRdc2M6fdHA3m++yxIKK4wHvPAWhkL4K9LeXYDeNuFpcRd2ayaj0tFlmjjbSvUAMatAGzQRrLNpXbAMBA75dnCxLSflJb4Cbc4rMDNgJAK1ISyR1VtQQ1tVJL3FN2GzVlRy17gRzZ/ASlceJv7VgfAvZHd+qlanjXr9wi9O+FNotb3kcQ/ZbH9LpYogNQmP1VFde9XFD93hT5vhKAEReMETJsarlwfEdF0klFmeZBx3T524CyVspC80EulxUTAHIdxd3ho4xqLtwYbbNJfcLFL/W5GJBSbdfkmK1r03KRM/vpyr+yjCVPWS1Xh4i8LrOvv2Yik7K1s8oezM+h+GsMwP8iT3DxnQjOrSUiFNodU8x9rPJ/ZMEcVXifhondx5nNNwHwBelBzAJShllIz2msYqnENAYATkvHo+WdRhpV1WB1xl4Nv7/oPAUZ2HbdGhzZeaKW6WSxF4yyKn7FcBdjQC7BZkVn9aI4343kLzz8VIXVeEG+WB5IdvwVg7dchDE/DihyHSZkBCPqekvv9H+tiI9G8cc6S5Y0sfMXWB+IzGEAocNM79Fss4BzAJ6DaCNzOHUtIg/1JPWQ0i2wHdWwARQA6NzABSs3uMC9LJQrXXlP3N5QWvtyEUkRJH7D8OinKp6tebyfJg+65M4n7q3N1liE5zBQ4PrCrohNc1Oz5QIoeuFfoouViPLcLgbA1xEAGy6UXJ43V25h4qCJeDMqPFZ1RLG5PRktogLoD3gLGBpBWDy0ZViG46pTALZCZapB6WNPpV34RRJpsli3IB1VIU3YfjywgD5uSabWC8sl7hYHmHDry8VJEehGI5NJvUeVxZulT9HcuspU365e07mTeNI5e0y4WVeutWNZmjERt7Z8fhjTp/kyCbubVGpIDxrFgHJVi2piDRlK8ciUMkTDDasYDtJUcbKz6eEz28CsQjnyQ/md2YqnG/4436+0TwH4hYzSGtwFvfg8uYW1S0LmDzUbPTMTmsEO+WASYr7JvAkAiM2J97YrhL4PB7kwatx8GQQFqD8nxRMSColJs1mdIkyLlevb/LBMzTHQS5v3m6UiNbAqJcKGjqn6FdIDivSY1/lhCWV5Nfaa6wC0McU/k/vYNxvnG0ZyeeT3E172mTAoLzUTYJ+D1OwFYZn0BQYzv8dA75zjAIABLahr4QLNiu9m92Uu+dQkqU1nFtCxVyiP4SxSSWYGwA3rPVqqCYqouRuVJJQM/aj8gf5r3gPOTgCInfD+5ura6vVLMrJXb7iL1v+Pq8ZjKDn2XUuZeDfOnR9/7Y2NOM4AwOsIgLJKaHEEXgj5EU5bI8wqDHg0g6aDMG3dVN32Xaie2uOPEpCcMHFClb/YMFK7GvyKRGA5ACAnECxX0yexzeADAMpKxJjmWJYVk1KVEMa6n24EgFMLKIuU7tbnEylBkvw5lG5QXC8ohRizpawB6PB+mrdcT+MbpESgCZX2TgZ7O159/LrH1jR/TtAVrtils3bogn2M8kQj7At5n9lcvVNxmSDVP/ug2mhrV3jusoptBkCqYaDEYIcfg3piKqJOIwDuG5LjyD0g71eygr4PZElQvTe2r0cAPMv0lkD3vJ69VOKjZsMkbTohEHG1V3kDYIKcYxLZd2XFLczYjA0PTQBmQ/+kBQhbx+ZAuiJFHlnv+CS1DfyAxlL4GJ1k/O0Qh5dCBzBdxnZVOlTMpSQ4BOCZKrCP0mSYbtdlZNeeAk9pREhtWzZekxXWbsqAqJk6BNLz4Ek7qJ1ZZ4dPPk71SqXUyPC+5m4VxCJVfQmMDOkDkZSwZg+4SrBXFzuBmSek1vxe+oy9Wja0Xca1Kn+dP6bBywCATDInLliJ2PEGALbB+GoR3UoGeTlqd+WdNbU3oQARwabrwgGZmvLUycTEhgtSOOu1TOnjkXcacF1HWBbLD24oRnUfLcu8MgI8zH6PLhIz10MAomHiP/J9NW6IrEr2oYfloFw/bYb1fP6LfQPh004mpRMaQGGCc9o3Y+2qo2LIdy/BD22Xa/4HMokCv/Mb6T+IQU/N3fqNq2XcZ3yMYmLIXCgqyU5//EIW3N0CxU1KrrxfnKJyKz5Zh8XkzS2sCWw8O6nPFONTGz7jRCt+KHbk9lSTPZ4YMNBrYfDYEDCSltOQcOGmdRd7sZXE5AT6e+8fj08sbBD9iHI+HMfBHuQm33oAnoVxv6oBQmmRSSsJMZ1svyrLzreY4mhp2kViYWQAj52yiyg9fScpqvTYY/KPfehwwt6ff120Z9+565MhRFvI+Bw57PeOp+g6I/Z2k2ctOkgf0w6arW8W0IgFbM7/Lo7prb5cOSHl33vgOwl6WGIbuXIho3IpxJK2eENnL7HPO6PrA84andsEFPtJOX0tKuXQi8OGE7YFymrEDESfLhve0uyJjTUyhhNZl9WiOFNL8KxuSbxdV1yjCdQTO4xQxIor8l8mlbJzonpfPr4fbaKsSKwqM4AkUuAAQCEG+zzOLTZGeKkwG6rrZqlkSzMhUEDQwB0DkBHRFEQjAJpQ571S/0CSDm5ZpVr9BhnRcxMIoBdbTjRaMZXCAvmSAtUXiLS5tPkRShWWj7Rl/Dh1i6b/x50XtjRgqsobZjF+NQ2BlCMqjqMPiBNhY9DDhekEwwjpfKqzxex5LV30AMA38WtrvQgw26rpXAN5kN10ldhzMkmiSAYJA6pa0qmUH/ignHIZvC8CpUtwx9lChwEAvPQA3FNQ7cemiBjCWpAUmTxrSoEms58mX98Gx0tWFSUCoNB0Krq5lhlja9EEHkoRfCurYdrSybCVdmmnQCOqSr0PPnBx08dO2C+ze3TeVtM+f3gTeKlZGpeR/C74u1zCVmV9a8Ul/bd+rAitqCuzsNJKBgoDAHNO267rrQmNORv/iJFwUiQDL4ykYWmiuhkQnXEUu1OD07RPXFAlKKme09+K0h6ikSAnCsoHBvaH6fOFtdYxAPdcbdBGAFiSRXr0p4QWUFt96BfgBQDiSjdwNPbkd4VHO6qEY7wwTbPl5XWNgh0JAHzll/cANKIX/9wqFmr3YW0FvG7dEaLRGiBjByNfw2SdTzR51ADu3zH8Vi4QYzMB4D4AMJyne4+UidfkR/JcI52qyat0xjQBgOd4Uo77PyIwfbxJF92G9eRSjanZktQxIzgD4NZnAOtRsz458Xb+snbTAEzGFpGil92pgv9EgyoZAbC2G5W8dej3z7YdQwUgz9PF50s1itAo/EYiFWYjvnOw4hmZWsRJCeaQpfOmO0I+K4CgiLAcMXiEO3LqH33thPdslhskLKSp4IHDWr32TkF/agG75KSWAaBSBQ5wDIDcuO6qCYGOk8i2lr0pbFXIcAzTYRdBoADQ2ofTMrhBat2Om5ykFezmYtTXIQDJJqxLWVZrJgDcYoqbs3EiuyEZ7/gr7VYjVyfRXjhFWkrf/5HOlXqUNNVQgiaTfe8c7ip7Byz8TAkCsz6uRhPMXh+nxmBr1WKbiE3IfixTNgzdu5PUiNYRwwZhHqf8P1iKaWP7PfrMq551Yj+Ep8c8GhXBKizDkLnp+SxtAGD5FABJl/FmPB/XxKIdyIwk9RCxnXl66lHfIwsuOLvTvuiL0cLAKO28G71fmv/2eW96rW8bib8RgEno6NcPSqFTKQdLR8i2pcmrbuFfKL9U4Ofr241n1e5hADbkYfkb+/9ES2IvIoXXAzDnJaR3AHhcWoSVgHt6lCFIFH/iSE64/iWfGEcIIVpS5YQZKcOOOBDQf3Rp8UsByP6gHjfHF5oZaExJZNzV/ezYdgkAN2g0BI+Eb1VL++T4iOdE7aADoPA7jxLjU0/pgdjsi6Q8zHpr9IJv+GNlC8JTJKEpdRzfoGe0SCUCzOO1XAJwdwNgyvLA13swz5AZ5NEv5t8U2yE1q49pdIeCEoROUtbzHrtP4Q0gExTOZIWyFMgMpfvX5A6T9hEntWwBYFizlIzORVQFUIVmsLo1GrIRUpWsbF1gqSXpNALOSooPlXal6rwE3a7+taOsBezRnmuuHwBgI0UfGyj4NH+MuS8oTIQg3GmVXqerSGz5eA5cXBHFL3TWyN+u2RVXfd+p3gBztbC+b9+2stoJ7LjcRU2pv3VS1PjP5C/e+CT9l99xhS2eUVVyVlCEwifV8acBiLC9Eq+ZDrucX10ZVbJTjAh4yeFcjrbf7aDwVYeVa+d52jvVRyGJH+JDpBsn+9UobVr/gj7OXmLCQxmo6TJDlm4TT+POmxQ7by7Q/iWjrXPAkIUBFJ3OUtlE2Q6E3D5gOB7WJPgS5PXeFmq5L6UbKSM4ArB4FoC3v/ZeP8e2ojZa+8HRP8+vBk/GP5ZctmzgcLIqXV64Um/SoP4cAMn+H36Jk9zffAmAg0zoPKp3d7TOBcF+k6l5GUvkwOr5CuxpMXkGwK7kzFK0SMfyxG8MRHZBg9h1dQYBYB/9gRySXQ2/xnlaS9RxLbzVqIFN66UUOGhfjgFY3X+iJ9yJNQAiYStfDD54H4WZjVWoDefGSJT7LjpRIRWuStEsGQcSTwMwJ30AtPPxl9DlkguWovgtNzufR5edLG8e8e4+UthT1oXeb7myZyrPVwCIc3xBsJTI2cFCurs++Bx6fs6GIsulZ7wIHQmdUX6FH8k5FswdHpWr+cJAXd3pSqm+EO1vpd70RHW5vFeZww+VT9GizI7Q7IvOS/O0cCkMbvKBenWVUKbtbOnzIwBshwZFxBBISLkBkNUUq4IaejJJucQ8qIXVNzTpKFXPAPh+yue/1YpSpfC5vVn/90LWm13HlJAOgP2ju4TIT8zM3Y3Y+0J0cMhW5Shsp1XjxAFT1BQXGONSfhGr8xg3+k2UJRbDg8DTygIAjcxtzWPAJgJAve6ifXyRRSmaoRkVLZxydjvIMZ8hV0HVNFJsrLWT7VuPWsDzCDHM9mYA5FPMR3oWRpJ24VstApBVnTkAvxcvP2deIMwxgZiPeCMenudn7aIuOMSAYB/VmO6kD94AQHyKQqXW9YPnbDzx0nkzMPv8PVkr3z8MwFZ4WOa02hYlllTfjyXbb3/XAq6kXTL8UEblUvg8axcrnJ7ZdLhRV7+DHV6KugYL3GOokQ1jgzbpndcxG/aqSN7mBQ4BiOsqd40BoNzI9ih2ppeKShIDlkLAaycHN3cuJiwoiTUrvbvoM0VwNLUDJlCBcdvNqyzypJNJWu9y1rdj4pdAd6AQKOQYLxfIzFcuXPg1oVdY2ULyFACxNtba1Q1zYSokuGAtt3qaO8y5Pf7bvyy+bZhrApROkcSbYzkRyf+zMNP9E3vrDS+TEVH/cRMKMwDoqg0AbCiTMJhWAQBR+3Kl6pfQGekQpxKijY+HANCuWUC4s3n25jOFn5FCQMsw+HJh+SONMii+FOrndECEFhA2r2m7ZTiICxL2c9conGw0c3miMGE5ig0eqkwoi3Iv2esrGH4dAnBj830nygsrV/YqrOIBAOtIKy7JJvUFDhi+LJ+GlulEjAEmvC0okcwMKPv83PowHMsldZrUQXTpijkAJ6Mdzet8WEWx7XVLohsZyLMDlV4BIDsu/klNODFdITBbsC0JZ0Lq2KSCiuc15KUCfwtrptCSmq3AThghBdGNfwFOYXQBfPLVOuArfEAJ/AWyb2i3Q4lQdMP2bIKtAXBoATcmIqZherbWps6lFzcG4OSoI8KYfDsGHSsAxKAreV6naOWHNTidzJjL+iZZ3X/SR5B5kTmiIVuPdKxyAkB81W+THRhXK2U/lZ8GFhAfVd2qZ0Et2GdHmZvuxlSSji8sahEAVmyDTwGYuCw5LXQHOjHIt+gJTucqjImcUKtVmmZgD4jMl5ST1wD4KhLs8LlgvbogQeE8+o59iC/qfc292puUAVOz0QCW9TK9pws1ajcEIG30+FQmav7tklUASjodXbLLoUiGImoyfoaWl2M5YZoApdQvwdDwMKjsAZgNH5xRk0GSFruYRPwx6SnwmB654F1fBvkZPp89qOnUqULQOiaGTBtDhPgUgA2deR4zcLDrkt7HhZATGMB8+ltfRUmdL9BpM37spSzX6NjcvxMEkEOXo2bRRcnms7Y3utn6VGgGTsv+P4hpsk0y+ieG1at93TAYagYxIEdUjvvzIP22YSh71Bb8uQZAnODLwvNiEa4MclLJreiqRIhvFmg1P0iBIgtKT+o5l7FnTETkZ6zVgbJvVV+0jMvdYsCLdUMA7lmc8VCrZ0ADADFQvmBlJOAI0zDnsWlcDMDJ/7ayZiKiWnIsD4mJdFVIJIe+tcZ5SlnO1NgxsCIDmBwc9ww4mXeQYEETfsN6y3uxtmS9ZTHAW4D/L0fZcYsBDOOHqw1yPJ4ay2VND0Bn68vAbe/P/oMjXfZ1C9hg/Msu5EUYC5PxbHCYc8OFnjkSkLqOzNsFZa9Zwpt3C4Wy288FSfGXZFRdodFwPZkTAKTiWl2OLGCYp3V2pKvIFqyldN4CAOnkqcQyBuAJuhAmepPaRgkA0TWfaUAaqbPmsaJG2F/I4pkBO8EHdkDjgnE+c2aqJKPMkYgoBSNibbaqMbkDwFoERFS5CYDCw3q5kzgzX+0lehkGlXpQVgd1IFZQvgdAk0VD2r3sn9QVly1xbxRjCqn/LMlrt0JLHod7nWzLDYBvBCog1BcMOYfm9OGg7Y3Sxe/EMuwQgKQ5hikwM83pyaNfBaAV1emJ6VxQteA0jigARQAIX+vf6t/z37oG4SAMa+Rv70Wom5VumQurwhR+JwTPbfdJ8ehkBykPmo5bIU6/T8ri4MXaWp6bL7DHAQB9qHWpe5aGPOWIG78DbSkj7JcsYGDY4Sj6iFoJNcPWceapBHKg/U4qLlTxGtLwSLVz+jYZKtDNpMbdx4DUhkdAPo4BMUTFoT4zTxnQPFgO9I3w+6Dm2AxtBkrx5/jj3Ineh7vIsNMMNdF84MT6DRyFzVB3bltKqmWx3YzdJVhZ6ydhrKPY9pM6hAcML8tAQb7hDai7Ye/ryswAKBWKK/skJxkgfxyAu+Llf+2iAKTyB71PIAGxJn/hLqTLkpxYE7p0enbtAwC2MhrKZC8bPEsPqN1fnGIbmmHJK8apJtYgu8h4hQ6Pb4k8ZcIE94gR0ErwvPCkIEKL6Ocy57FQjUFFN8m/Jzyr1nX1oxN4pcmiDBO30NSY8ZU9XGH/yDMS6BxkqHUZuJx3AZhw3s4ld0ylKLoMAMiwxP9fMAMc142t374DQG+xv5rlNp0YQLCtsJGPm6/pTd21XVK81zMAhnJe/4ctLRELkAO6YSZusEE1fT8BoA+qp9n91yReNHGi0nNaA+C0UqiWu4RSjar5xQ8zzSjllpF7zbQerDQjdl/f4ybomIWpBkbQNmiGPbfc9JV7lktUEjft6TBBD6t4EIDUWiRXQ31NuLw+zhN26w2WFd/80uuwOyR0IvBCQV1RgfySN/FMs4wC8PaHWJ+gO7q7WG0wCeaNRQGgjAWZyccstIs0BxeXFEtuAEweASAvwUaqVWq1vz05Im273A0QDyNsDv+VPyMCbMIkDwygWZJvHv44yPXO3Pu8EQDPIayvOm42qpfkiMwPvtP56d4lLFxYoHwzlq5CYCzTgD5P4G/9tctNpNpbzwFYlkMAas5zMl8oqcka5lL24+shACmPUc7aDcZEASj7EpeCQCNsLDcMH02QMVryaIYiHVwiEam4ZSuFi2KTlu9rULe2JF5Qf/D6OQl0pMEkqG+ZwGtbGsDzBCSz2pJsGbhKGYZPWcteFqYIYIIuzLu4w5OymbgxgRA5UMO6hHFUb3ixEgRR5Ntbsw2AXSkXFhDlFam6MBNuRZUmlopjMYn3Txu+BDkaHoCXRQBC63sKQKjir+AoD6JH1axjKeofa0ZjSwS3Z07fVZ+pl118ToSaIgq1tlv24zLPI+tzcq3H63wZ9g2A/k6iwESiovRrLmg/HGLmPXtWt/XcUhkQhlbrMA1TCeNTUIkywSFNor2VUZVaAFj18lgopUpdDMsbfJ7YNkuTebDCmo/fbHE+VybNl2UGkGJxdwrANY16lNF1WNE7zvHOXeJefBYtrp+vFtEwPLjz+RMgpINMkw01GClZHmaERpVELWDfCSm4R8Ba3fFkfYwcr3HmT8sGeyecYRRa6vIyEljRHqEMV2G5AucStE4NXyxa+ayxqsdtKwJQzrY8973UpvGqdRC4iXuzJOsAuGkNhhQCL0sEemhVBQAmWwG460qbbrI+SFaefxKApk1Crb9DYI3bGSrNu8Q8JaSwK/LdbttzbxLUaybIeS30vM/FNRddLxi9ngDA3jVurHpvvTNnmcYvRfKgB6CH4OVSXy4VFd5qSmewpudclmWKlcJ60lvpXPCoaXDN/C9pbr8BGlIX9xgKEmQwvZsGukn4s/USAD+oOFgG0ZiIITNqRjsVEqkIJExUqVE7+fQ6PmW1CzwF6QAzps/SvAtym3PTPFqN4Zf/YrZAFZJOevqVTbab3u6GproDIFaWOdqjm1LkAguueWKZLH8luYbJjx7j3soGAHImtVvYI+sqStkTg2mZ6TR8w6oRajk3WOxRFxMlfzC+YN8jpfg3kabltMmm8JtvtwrA0s0BSGrv2T+Na8R3iz6yreykVkFWmv0cACFz20kj2yC9zTNERQiVXoergx5S5m+aLT/+Liv2Ju2Z/435rI8iBsCid8HIzSqRjWBzwlXO/Io9JWEYvzh6W9a7BQG4vtzmYohGUc8L/+4jRXB3MXJhJ9+IAHTV2AI2IdFxUi9V0UYDSwq1ZABbAQjhMrsGQDdeqQEAsiD+ClG9OQAbScbsdL30jgu1OxecPOUrW1nfdJM69XeZgi/dRi4wsdL0BsMP8yvdHMRCkTHms/bjnBzZFEfbz4SI/EwplJia+k11qT6zOHsMPwNPCh3x6qZA4lDnGQDQR/s+NCz7ScGKKxxtyYLNbgZAN7GA+OMP2UHF4FBFWbEPA5BIqZd0yOmCCcB6DMBa9m8plPVjPFkpw4yJ3jsu1JZgssUiu/cnbncy8DByX7UEOhdnAwolNVE37YO2+XUIDDysL2MApj8XAHibiiveTUaWbZjZIkH+/ZNX0wS1SiYIVoRfuJiGo2QTYZI+Jqxkb2NQrMQ/p5rbAkDsy4x8LYqWOQFgM3fBrETTBSdbLSDi4fjI/geTEJZ6hwBM2e3VsPnHGOWKY/iU9x3+NQEoq+QaLmV6/PajbhT0FcevqgrVDZnyEiRqD8Jb0aHd6GXXDTANYPIxNcs/00gh+miHyggy4UcXzLn5Z2S/pvEoAz9qcNNPBe2/biutC9okVeUGO+O7FAglIZ5eqcLl42vPlgCIYi6GxtK4CxbeAbuOTm1oKyW0GyAhR5ugAYAimL6fRI40NhHJY8zGCS+ytGOidyqSX6+IVNUTt5+zjq6eA5BVLyRLTPUceQ1BqEtjHr13+N92/vWZ5w73n06kLzA55a2BUlNTMVDHKoJyCzizZdiwlXwGfWcgY7ejDk6tqUbRQ62rkIaw5CZOd7mM792l6oTC3qc2RESpI1R5UaEudRYHYFhps2XNb6jzOUmGogB8E2OHkuQoSkWpGRoj1l1jv+bDBA0MjjmQu6DPkzKFPz5x/wNPrZwDEDonlQtdAOR6aIDWda37Za1ZuusrLa+5fyXmCZNDPawpDQEALN2UcIdIZKAP2LUQeXw+m4zxApI0SFGh8QkuOOJhiUqEWakP/mWFtOYEgBPNMB7byb6UDmR4vzqaG4j69oJm2jMA9AnRAgCpjVFD3HA8bapYbS+XNoiQqiI95mkWzFkj1e8HezDkCePn1egUD0+1UFMl5OZwsOtDQ16Renl5mYx97BeF4yIOQdtI7tDKRp9ZJqmEAqVG0bMQLN0n8CdlmhSj0KJe3kW+oTtUXmqWkSX6SF/C5FFddbQ1rBAOXtlxr0xmIgPedOFx9nBqWXeI0kpE2BZZ4paKWxM2PrlqgYf0lhxEnGNcVmRJQdd2YcG3rFDXqPUfh2PzCMN1TR6zMu0T5z7P5EZ728b7jhNtqT/ubuuAKAJdhv3olnkflduDeiZYvEhR0q+zu3HuXmbJAJY2oojaynK2w+40CeR/DlXy0Y0H0dun6er6fG6OfU9MeiX/lx3cle4GfJFjl92KEG/z+bmsD5LaLrTxEKdwlbyuh1rZw34jJQIjANy3iXxcVIHvLDxHaLHeJ2z4v9+VsshzCMBmeM8PpdBs1YiRGnTXlzBOAF4mAGQF25umyll3bwPsEgCH1ow4ZPxAH8NxuNqF/vvNPF4GFpOpUW8vMr7U0fgIcUtV6GREDuYUyY3njWSMR4xWdfX70j+VBfXqr+yuVSHLkHoLl+MhGyE57YMP7O2LFL3SDF2MQIAPh5PVg5hqqwh+g3oQm719lXHexZkYZQODpb9Vrbz2cQBWegLAYgJApm1DAPpsEhmwXlw5pkK2N+52nvdpYEvbpZ0ce1znCgCVzjLNV+95wjCJTITU9UXyEVuWvTzguHJT9lliqNo4PUCivJbcBagE8eLJ9TrHinNJ++/BrjiMMXKIu3sS/3ehjo/A75XdDuKo7ocBu1COHd+anN60GKcHnehT6g2/mMwyjFpQA3lOrRVaH3zVYTZWEXJBvVRmYRGk5L56ipK8nsbfYAZAEVQbAvCa9dHMTpZbUDB9AtA0TVbaZaHiP9H0gOBkFZS24zd4cz3uCjcq5dfShhq0xJ30LTaYvcs8Y+mhFwj9Q5sqL71QpMzKhza82vHGdNJxh8kXOnjbPUGz64yflavEjvAbAsFq4mlTx1gTyHR/cg23rfuu2XXJ19RBgqGJPCfqZC4C0HGvNQgEuehzXFO+rsWU8ykA9JC4xYANAq0ebd9FsN+V7vhIZyuzzK4qO9s+Z0WfM2YADa/0qNIHAqTk2N1OwrDq6tCBj3nRk4wlHH9SWWH5aUxIl6u1vrl3n+Dl0aKptaaNVnEiom9JqPT1dUBZwXP74qdEbRYG3lP9FY0L3YmqMdLoNYhdWAnJZeZxbuf59tEBEWl6jHKV6YLZOi5j+l+k19rFxVIJt9OV3P9RpHxAvKmY+5oQ50IMiOvP+2Gn1NoRAJ2MFEwCVdMuC+olYdqzcuNxOjqhxfwpLLTpVIoWKjHhNaopXzn+1YEQoTXlufh0Khc3gLQg5Y0gKlpuLCFeojt1vtO1PKDZ3ykYq57G4D/lX7en5u/nxmSYNAtzkCH8iuRtZvpWdnBBC4ONXj7gdn8HyZN6fPzHcxE6ngy3DeuhNl/sZKuS+9l9Hno4iIORxLssp3tJAgBrO4wBs/KW3PaLH9wjis9KOo5uCkDcRu9EssioWyLyujzQh017obr+Rmi0JTjPmXNdWYLqixWVS9wEg8yhnfTjoaJVAa/Ck5cuWazCxcBny+bk+ePoq6BuUthVdtP7gWeVIvKr65C9dmFtzUcrq6R94uut9pdtVfZzd5CXLLDJyK3WC4tx22xN7toD8CLl5ZKKKayFceOsv+ZRVOkBaGtNGYYAQHJU1aB2h72JVbWgHrNUiZRdtagxzbdQJLEp8aZIDlaOc4Xc/7EyBW5nuF7/UqHchTQRVEvnYnFgZwtvHdKSyaTImM2bdhjHdY/h7zy2gLqTvr6ZEb1liBlnM2PRCVmBHn4ZF7hKnRBY+6uoF610IDCJFJ/lTP/fNJKedL8rsluoiDknY6G8wTXYuKXK38YW8DK0gDRfN/G5nBdSjdgwd145yTB1UKmaHpQmJlxQULeYK0bLIATy8J30GMwHdyQ9HKTqgHRsBjx4aW6L41JxRquWf4AnXE8XxwdHpQ7P9c66NQ3lVIBFRUWu5oWXK4JcNBcx4VYOW7qhtJm9CPx+HekiKAxDKyDOGdulix6YgpS6wrOsbkuZAjsFfcFB8NhIsFlzHmwvp1YPaTbSQYcn274qQbLwDLoNLobciECJTAaifSF+RZsnZ9zatmn6IOiaHiRDGSFwQBYGYe7WQ5EBO9QXFnecNE8DkCm0Td9v73BinfB834jKpkfLHuOl6zyGtANbJ1iOeE1+FfJCwJBzL1jtHq1bgh0GAGI7bhU2M/dS8XTEY1I893O5vi6yE73k4Uuzk7DVAnIrE5z+v3z6XIE8nGz5HSGVSl5XVpe1xfYb70O3HOyrHs2ISW26qlzXBh1uUWKTRS9GN6fieQsoBI5xY9Ju4QzT+zKKGrbBuQsBf6w47r0zvxR+AQeg8LslDaa8WTqiPreHhkflXWsHQH/LteZ+Psbmg0zuxLYuxWZlEBwxn9qfBqEPLOlcW24xATky4PRW9CA72u7vemvDlw1zz+SHxbzgozcTg5NHWsByHPfR7k0yE4edGSBwXsrHljxtA+CJBahhBohVSu5+8kH+scxnMNq7SPWYU6lB+L/dVEm8y8xt3qRl0qVcWrIIVD63LrB4a8OuDB962yBTY8NqSDQIhIoGmutgTeSLZInCeiCdcFThzil5uRWAbWBRVP6qyRsgpay5c+o6YSJ217oag0dg+zxhveE9+6rYIa0qWnHxAW5QchkDU1/Y3XtqadcdAJ73mP4aOgNKIq1TohmZiOh79yArGRHjHIc6JkWxKYkJ2e5qAT3/i01j3XncU6eeO1CfvBf8n3hg0EJxHek1pIOBBtH3Q29fXHSF+8H0lrzxYgJAXW5epXbUoWyY0ndzWWrS3LH6IHaVYdEwprfZximz69PTvlSOM6xcOBEMrqwLPRMJEEIvgRHhBZxg7yPAqavq2h5/CVN+4oIV9aK+jfp6y6XcUBhQdlBD6imPNQkNYePOhnIk961BOWdlY6lP3xKhzYTkNrCqIEBps2QDAM871nFFgEl2kpa3HaUoLlA9mN9hEAUSgAOBQMw8qn07BmDNpan3zdEXsI3qSx32YWiGAfZe88r7aoEBMhbQW2obQOxv8jMjsqBqmlSJ5XBdgkEl30pqSlVXLJy/cNTaX24BTxzwH1a3A111+aae2Pdwnf3jjBorRaU0FDbWXMjLBjVF1HNiP9FI1UBT0kebjy5ElXUL4M4e79nZ8BY88DTRHoDVrWAUmEhoBJWdEsx+CMC6H0xHt8lMLaAw8u8dNhOagCgXeLz+JcjFJP1ubdkb2Y2SpKOkfxFjLY2Mg3k08RzcTbYNamnFISiouCpdykPstoEbOHoxZf6pnk021iygsjNmkyrtbhGA2BBsb1oyQQKCzFP1kgPR2z/e6lq6qSpWQeVDVlLmLm+LJ4wE5rXcuFW1JL5HDn8jTWle9UWKDewshYEVMeXim3sfHCxgaCyTbT3W9MjFQd5XY5RaCpn4LFsH5KK09mJWTKAK28rKjt7iZM80mC1yz7bfa3okaRqg0+sj9gsHv6zuxhVL0V0EOzqa2m2eT38UgJRo3k0aywLAJmpRlGhv4qnpS6BUcOEYXM32a2xkf5yrZJRtsu3lXARnUYrui3c67zfLYLsF5KVOVzaXoLfAYDWENnbA0gkzqKQvBdISuS0TAN6UObLptHTA0d2yyJm6gJJKYMjzzF8kLbFcnn/d8T7bKhgssqw450vZTAyRIRLcb0qAKDtochWGY1m8HA4w1TIhohIT7uW3fPLaFb/lpWQjhxu79sRfHF3wPoYaw+Sd5CqLwQIRX5d2x9sjkTFiTZF/Fx3SAamTzNar6njS3kkfRkPVVKCtheOBmL6NVF2lCcrNLoEGR2HIQDmkGUS6JLGoFpvu7AyAN4FKj4TdqMWSi0iDf2z7O0GAsq7LdnwYtS/CEBhOwRLnqJGiTamFR5RI2Y5cX77VpaaY3oZKg/yAIVuJ8xGOm1ZcvyuT5/DQhUGnt5FA1O2C3uN//jkAnsNEfjMGYFmCLOkRkszrAhn7iFJzoYptoJI8nJaZ/dXdijg3U8BILzClxTGo8XVgu52Hi0yw+NiQepOD/SNBHQz2c8BvvdQgO1XCZgUAyaPq0yFnhXhQqmEMeOn2m8seqHyyOlbL7JFZL79QVTxwjoNu4f9wYv9WRpSv3NnNTb6ou5xEqjc0aLnDidvN8dmvi7fevIa+ByKZHnRlaB906X/G53f6tSW+bQD8QQJ5OgdgJpXmJFKXkvYAjlJdkylBDabHD4dsSfyXDM/1NKc3ok+5jgvZbfU5T6Nze1v6qOf8P7yFkE+FayBQR9goI0EXlnECI++MpUJYQsSJjCEA626+iYuFJzG4ZMHu6+qDa1Gv92k3JrNc3e3Wyik/QQp0rBjtL+pIygIZK3WoWLfekyP4Q+nyUkt42ClgfSw3x1KlhBDXt35Aagm8TSjHSNHso/gbXoo8minMuITqK57J5Hi+c/bU3aIIHOlsuuJ9OwIzq6/CpYV78m/CGayUGp+1plvMuMR7llWjfnMJHTRchlbq5qNBxBT81uCHld3AuxMegEYBE0TT8qZ+2ggfdA7Am0ueLxamC17vBxpppfGIUVg4kWkE/2mix0ROzCTAwl3gkGLQyykpD/mBZa6ol8iwmxDBauhIqXD+OF4ur7a37EEZoJJlN46FvwsKAqzb+tOdbC5b/BYAps7GAFhjGmC6K5cLAy5dw02SJk4YPXX1RoR0d68eTFkGf7jruxUieeFDNLMgL4vZI6h58K5qEbbR3Ys5Y+1EkPwi5OyqU0x2qTmIbQFXEZaenbuwN7OaAFCHe2BCDjIDYG3TFeOfFz3+xBqHH+YMJTWZZOXO8G1hjsFNlQI0gIhpOf8xr/K166AaIUOsQixzOsYBx6xNmPPiVy+DJq2uwh3O6MCbpvjbXnEAstNAczCaxvkuY99hsKpk7jhdkfXAC97fgWLuDW2SpCjKImWV0AS3SJN/Hp2RRjMExTwSCGzNVtqwYiqnvRSJvLqn51hRbYFIJAVCStnywee/+zjEABhuTsP+XwSA5VoIaAqjRIiE7Imbu22KHEkwWWzMMH6YQaMiV1Y6v9hLI6epRPbccvaxLnuieSVftZYKilP5jq98d+P9cbywkv08XBrHL82IZOH+JruQ+P6JiFDlGUPA/SQ7xaNF58+M6tNXFx4qQ1gnqe/TRKuGTk+/5IpezD/sF8V7XQ/WiS5MoWIMupTSvQ6AxdQh9U/CksO6q+DqWnr4Nlzw7stLqEW4sKTEyLcIIsJjFxyoMG2IlecAVKtpviuFGt5VeLpuZ+MTk1oME3KMFH43DL3limE2UjyIgpAvUMtG5XdTiJkOpP6KVQC44Ut9Ex8aNDLqbkSnYhMSaK1EAMMdXopY4rgfebw/AEDZxzu5Dn/aWSEeakv8kLWhEs2KBVebM99z1Dyk7Ppo5/4VYqwysMb9EzHoUq+95dU/gboOaZ3Pyi+XGK0XGQiKFxySxXPesSsGyygDioAn0+ir4qzTYLh/x6UK3T1Q893oBODi6Bb3LTKQ62S/1M3bSTcHi4+FStQtj5IAWDqGHpvHsJddiv1HuUtaBIcYB+LPwaHi/3aT15DVIi4iVBLDBMw+ftEqvK7FnwNgM+lbpjxNwwhQGgFywGp6YiQf26rOtPRz+WeWILlHtM6UjwIxqE8CP/j7xV/rnh0Bea37VuBN160aaR11qZ6TZInURPN2lf2T/MkL0+hMZhhLrhEcWMBb4qvKmebbqeC6tnahjsyNs3WQ768mM87IaEu2LyupZFESlpISJLkyvVfJWdbyuAs9jv8KmDrVPHEY4nVLfHoy+4aHEiWzSy3o04jb/4o/OzCMu5BFJX8CgOWcXrY3hdKoi98M8veb/xXPtl3AY89kLMsiXzgNhfnQZ6oHDZV7pnX/QUg4NwZg2Sm/Vd1sSlDlyY6hxBOaGn1dguW0QCoDHm6DGgCgu3YbRCMAhHnKFmNgPMqasT/525Ns+cw6c1UGUTK5A2EAF8qxQUFwX0ixpQxVG3WtSeGrdGXnxL0Jt3kog4BGb00+F+/Ea7QDvU/C1LyVq1G/3Qur1J+tBRGd4b8I/jAfGvo2+rjN/ZI/ACKU1bETd1XUU6OWLNIbx81am6RRRM5nrOtGkcv+tleyAsJKv24Q0rRBqblTA0BLUZYIumqQkXkA/swGidkUgNhl7m9eZGJ8/0WyX+gPB70LPMxmxjRAUlCLQEvNGWNabKEjwxZ/yGIyBnNs5kloi72P/feuYpqA5UBvUW5FzaxH09c3i1E5W1zYZBC2wf7u4iBMvrtLKAkKxmVVS/Pa2o0MODbar9KBjLVs2zDQLPP6Vphcm6fhERSEW3zzxf1CJvkXEK3kbU2R72+fqwT1AX9B7YizLWrgRF9sP/Gb6FkMyCA2icrAocQZxAVheSpWC8MiyLxzDEf2JspQVO2Y712/oluXSwCicuK6VQIy+dDLauAWVJ2kxqU7imEA3YkuALOgruxyNrmJl8zRZdA6fEo1VjD8TQB0dhZah5s4WB70XhhJfENFFbfm+7bUI0mVaKlFZUMaoVVDuJiaTF3AuIC4t7f9zIXX5LZr2wsjhxFW+L7a9SvCTyNgN9jDSfktJ+roLujE1UNWxClXt/WhiIAnWTAmF1TkW/noj2NTWrQIKCQS8TINTCAlEAfDkSCWMyrtBZYcwFYL2Q0EtJqBnRYfDUG9ztjJPDYpWx0OKe0lTSDrQkPz3nb0kL/whv6BJMS55ZX0t/z3KgsWrBO6otrCQ4bxS7Cw11pZ/PUWy7jw92m8CBBtK41+4gNKbWAVoRDRJYui0e000ttS5uF5009F+tbf/Uam42SReDfJwv0ow5guT7sveuYCgglrzdvUNPq9ybDE4BPtLw6GSr702gp9058Uf4a+zto+XyjFIYeaIcs/2glxgTuqK3xh0fPLBN+dqqKkJHWvTsFF1fLEbHcj9qg7mzRGwcHCH606WQrRu//thRiYp3sAND3+SMtm+nHXMpuwGIRtV0S+cyqtGIqyPJjvhtR8s34O8lRPiasNarZCar6gHSJmQgYEyi6fbpOQ2f+vkcpaGmozne2pZWA4HncHAL7cTfuN8Bqs+LIqrB5QSRf/nfOsh/iZwuSSI126vNWGCnRYZtiI2FLoPYVJSQaDpWOV2xtFqBnXrtdBCRJ3oFAGGqGPVLlhKOnqB9EIygMwHWxeISWv+QcAkNWSuusmsDh4F3/Nj8CB74rKJvZMZaZYbdLjbkKPZDL/c6IsCJ+gfwpQFETfSu76QQ0HU14TpfMBc+kUeP0yz0JqDyyRHm2kMkMAgrc7WWrYTPCII4RRwdqGxJYTggP/+x//qcngCGbhzHBt8lDP1OPvW1+u6eiyVdkrPlEOnI1L6EAJaaj/O1nmWNfCozwcElSS+v00e7NSwThJE4TjB+n7f/6AC74HQPY/yo7G4zaMRe9DPVW8g5V2XQR/KXedppviXLTe4NXsVACHXff0oNxodkGpsHauTzwhpzBNg66UFA0hlFCj3YKo31kmer1NMGu8F8APob+wDr3pp4j5oP78ZjI9/AX2fFkHsLdRXDekZf9P5jM38nkAmY8Br8V33OpD0C+wt0K0lDiDFr7g/dbvPXN/STyEb7tGodGlU8Uf6BGHGDBZ9b+2MxWax+5+ApwclSTNDMJMbOhtJ3VFH2hv0b1reRXUU5nfFqIKklooZg82sUz441lmTpPQVuQqhTDD2Rwf3Z6KJQAKV/Btrd50VaKP2KWqdIMDpw4t/ElgddTc0ecGKRRbNt+G9Rp27KgVRw1VMtH9YRCSRJJyvnfYgWOG7LKUzd7xfYBD0/fCiCAWWfwRALoh1z2GE9v135yO7n+Z5gqJrHiryFfDAYzQJRN53+y4sdAkG2hw82Pn8q17Wn275fV110yZN6qYbSMW0Sl4KpJVfQayb4tlC2iXhwWbAD8W8cqQiKMKmI1kPnNVjt7BkHfK+o9YMZYa1GhNCNfIWR5mUSEP6mO5vBEOcHK9HtWwCZel1yt5Vqdv5+lxPdi03a1mj4m/pOxY/BEAHt3aTMMHY1HZnsluzrr/pZ1naVHmPDL6wWbRry+q2MbSIJKnyiUNuqZXr/X/I7IepsgitCkjp6WUIXGyUpplWgF2KLL/2MS+tuj3ua4e4mRGf6yU2Rb5jHnUBjJ2139wlFFsxujndFxlRecURDM2lgNIuzOTDF/hVkSW9fiTf8eEgPeTmeKPkLTYinPm3CzaPwn/hDifreoynCm5yrqLrOo+Jov1QXaB0+0aJ4Es6qryqcgENetsyWAf2Yd2mUrX3uKrphGSHQI3r2b4P5NExInJfeCOE9GumdA1sDVoOIDdhcwGV0AB4yyLSaAKSFkslPUetbXjiNaY6TpKE10Cz2B6dYzZIO22Ovkz+CMA/bGO+lXDXLwuQ2ZVl+vDDzvOvWAzjRTd8Th/nBfzGrtd0wx4hX6/XnLBmxC8UF9hzAfecFKsZ/cK36yUAI0i/3h9C/Whrg5OUX0I/HDpSjYrGLjyZRYQyz06qkPQk4icyiZsja6kqgDFXJ3sJzfiPHitqKjqMl/xO0bo8EmxK/4MAA1DvHTxS9eh9lROyFmRzDeRzKPi7DWrnmY5ogP+3jYDMOX7kbL8JACzxcZ60w6z2DUAapKvwRJ66Y1l+vKipJtG5l9Zd5PSQvJox1mPGskgz4rso7x9jIt30gRltIUz5YenhBF8NmfLL8u3UPyvf9JvxR8CYEHy7Vz0sPnCVKgjdFerDZNzI/ATaRiBX94s34SU69ceINwGlS3lrFNP7dBQd5TQzvcHDhXrwULvQ3FNXiI2ajvNVZTeKMBrueR++qa6PCyZlma3FAj1djKFnwapoNLWPdmmxaIws27/7N3W2C8FIKycLQ+T6gqa91nZLS8qZSHf9+XM17BMzOUJDnNGp7XjabLHJe7Amz8r96w6U/YLlpEDWTJWawfrCy5kGsvmD3DsRSVH1J5mgDo8abgCApOjCJuSp/JcjJZA2n23Gmz7J70r/hwAjeb6JtJQ9l0eie/qygvV+hl6lO64QvxNUP23oozFpsfbqjVT1j2TY1Eg90kcfRqA3nfV0o8UTdRKdkH3jNALtRaweUgOrL+fH83UDhs3nSp56PXGUJEYfGwxxOAYf41FoaPg3L/19+LPAZAVVoTXUvc5dZXkLGzW1dCTh8j4gsWi89UU6IXnAY37jnJdDgDGvuSdjtz5lGflU94hyM196kWhNLLRpOcaehfVQFiZIWCFdUQ2uuCkxaxX8tmrIGU+e/Lb/ADhbxGADRszKqqv/bt8soI6gRUmfL8E5UoRB9RGZc8CN2ZFOwTmJNZP1gHru5kkXpzI8G761CzF4cvAtU+pMxmZKf/ci4PpAsCbtJuwBC6BJV4HYhXM3+tCGFnsP3cZzbjg/oQrWAPglRoM8Sd4/C2dEVHHYvpQhl3uqMwON5mXnMuPXlUvUk4y1GZ9BCL2WoTlZ5wFYxtVmVUUJW6DDlUcuoeyH277lAkUacGyJ2BrXVbDASiWoNV16TYAgO3nLuPz32HFBaM6MXd1e1lBqX4TAPci9c7U3t6UCGWyFhy0emV/ayIaBi6o5zTbbgKXFbnDyE1dfUI5bdZOjmc2mx99CICfv39HOZlaVxPm+3AKD6doCSLqpy7+ztc9AIKQOglSZb2Df86/qTUcFFLDhkDMfOgwl4C5Mai31ovDUW3OmSJOnWV5slUZ61RQW41svTBHrXyYWf483MlAnl7mmUv20hTvX9LrZx5fxvniejCLVvZ5CHvJjiWO83Ii7Y8QbmaaFvnfg8EAQHD/5t8PJ8wDbRcY+0Y26mK7zcrs1ecBSNElV1G5QVcjl0I60SL/VLFN7MLIz1bfeJb6didbReIQi4f/Xvmldzhg9aSCCQFIWcjUfoLk+35647mUvmQtmUd9CdQTF8be1+5DBpppjoGUtDB/mwU8JLvch06zFbQ8YP6Uc2qp25lGbrQr1W/CX7cnBCrRoXzqbowz4YmolcoYpmSor2secI3IBq0mX9dn2aDTo7WerofehsJ6zbMWMCiJZy7/xI384IKSMqz7CzvHoaBUlzZI1O33dzIAxL7KquJvkWMRAGKtTpLNK2EGkQq1QsXlhQ26lC8pPps8rQKQZQotI7b9dAIEBUSAe8mQXcX5PiFOlIhgE5T6ZI8ryhbrYt3OPh/E5VzFCAGtz23kpjgY6FuV1OepEKtrUWlSECc292rZaOUoNLTN3wbA2maYf5/fzh3ZoRWXgiEZ1dQArzt1zN8IQH9jrxl2rZajzWEujP8uGSUUzVk9/PL43fTJsys76Vl+v926zYQMqnkegFa2l4jE1POvpOhpL/Kqwlbx65YClMQsdq7H+GcBWIdVEWZWLjVOtiR1oySO+izZ75ToUN0TTthn1JwnlZkeJxHpslMMq0Wf3JiSHGUVfJLcLQM2RZodP+EDvnP841Lrz9aBO74tC1WdfGYWNstvgBQBiH1/f1ca/AFZQgjiuCy68pCj8hQ0qjlLXAZW0/53A1CUx9FkZPsDkVkp2iDNoi1IOe59fvpBPqDwnmafHRDMpGinlrZoPlaFS3r9no5B1Wx6+qnDCOlKW/P3vxIKTC3Z4J5/0i1XV594xg8BMBAKSpEg1voSZolWbmySfKqg2q1IP5v7nvX46QFVJWzjZP/52CtCXNv4pig3YLQ3+40W5S4AM0oExl0bdAKyTnEGDMyntW8fByDNbKrCULyTOeY792n/yfu43/4g9p+0Wpwse7KOPb+YgXbNY4Whjn15+rvwJ9NdYGS1C7c56SbTw1jhbz4r06wwz3O4F0yG/j2i1XGH/Xm7ZVKn8r//m+SZ/ZsvI0/12ob34d/szO/P1f9/QsMZtHP3SjIAAAAASUVORK5CYII=";let _csig=null;
+function certSig(){return _csig?Promise.resolve(_csig):new Promise(r=>{const im=new Image();im.onload=()=>{_csig=im;r(im)};im.onerror=()=>r(null);im.src=CERT_SIG})}
+function certOk(sid,date){const x=S.sessions.find(s=>s.date===date&&s.att&&s.att[sid]);const a=x&&x.att[sid];if(a!=="p"&&a!=="l")return false;
+ const m=S.memo.filter(e=>e.studentId===sid&&e.date===date&&e.grade&&e.st!=="not"&&e.st!=="away");return m.length>0&&m.every(e=>e.grade==="ممتاز")}
+async function drawCert(sid,date){
+ try{await Promise.all([document.fonts.load('700 60px "Reem Kufi"'),document.fonts.load('400 40px "Markazi Text"'),document.fonts.load('700 40px "Markazi Text"'),document.fonts.load('400 40px "Amiri"'),document.fonts.load('700 40px "Amiri"')])}catch(e){}const SG=await certSig();
+ const st=ST(sid),g=G(st.groupId)||{name:"",type:"quran"},W=1080,H=1350,[c0,x]=cv(H),K='"Amiri",serif',M='"Markazi Text","Amiri",serif',GOLD="#b8893a",PRI="#0d4a42",INK="#22302c";
+ const m0=S.memo.filter(e=>e.studentId===sid&&e.date===date&&e.grade&&e.st!=="not"&&e.st!=="away"),m=[...mergeMemo(m0.filter(e=>e.kind==="new")),...mergeMemo(m0.filter(e=>e.kind==="rev")),...m0.filter(e=>e.kind!=="new"&&e.kind!=="rev")];
+ const x0=S.sessions.find(s=>s.date===date&&s.att&&s.att[sid]),stars=(x0&&x0.att[sid]==="p"?1:0)+(+(x0&&x0.bonus&&x0.bonus[sid])||0)+m0.reduce((a,e)=>a+memoStars(e),0);
+ x.fillStyle="#fbf7ec";x.fillRect(0,0,W,H);
+ const grd=x.createRadialGradient(540,520,80,540,520,760);grd.addColorStop(0,"rgba(184,137,58,.10)");grd.addColorStop(1,"rgba(184,137,58,0)");x.fillStyle=grd;x.fillRect(0,0,W,H);
+ x.save();x.beginPath();x.rect(60,60,W-120,H-120);x.clip();x.globalAlpha=.06;x.fillStyle=PRI;for(let yy=120;yy<H;yy+=150)for(let xx=(yy/150%2)*75;xx<W;xx+=150){const p=new Path2D(starPath(xx,yy,34,25));x.fill(p)}x.globalAlpha=1;x.restore();
+ x.strokeStyle=GOLD;x.lineWidth=7;x.strokeRect(36,36,W-72,H-72);x.lineWidth=2;x.strokeRect(58,58,W-116,H-116);
+ [[58,58],[W-58,58],[58,H-58],[W-58,H-58]].forEach(([a,b])=>{x.fillStyle="#fbf7ec";x.beginPath();x.arc(a,b,30,0,7);x.fill();x.fillStyle=GOLD;x.fill(new Path2D(starPath(a,b,28,20)));x.fillStyle="#fbf7ec";x.beginPath();x.arc(a,b,8,0,7);x.fill()});
+ x.textAlign="center";x.fillStyle="#7d6a45";x.font=`400 32px ${M}`;x.fillText(g.name+(S.settings.center?" · "+S.settings.center:""),540,128);
+ x.fillStyle=GOLD;x.fill(new Path2D(starPath(540,262,104,80)));x.fillStyle=PRI;x.fill(new Path2D(starPath(540,262,86,66)));
+ x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=2;x.stroke(new Path2D(starPath(540,262,74,57)));
+ x.fillStyle="#f7e7c1";x.font=`700 46px ${M}`;x.fillText("ممتاز",540,276);
+ x.fillStyle=PRI;x.font=`700 92px ${K}`;x.fillText("شهادة تميّز",540,470);
+ x.fillStyle=GOLD;x.font=`600 40px ${M}`;x.fillText("لأداء اليوم",540,530);
+ x.fillStyle=GOLD;x.fillRect(380,560,320,2);x.fill(new Path2D(starPath(540,561,10,7)));
+ x.fillStyle=INK;x.font=`400 42px ${M}`;x.fillText("يسرّ معلّم الحلقة أن يُهدي هذه الشهادة إلى",540,640);
+ let fs=92;x.font=`700 ${fs}px ${M}`;while(x.measureText(st.name).width>860&&fs>54){fs-=4;x.font=`700 ${fs}px ${M}`}
+ x.fillStyle="#8a6420";x.fillText(st.name,540,748);
+ x.fillStyle=INK;x.font=`400 38px ${M}`;x.fillText(`تقديراً للأداء الممتاز في جلسة ${dateLabel(date)}`,540,822);x.fillStyle="#7d6a45";x.font=`400 32px ${M}`;x.fillText(hijri(date),540,866);
+ let y=940;const items=m.slice(0,3).map(e=>(e.kind==="new"?"📖 حفظ: ":e.kind==="rev"?"🔁 مراجعة: ":e.kind==="lesson"?"📚 ":"✏️ ")+memoText(e));
+ x.font=`500 36px ${M}`;x.fillStyle=PRI;items.forEach(t=>{wrapT(x,t,860).slice(0,2).forEach(l=>{x.fillText(l,540,y);y+=46})});
+ y+=14;x.fillStyle=GOLD;x.font=`700 40px ${M}`;x.fillText(`⭐ ${stars} ${stars===1?"نجمة":stars===2?"نجمتان":stars<=10?"نجوم":"نجمة"} في هذه الجلسة`,540,y);
+ y+=70;x.fillStyle=PRI;x.font=`400 40px ${K}`;x.fillText(g.type==="lessons"?"زادك الله علماً ونفع بك":"جعلك الله من أهل القرآن، أهل الله وخاصّته",540,Math.min(y,1140));
+ x.fillStyle="#7d6a45";x.font=`600 32px ${M}`;x.fillText("معلّم الحلقة",760,1172);x.fillText("توقيع وختم الحلقة",320,1172);
+ if(SG){const w=340,h=w*SG.height/SG.width;x.drawImage(SG,760-w/2,1188,w,h)}else{x.fillStyle=INK;x.font=`700 38px ${M}`;x.fillText(S.settings.teacher||"",760,1240)}
+ x.save();x.setLineDash([7,7]);x.strokeStyle="rgba(125,106,69,.65)";x.lineWidth=2.5;x.beginPath();x.arc(320,1232,52,0,7);x.stroke();x.restore();
+ x.textAlign="right";return c0}
+async function certSheet(sid,date){const st=ST(sid);
+ openSheet(2,`<h2>🏅 شهادة تميّز — ${esc(st.name)}</h2><div class="mute">${dateLabel(date)}</div><div id="cimg"><div class="mute">جارٍ التجهيز…</div></div>
+  <div class="row wr" style="gap:6px;margin-top:8px">${st.parentPhone?`<button class="btn" onclick="window.open('https://wa.me/${esc(st.parentPhone)}?text='+encodeURIComponent(certText('${sid}','${date}')),'_blank')">${ic("wa")}رسالة لوليّ الأمر</button>`:""}<button class="btn sp" onclick="closeSheet(2)">إغلاق</button></div>
+  <div class="mute" style="margin-top:6px">شارك الصورة أولاً، ثم أرسل الرسالة إن أردت.</div>`);
+ lastCanvas=await drawCert(sid,date);document.getElementById("cimg").innerHTML=`<img class="preview" src="${lastCanvas.toDataURL()}"><button class="btn pri block" onclick="shareCanvas(lastCanvas,'شهادة-تميز-${esc(st.name).replace(/\s+/g,"-")}.png')">${ic("img")}مشاركة الشهادة</button>`}
+function certText(sid,date){const st=ST(sid);return `🏅 *شهادة تميّز — ${st.name}*\nتقدير «ممتاز» في جلسة ${dateLabel(date)}\nبارك الله في الجهود، وجزاكم الله خيراً على المتابعة 🌷${S.settings.teacher?"\n"+S.settings.teacher:""}`}
 function nextRef(st){const g=G(st.groupId);if(!g)return addDays(today(),1);const sec=secOf(st);return nextOccDate(g.id,sec&&hasOwn(sec)?sec.id:"",today())||addDays(today(),1)}
 function suggestNext(st,ref){ref=ref||nextRef(st);const p=memPtr(st,ref);if(!p)return"";const t=segsText(newSegs(st,ref));return p.redo?"إعادة: "+t:t}
 function suggestRev(st,ref){return segsText(revSegs(st,ref||nextRef(st)))}
@@ -547,15 +733,15 @@ function drawSession(keep){
 function allExcellent(){if(!confirm("تسجيل «سمّع — ممتاز» لكل الحاضرين الذين لم يُسجَّل لهم شيء اليوم؟ بعدها تعدّل المختلفين بزر ↩︎"))return;
  const g=G(draft.groupId),tp=draft.stype||"both";let n=0;
  sessionStudents().forEach(st=>{const a=draft.att[st.id];if(a!=="p"&&a!=="l")return;["new","rev"].forEach(kind=>{if((kind==="new"&&tp==="rev")||(kind==="rev"&&tp==="new"))return;if(S.memo.some(e=>e.studentId===st.id&&e.date===draft.date&&e.kind===kind))return;
-  const segs=segsFor(st,kind);if(!segs.length)return;segs.forEach(x=>S.memo.push({id:uid(),studentId:st.id,date:draft.date,kind,surah:x.surah,from:x.from,to:x.to,grade:"ممتاز",errors:0,notes:""}));n++});delete draft.next[st.id];delete draft.nextRev[st.id]});
+  const segs=segsFor(st,kind);if(!segs.length)return;autoNext(st,kind,"ممتاز",segs,false);segs.forEach(x=>S.memo.push({id:uid(),studentId:st.id,date:draft.date,kind,surah:x.surah,from:x.from,to:x.to,grade:"ممتاز",errors:0,notes:""}));n++});delete draft.next[st.id];delete draft.nextRev[st.id]});
  save();drawSession(1);toast(n?"سُجّل الجميع «ممتاز» ✓ — عدّل المختلفين بزر ↩︎":"لا يوجد ما يُسجَّل")}
-function saveSession(){const d=JSON.parse(JSON.stringify(draft));delete d._new;delete d.adj;delete d.rst;delete d.partN;delete d.order;
+function saveSession(){const d=JSON.parse(JSON.stringify(draft));delete d._new;delete d.adj;delete d.rst;delete d.partN;delete d.order;delete d.ovr;delete d.les;delete d.lact;
  d.nextPlan=d.nextPlan||{};d.next=d.next||{};d.nextRev=d.nextRev||{};Object.keys(d.nextPlan).forEach(k=>{const m=(draft.nmode||{})[k];if(m!=="t"){delete d.nextPlan[k];return}const p=d.nextPlan[k];
-  if(p.n&&p.n.s)d.next[k]=segTxt(normSeg(p.n));else delete p.n;if(p.r&&p.r.s)d.nextRev[k]=segTxt(normSeg(p.r));else delete p.r});delete d.nmode;
+  ["n","r"].forEach(kk=>{if(planOk(p[kk])){p[kk]=withLegacy(p[kk]);delete p[kk].src;(kk==="n"?d.next:d.nextRev)[k]=planText(p[kk])}else delete p[kk]})});delete d.nmode;
  const g=G(d.groupId);
  d.nextRev=d.nextRev||{};
  const nt=typeFor(g,SEC(g,d.sectionId),nextOccDate(d.groupId,d.sectionId,d.date));
- [["next",suggestNext],["nextRev",suggestRev]].forEach(([f,sug])=>{if((f==="next"&&nt==="rev")||(f==="nextRev"&&nt==="new")){Object.keys(d.att).forEach(k=>{if(d[f][k]===undefined)d[f][k]=""});}Object.keys(d.att).forEach(k=>{const st=ST(k);if(st&&g.type!=="other"&&d[f][k]===undefined){const prev=S.sessions.filter(x=>x.id!==d.id&&x.date<d.date&&x[f]&&x[f][k]).sort((p,q)=>q.date.localeCompare(p.date))[0];const v=(d.att[k]==="a"||d.att[k]==="e")&&prev?prev[f][k]:sug(st);if(v)d[f][k]=v}});
+ [["next",suggestNext],["nextRev",suggestRev]].forEach(([f,sug])=>{if((f==="next"&&nt==="rev")||(f==="nextRev"&&nt==="new")){Object.keys(d.att).forEach(k=>{if(d[f][k]===undefined)d[f][k]=""});}Object.keys(d.att).forEach(k=>{const st=ST(k);if(st&&g.type!=="other"&&!(g.type==="lessons"&&f==="nextRev")&&d[f][k]===undefined){const prev=S.sessions.filter(x=>x.id!==d.id&&x.date<d.date&&x[f]&&x[f][k]).sort((p,q)=>q.date.localeCompare(p.date))[0];const v=(d.att[k]==="a"||d.att[k]==="e")&&prev?prev[f][k]:g.type==="lessons"?lessonTxt(nextLesson(st,addDays(d.date,1))):sug(st);if(v)d[f][k]=v}});
   Object.keys(d[f]).forEach(k=>{if(!d[f][k])delete d[f][k]})});
  const i=S.sessions.findIndex(x=>x.id===d.id);if(i>=0)S.sessions[i]=d;else S.sessions.push(d);draft._new=false;
  save();render();toast("تم حفظ الجلسة ✓");
@@ -565,7 +751,7 @@ function nextOccDate(gid,secId,date){const g=G(gid),sec=SEC(g,secId),days=sec&&h
 function sessData(xid){
  const x=S.sessions.find(s=>s.id===xid);if(!x)return null;const g=G(x.groupId),sec=SEC(g,x.sectionId);
  const rows=Object.keys(x.att).map(ST).filter(Boolean).sort(byName).map(st=>{const id=st.id,memo=S.memo.filter(e=>e.studentId===id&&e.date===x.date),gr=memo.filter(e=>e.grade in GS).map(e=>GS[e.grade]);
-  return{st,sec:secOf(st),att:x.att[id],news:memo.filter(e=>e.kind==="new"),revs:memo.filter(e=>e.kind==="rev"),skills:memo.filter(e=>e.kind==="skill"),avg:gr.length?gr.reduce((a,b)=>a+b,0)/gr.length:null,
+  return{st,sec:secOf(st),att:x.att[id],news:mergeMemo(memo.filter(e=>e.kind==="new")),revs:mergeMemo(memo.filter(e=>e.kind==="rev")),skills:memo.filter(e=>e.kind==="skill"),avg:gr.length?gr.reduce((a,b)=>a+b,0)/gr.length:null,
    stars:(x.att[id]==="p"?1:0)+(+(x.bonus&&x.bonus[id])||0)+memo.reduce((a,e)=>a+memoStars(e),0),tot:starsDetail(id).total,reasons:(x.bonusR&&x.bonusR[id])||[],mist:memo.flatMap(e=>(e.mist||[]).map(m=>m.w)).filter(Boolean),note:(x.sn&&x.sn[id])||"",next:(x.next&&x.next[id])||"",nextRev:(x.nextRev&&x.nextRev[id])||"",
    sent:S.reports.some(r=>r.sid===id&&r.sess===xid),sentSup:S.reports.some(r=>r.sid===id&&r.sessSup===xid)}});
  return{x,g,sec,rows,nextDate:nextOccDate(x.groupId,x.sectionId,x.date),present:rows.filter(r=>r.att==="p"||r.att==="l").length};
@@ -606,7 +792,8 @@ function sessionExport(xid){
  const rows=D.rows.map(r=>{const here=r.att==="p"||r.att==="l",sum=here?([...r.news.map(e=>"حفظ "+memoText(e)),...r.revs.map(e=>"مراجعة "+memoText(e)),...r.skills.map(memoText)].join(" · ")||"لم يُسمّع"):(r.att==="e"?"غائب بعذر":"غائب");
   return `<div class="stu"><div class="row"><span class="nm sp">${esc(r.st.name)} ${r.sent?'<span class="chip">✓ وليّ الأمر</span>':""} ${r.sentSup?'<span class="chip sky">✓ المسؤول</span>':""}</span>${here?starH(r.stars):""}</div>
    <div class="mute">${esc(sum)}${r.avg!==null?` · <span style="color:var(--gold)">${ratingStr(r.avg)}</span>`:""}</div>${r.next||r.nextRev?`<div class="mute">🎯 ${esc(r.next)}${r.nextRev?" · 🔁 "+esc(r.nextRev):""}</div>`:""}
-   <div class="row wr" style="gap:6px;margin-top:6px"><button class="btn sm ${r.sent?"":"pri"}" onclick="sendSessParent('${xid}','${r.st.id}')">${ic("wa")}وليّ الأمر</button><button class="btn sm" onclick="sessParentImg('${xid}','${r.st.id}')">${ic("img")}ورقة المتابعة</button><button class="btn sm" onclick="sendSessSuper('${xid}','${r.st.id}')">${ic("wa")}للمسؤول</button></div></div>`}).join("");
+   <div class="row wr" style="gap:6px;margin-top:6px"><button class="btn sm ${r.sent?"":"pri"}" onclick="sendSessParent('${xid}','${r.st.id}')">${ic("wa")}وليّ الأمر</button><button class="btn sm" onclick="sessParentImg('${xid}','${r.st.id}')">${ic("img")}ورقة المتابعة</button><button class="btn sm" onclick="sendSessSuper('${xid}','${r.st.id}')">${ic("wa")}للمسؤول</button>${certOk(r.st.id,D.x.date)?`<button class="btn sm gold" onclick="certSheet('${r.st.id}','${D.x.date}')">🏅 شهادة اليوم</button>`:""}</div></div>`}).join("");
+ const ex=D.rows.filter(r=>certOk(r.st.id,D.x.date));
  const sent=D.rows.filter(r=>r.sent).length;
  openSheet(1,`<h2>📤 متابعة الحفظ</h2><div class="mute">${esc(D.g.name)}${D.sec?" · "+esc(D.sec.name):""} · ${dateLabel(D.x.date)} · حضر ${D.present} من ${D.rows.length}</div>
   <h4>👤 تقرير الحلقة كاملة للمسؤول${D.g.supName?" — "+esc(D.g.supName):""}</h4>
@@ -615,6 +802,7 @@ function sessionExport(xid){
   <div id="simg"></div>
   <h4>👨‍👩‍👦 لكل طالب <span class="mute">(${sent}/${D.rows.length} أُرسل لوليّ الأمر)</span></h4>
   ${(()=>{const nx=D.rows.find(r=>!r.sent&&r.st.parentPhone);return nx?`<button class="btn pri block" style="margin:6px 0" onclick="sendSessParent('${xid}','${nx.st.id}')">▶ أرسل للتالي: ${esc(nx.st.name)}</button>`:D.rows.some(r=>r.st.parentPhone)?`<div class="chip" style="margin:6px 0">✓ أُرسل لكل أولياء الأمور</div>`:""})()}
+  ${ex.length?`<div class="card" style="background:var(--gold2);border-color:var(--gold);margin:8px 0"><b>🏅 ممتاز في كل ما سمّعه اليوم: ${ex.length}</b><div class="mute">${esc(ex.map(r=>r.st.name).join("، "))} · أرسل لكل واحد «شهادة اليوم» من بطاقته بالأسفل.</div></div>`:""}
   <div class="mute">«وليّ الأمر» رسالة واتساب، «ورقة المتابعة» صورة مصمّمة، «للمسؤول» تقرير هذا الطالب وحده.</div>${rows}
   <div class="row" style="margin-top:12px"><button class="btn sp" onclick="openSession('${D.x.groupId}','${D.x.sectionId||""}','${D.x.date}')">${ic("edit")}تعديل الجلسة</button><button class="btn sp" onclick="closeSheet(1)">تم</button></div>`,1);
 }
@@ -748,10 +936,11 @@ function groupForm(id,preset){
  const g=id?G(id):Object.assign({name:"",type:"quran",days:[],time:"16:00",duration:60,perMonth:8,pricing:"student_month",price:"",supName:"",supPhone:"",color:COLORS[S.groups.length%COLORS.length]},preset||{});
  openSheet(1,`<h2>${id?"تعديل الحلقة":"حلقة / درس جديد"}</h2>
   <label>الاسم</label><input id="gn" value="${esc(g.name)}" placeholder="مثال: حلقة الفجر — جزء عمّ">
-  <label>النوع</label><select id="gt">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${g.type===k?"selected":""}>${t}</option>`).join("")}</select>
+  <label>النوع</label><select id="gt" onchange="document.getElementById('lesBox').style.display=this.value==='lessons'?'':'none'">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${g.type===k?"selected":""}>${t}</option>`).join("")}</select>
   <label>اللون</label><div class="cols" id="gcol">${COLORS.map(c=>`<button style="background:${c}" class="${gColor(g)===c?"on":""}" data-c="${c}" onclick="[...this.parentNode.children].forEach(b=>b.classList.remove('on'));this.classList.add('on')"></button>`).join("")}</div>
   <label>أيام الأسبوع</label><div class="days" id="gdays">${DAYS.map((d,i)=>`<label><input type="checkbox" value="${i}" ${(g.days||[]).includes(i)?"checked":""}>${d}</label>`).join("")}</div>
   <div class="row"><div class="sp"><label>الوقت</label><input type="time" id="gtm" value="${g.time||""}"></div><div class="sp"><label>المدة (دقيقة)</label><input type="number" id="gd" value="${g.duration||60}"></div><div class="sp"><label>جلسات/شهر</label><input type="number" id="gpm" value="${g.perMonth||8}"></div></div>
+  <div id="lesBox" style="${g.type==="lessons"?"":"display:none"}"><label>📚 قائمة الدروس (درس في كل سطر، والسطر الذي يبدأ بـ ## عنوان وحدة)</label><textarea id="gles" style="min-height:150px;font-size:.9rem">${esc(lessonsToText(g))}</textarea><button class="btn sm" style="margin-top:6px" onclick="fillG12()">تعبئة دروس التربية الإسلامية — الصف الثاني عشر (الفصل الأول)</button></div>
   ${g.type==="quran"?`<label>نوع الجلسة في كل يوم</label><div class="days" id="gdt">${DAYS.map((d,i)=>`<label style="gap:4px">${d}<select data-d="${i}" style="width:auto;padding:3px 6px;font-size:.8rem">${Object.entries(STYPES).map(([k,t])=>`<option value="${k}" ${((g.dayTypes||{})[i]||"both")===k?"selected":""}>${t}</option>`).join("")}</select></label>`).join("")}</div>`:""}
   <label>💰 مصدر أجري</label><select id="gpm2" onchange="document.getElementById('stuPrice').style.display=this.value==='students'?'':'none';document.getElementById('rateBox').style.display=['students','volunteer'].includes(this.value)?'none':'';document.getElementById('rateLbl').textContent={session:'المبلغ لكل جلسة',hour:'الأجر للساعة',monthly:'الراتب الشهري'}[this.value]||''">${Object.entries(PAYMODES).map(([k,t])=>`<option value="${k}" ${(g.payMode||"students")===k?"selected":""}>${t}</option>`).join("")}</select>
   <div id="rateBox" style="${["students","volunteer"].includes(g.payMode||"students")?"display:none":""}"><label id="rateLbl">${{session:"المبلغ لكل جلسة",hour:"الأجر للساعة",monthly:"الراتب الشهري"}[g.payMode]||""} (${esc(S.settings.currency)})</label><input type="number" step="0.001" id="grate" value="${g.payRate??""}"></div>
@@ -765,6 +954,7 @@ function groupForm(id,preset){
 function saveGroup(id){
  const v=x=>document.getElementById(x).value;const name=v("gn").trim();if(!name)return toast("اكتب اسم الحلقة");
  const o={name,type:v("gt"),color:(document.querySelector("#gcol .on")||{}).dataset?.c,days:[...document.querySelectorAll("#gdays input:checked")].map(x=>+x.value),time:v("gtm"),duration:+v("gd")||60,perMonth:+v("gpm")||8,pricing:v("gp"),price:+v("gpr")||0,supName:v("gsn").trim(),supPhone:v("gsp").replace(/[^\d]/g,""),payMode:v("gpm2"),payRate:+(document.getElementById("grate")||{}).value||0,dayTypes:Object.fromEntries([...document.querySelectorAll("#gdt select")].map(x=>[x.dataset.d,x.value]).filter(([,v])=>v!=="both"))};
+ if(o.type==="lessons")o.lessons=parseLessons(document.getElementById("gles").value,id?lessonsOf(G(id)):[]);
  if(o.time&&o.days.length){const cf=blocksAll(id||"__new").filter(b=>o.days.includes(b.d)&&b.s<tmin(o.time)+o.duration&&tmin(o.time)<b.e);
   if(cf.length&&!confirm("⚠️ هذا الموعد يتعارض مع:\n"+cf.map(b=>`${DAYS[b.d]} ${fmtM(b.s)} — ${b.name}`).join("\n")+"\n\nهل تريد الحفظ رغم ذلك؟"))return}
  if(id)Object.assign(G(id),o);else S.groups.push(Object.assign({id:uid(),start:today(),sections:[]},o));
@@ -866,12 +1056,12 @@ function openStudent(id){
    ${s.parentPhone?`<a class="btn sm" href="tel:+${esc(s.parentPhone)}">${ic("phone")}</a>`:""}
    <button class="btn sm" onclick="payForm('${id}','${m}')">${ic("fees")}دفعة</button>
    <button class="btn sm" onclick="parentLink('${id}')">🔗 رابط وليّ الأمر</button></div>
-  ${weeksChart(s)}${mistHTML(id)}
-  <div class="stat"><div><b>${d.p+d.l}/${d.held}</b><span class="mute">حضور الشهر</span></div><div><b>${ay}</b><span class="mute">آية محفوظة</span></div><div><b>${money(r3(d.due-paid))}</b><span class="mute">المتبقي</span></div></div>
+  ${g&&g.type==="lessons"?lessonProgHTML(s):weeksChart(s)+mistHTML(id)}
+  <div class="stat"><div><b>${d.p+d.l}/${d.held}</b><span class="mute">حضور الشهر</span></div>${g&&g.type==="lessons"?`<div><b>${lessonProg(s).n}/${lessonProg(s).c}</b><span class="mute">دروس منجزة</span></div>`:`<div><b>${ay}</b><span class="mute">آية محفوظة</span></div>`}<div><b>${money(r3(d.due-paid))}</b><span class="mute">المتبقي</span></div></div>
   ${bd.length?`<h4>🏅 الشارات (${bd.length})</h4><div class="badges">${bd.slice().reverse().map(b=>`<span class="bdg">${b.icon} ${esc(b.title)}</span>`).join("")}</div>`:""}
   ${jp.length?`<h4>تقدّم الحفظ · ${(ay/TOTAL*100).toFixed(1)}% من القرآن</h4>`+jp.sort((a,b)=>b.j-a.j).map(x=>`<div class="row" style="margin:5px 0"><span style="min-width:86px;font-weight:600">${juzName(x.j)}</span><div class="bar sp"><i style="width:${x.n/x.c*100}%"></i></div><span class="mute" style="min-width:58px;text-align:left">${x.n}/${x.c}</span></div>`).join("")+
    `<details style="margin-top:6px"><summary class="mute" style="cursor:pointer">تفاصيل السور (${sp.length})</summary>${sp.reverse().map(x=>`<div class="row" style="margin:4px 0;font-size:.86rem"><span style="min-width:86px">${SN[x.s-1]}</span><div class="bar sp"><i style="width:${x.n/x.c*100}%"></i></div><span class="mute" style="min-width:52px;text-align:left">${x.n}/${x.c}</span></div>`).join("")}</details>`:""}
-  <h4>سجل الحفظ والمراجعة</h4>${memo.length?memo.slice(0,15).map(e=>`<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0"><div class="sp"><span class="chip ${e.kind==="rev"?"sky":e.kind==="skill"?"gold":""}">${e.kind==="new"?"حفظ":e.kind==="rev"?"مراجعة":"مهارة"}</span> ${esc(memoText(e))} · <span class="${e.grade==="يحتاج إعادة"?"chip red":""}">${esc(e.grade)}</span>${e.errors?` · ${errTxt(+e.errors)}`:""}<div class="mute">${dateLabel(e.date)}${e.notes?" · "+esc(e.notes):""}</div></div><button class="btn sm ghost danger" onclick="delMemo('${e.id}','${id}')">✕</button></div>`).join(""):`<div class="mute">لا يوجد تسجيلات بعد.</div>`}
+  <h4>سجل الحفظ والمراجعة</h4>${memo.length?memo.slice(0,15).map(e=>`<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0"><div class="sp"><span class="chip ${e.kind==="rev"?"sky":e.kind==="skill"?"gold":""}">${e.kind==="new"?"حفظ":e.kind==="rev"?"مراجعة":e.kind==="lesson"?"درس":"مهارة"}</span> ${esc(memoText(e))} · <span class="${e.grade==="يحتاج إعادة"?"chip red":""}">${esc(e.grade)}</span>${e.errors?` · ${errTxt(+e.errors)}`:""}<div class="mute">${dateLabel(e.date)}${e.notes?" · "+esc(e.notes):""}</div></div><button class="btn sm ghost danger" onclick="delMemo('${e.id}','${id}')">✕</button></div>`).join(""):`<div class="mute">لا يوجد تسجيلات بعد.</div>`}
   <h4>آخر الجلسات</h4>${att.length?att.map(x=>`<div class="mute">• ${dateLabel(x.date)}: ${ATT[x.att[id]]}${x.bonus&&x.bonus[id]?` · +${x.bonus[id]}⭐`:""}${x.sn&&x.sn[id]?` · ${esc(x.sn[id])}`:""}</div>`).join(""):`<div class="mute">لا يوجد.</div>`}
   <h4>المدفوعات</h4>${pays.length?pays.map(p=>`<div class="row mute"><span class="sp">• ${money(p.amount)} عن ${monthLabel(p.month)} · ${shortDate(p.date)}${p.note?" · "+esc(p.note):""}</span><button class="btn sm ghost" onclick="receiptSheet('${p.id}')">${ic("receipt")}</button><button class="btn sm ghost danger" onclick="delPay('${p.id}','${id}')">✕</button></div>`).join(""):`<div class="mute">لا يوجد.</div>`}
   ${s.notes?`<h4>ملاحظات</h4><div class="mute">${esc(s.notes)}</div>`:""}
@@ -884,7 +1074,7 @@ function periodRange(p,lastD){const t=today();
  if(p==="week")return[addDays(t,-6),t];if(p==="month")return[monthOf(t)+"-01",t];
  if(p==="pmonth"){const m=shiftMonth(monthOf(t),-1);return[m+"-01",lastDay(m)]}
  const d=lastD||t;return[d,d]}
-const PERIODS={last:"آخر جلسة",week:"آخر ٧ أيام",month:"هذا الشهر",pmonth:"الشهر الماضي"};
+const PERIODS={last:"آخر جلسة",week:"آخر ٧ أيام",month:"هذا الشهر",pmonth:"الشهر الماضي",custom:"📅 من… إلى…"};
 const periodLabel=(f,t)=>f===t?dateLabel(f):`${shortDate(f)} – ${shortDate(t)}`;
 function lastSessDate(kind,id){const arr=kind==="super"?S.sessions.filter(x=>x.groupId===id&&x.status==="held"):stuSessions(id,"0000","9999");return arr.length?arr.map(x=>x.date).sort().pop():today()}
 function reportData(sid,from,to){
@@ -895,7 +1085,7 @@ function reportData(sid,from,to){
  const nx=sess.slice().reverse().find(x=>x.next&&x.next[sid]),nr=sess.slice().reverse().find(x=>x.nextRev&&x.nextRev[sid]);
  const tot=starsDetail(sid).total;
  const m=monthOf(to),d=dueFor(st,m),paid=paidFor(sid,m);
- return{st,g,sec,from,to,sess,c,news:memo.filter(e=>e.kind==="new"),revs:memo.filter(e=>e.kind==="rev"),skills:memo.filter(e=>e.kind==="skill"),
+ return{st,g,sec,from,to,sess,c,news:mergeMemo(memo.filter(e=>e.kind==="new")),revs:mergeMemo(memo.filter(e=>e.kind==="rev")),skills:memo.filter(e=>e.kind==="skill"),lessons:memo.filter(e=>e.kind==="lesson"),
   notes,next:nx?nx.next[sid]:suggestNext(st),nextRev:nr?nr.nextRev[sid]:suggestRev(st),stars:starsDetail(sid,from,to),tot,level:levelOf(tot),badges:badgesOf(sid).filter(b=>b.date>=from&&b.date<=to),
   allBadges:badgesOf(sid),ayat:countArr(memArr(sid)),fin:{m,due:d.due,paid,rem:r3(d.due-paid)}};
 }
@@ -909,10 +1099,11 @@ function parentText(D){
  if(D.news.length){L.push("📖 *الحفظ الجديد:*");D.news.forEach(e=>L.push(`• ${memoText(e)} — ${e.grade}${e.errors?` (${errTxt(+e.errors)})`:""}`))}
  if(D.revs.length){L.push("🔁 *المراجعة:*");D.revs.forEach(e=>L.push(`• ${memoText(e)} — ${e.grade}`))}
  if(D.skills.length){L.push("✏️ *المهارات:*");D.skills.forEach(e=>L.push(`• ${memoText(e)} — ${e.grade}`))}
+ if(D.lessons.length){L.push("📚 *الدروس:*");D.lessons.forEach(e=>L.push(`• ${memoText(e)} — ${e.grade}`))}
  L.push(`⭐ النجوم: ${D.stars.total} (المجموع ${D.tot}) · ${D.level.icon} ${D.level.name}`);
  if(D.badges.length)L.push(`🏅 إنجازات جديدة: ${D.badges.map(b=>b.title).join("، ")}`);
  if(D.notes.length)L.push(`📝 ملاحظة المعلم: ${D.notes.join(" — ")}`);
- if(D.next)L.push(`🎯 حفظ الجلسة القادمة: ${D.next}`);if(D.nextRev)L.push(`🔁 مراجعة الجلسة القادمة: ${D.nextRev}`);
+ if(D.next)L.push(D.g.type==="lessons"?`🎯 الدرس القادم: ${D.next}`:`🎯 حفظ الجلسة القادمة: ${D.next}`);if(D.nextRev)L.push(`🔁 مراجعة الجلسة القادمة: ${D.nextRev}`);
  if(S.settings.feesInReport&&D.fin.rem>0)L.push(`💰 المتبقي من رسوم ${monthLabel(D.fin.m)}: ${moneyT(D.fin.rem)}`);
  L.push("");L.push(`جزاكم الله خيراً على متابعتكم 🌷${S.settings.teacher?"\n"+S.settings.teacher:""}`);
  return L.join("\n");
@@ -921,8 +1112,8 @@ function superData(gid,secId,from,to){
  const g=G(gid),list=activeOf(gid).filter(s=>!secId||s.sectionId===secId);
  const sessions=S.sessions.filter(x=>x.groupId===gid&&x.date>=from&&x.date<=to&&(!secId||(x.sectionId||"")===secId||(!x.sectionId&&!hasOwn(SEC(g,secId)))));
  const held=new Set(sessions.filter(x=>x.status==="held").map(x=>x.date+(x.sectionId||""))).size,canc=sessions.filter(x=>x.status==="cancelled").length,mk=sessions.filter(x=>x.makeup&&x.status==="held").length;
- const rows=list.map(st=>{const D=reportData(st.id,from,to);const gr=[...D.news,...D.revs,...D.skills].filter(e=>e.grade in GS).map(e=>GS[e.grade]);
-  return{st,sec:secOf(st),att:D.c.p+D.c.l,tot:D.sess.length,a:D.c.a,newAyat:D.news.reduce((x,e)=>x+ayatOf(e),0),news:D.news,revs:D.revs.length,avg:gr.length?gr.reduce((x,y)=>x+y,0)/gr.length:null,stars:D.stars.total,next:D.next,notes:D.notes}});
+ const rows=list.map(st=>{const D=reportData(st.id,from,to);const gr=[...D.news,...D.revs,...D.skills,...(D.lessons||[])].filter(e=>e.grade in GS).map(e=>GS[e.grade]);
+  return{st,sec:secOf(st),att:D.c.p+D.c.l,tot:D.sess.length,a:D.c.a,newAyat:D.news.reduce((x,e)=>x+ayatOf(e),0),news:D.news,revs:D.revs.length,les:D.lessons.length,avg:gr.length?gr.reduce((x,y)=>x+y,0)/gr.length:null,stars:D.stars.total,next:D.next,notes:D.notes}});
  const ranked=rows.slice().sort((a,b)=>b.stars-a.stars);
  const attn=rows.filter(r=>r.a>=2||(r.avg!==null&&r.avg<1.5)||(g.type==="quran"&&r.tot>=2&&r.newAyat===0));
  return{g,sec:SEC(g,secId),from,to,rows,held,canc,mk,top:ranked.filter(r=>r.stars>0).slice(0,3),attn};
@@ -931,15 +1122,15 @@ const avgName=v=>v===null?"—":v>=2.5?"ممتاز":v>=1.75?"جيد جداً":v>
 function superText(D){
  const L=[`السلام عليكم ورحمة الله وبركاته${D.g.supName?" أ/ "+D.g.supName:""}`,`📊 *تقرير حلقة: ${D.g.name}${D.sec?" — "+D.sec.name:""}*`,`🗓️ ${periodLabel(D.from,D.to)}`,"",
   `• الجلسات المنفّذة: ${D.held}${D.mk?` (منها ${D.mk} تعويض)`:""}${D.canc?` · ملغاة ${D.canc}`:""}`,`• عدد الطلاب: ${D.rows.length}`,"","*الطلاب:*"];
- D.rows.forEach((r,i)=>L.push("",`${i+1}. *${r.st.name}*${r.sec?` (${r.sec.name})`:""}: حضور ${r.att}/${r.tot} · حفظ ${r.newAyat} آية 
-   مراجعة ${r.revs} · ${avgName(r.avg)} · ⭐${r.stars}${r.notes&&r.notes.length?"\n   📝 ملاحظات: "+r.notes.join(" — "):""}`));
+ D.rows.forEach((r,i)=>L.push("",`${i+1}. *${r.st.name}*${r.sec?` (${r.sec.name})`:""}: حضور ${r.att}/${r.tot} · ${D.g.type==="lessons"?`دروس ${r.les}`:`حفظ ${r.newAyat} آية 
+   مراجعة ${r.revs}`} · ${avgName(r.avg)} · ⭐${r.stars}${r.notes&&r.notes.length?"\n   📝 ملاحظات: "+r.notes.join(" — "):""}`));
  if(D.top.length)L.push("",`🏆 المتميزون: ${D.top.map(r=>r.st.name).join("، ")}`);
  if(D.attn.length)L.push(`⚠️ يحتاجون متابعة: ${D.attn.map(r=>r.st.name).join("، ")}`);
  L.push("",S.settings.teacher||"");return L.join("\n").trim();
 }
-function openReport(kind,id,period){
+function openReport(kind,id,period,cf,ct){
  period=period||(kind==="super"?"month":kind==="card"?"month":"last");
- const lastD=lastSessDate(kind,id),[from,to]=periodRange(period,lastD);
+ const lastD=lastSessDate(kind,id);let[from,to]=period==="custom"?[cf||monthOf(today())+"-01",ct||today()]:periodRange(period,lastD);if(from>to)[from,to]=[to,from];
  const title={parent:"تقرير / ورقة متابعة وليّ الأمر",super:"تقرير المسؤول عن الحلقة",card:"بطاقة الطالب"}[kind];
  const who=kind==="super"?G(id).name:ST(id).name;
  let secSel="";if(kind==="super"&&(G(id).sections||[]).length)secSel=`<label>القسم</label><select id="rsec"><option value="">كل الحلقة</option>${G(id).sections.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select>`;
@@ -948,7 +1139,8 @@ function openReport(kind,id,period){
  if(kind==="super"){const D=superData(id,"",from,to);prev=`<div class="card" style="white-space:pre-wrap;font-size:.84rem;max-height:240px;overflow:auto;background:var(--bg)">${esc(superText(D))}</div>`}
  const phone=kind==="super"?G(id).supPhone:ST(id).parentPhone;
  openSheet(2,`<h2>${title}</h2><div class="mute">${esc(who)}</div>
-  <div class="tabs" style="margin-top:10px">${Object.entries(PERIODS).filter(([k])=>!(kind==="super"&&k==="last")).map(([k,t])=>`<button class="${period===k?"on":""}" onclick="openReport('${kind}','${id}','${k}')">${t}</button>`).join("")}</div>
+  <div class="tabs" style="margin-top:10px">${Object.entries(PERIODS).map(([k,t])=>`<button class="${period===k?"on":""}" onclick="openReport('${kind}','${id}','${k}')">${t}</button>`).join("")}</div>
+  ${period==="custom"?`<div class="row" style="gap:8px"><div class="sp"><label>من تاريخ</label><input type="date" id="rf" value="${from}" onchange="openReport('${kind}','${id}','custom',this.value,document.getElementById('rt').value)"></div><div class="sp"><label>إلى تاريخ</label><input type="date" id="rt" value="${to}" onchange="openReport('${kind}','${id}','custom',document.getElementById('rf').value,this.value)"></div></div>`:""}
   <div class="mute">الفترة: ${periodLabel(from,to)}</div>${secSel}${prev}
   <div id="rimg"></div>
   <div class="row wr" style="gap:6px;margin-top:10px">
@@ -956,7 +1148,8 @@ function openReport(kind,id,period){
    <button class="btn ${kind==="card"?"pri":""}" onclick="sendReport('${kind}','${id}','${from}','${to}','img')">${ic("img")}صورة</button>
    <button class="btn" onclick="sendReport('${kind}','${id}','${from}','${to}','pdf')">${ic("pdf")}PDF</button>
    <button class="btn" onclick="sendReport('${kind}','${id}','${from}','${to}','doc')">${ic("word")}Word</button>
-   ${kind==="parent"?`<button class="btn" onclick="sendReport('${kind}','${id}','${from}','${to}','sup')">${ic("wa")}للمسؤول</button>`:""}</div>
+   ${kind==="parent"?`<button class="btn" onclick="sendReport('${kind}','${id}','${from}','${to}','sup')">${ic("wa")}للمسؤول</button>`:""}
+   ${kind==="super"?`<button class="btn gold" onclick="honorBoard('${id}',(document.getElementById('rsec')||{}).value||'','${from}','${to}')">${ic("trophy")}لوحة الشرف للفترة</button>`:""}</div>
   ${kind==="parent"&&isMonth(from,to)?`<div class="mute" style="margin-top:6px">«صورة» و«PDF» هنا = ورقة المتابعة الشهرية (تقويم الحضور، تقدّم الحفظ، الترتيب).</div>`:""}
   <button class="btn block" style="margin-top:12px" onclick="closeSheet(2)">إغلاق</button>`);
 }
@@ -1018,7 +1211,7 @@ function supStudentText(D){const L=[`السلام عليكم ورحمة الله
  if(D.sess.length)L.push(`✅ الحضور: ${D.c.p+D.c.l} من ${D.sess.length}${D.c.a?` · غياب ${D.c.a}`:""}`);
  if(D.news.length){L.push("📖 *الحفظ الجديد:*");D.news.forEach(e=>L.push(`• ${shortDate(e.date)}: ${mLine(e)}`))}
  if(D.revs.length){L.push("🔁 *المراجعة:*");D.revs.forEach(e=>L.push(`• ${shortDate(e.date)}: ${mLine(e)}`))}
- const gr=[...D.news,...D.revs,...D.skills].filter(e=>e.grade in GS).map(e=>GS[e.grade]);if(gr.length){const a=gr.reduce((x,y)=>x+y,0)/gr.length;L.push(`📊 المستوى: ${ratingStr(a)} ${avgName(a)}`)}
+ const gr=[...D.news,...D.revs,...D.skills,...(D.lessons||[])].filter(e=>e.grade in GS).map(e=>GS[e.grade]);if(gr.length){const a=gr.reduce((x,y)=>x+y,0)/gr.length;L.push(`📊 المستوى: ${ratingStr(a)} ${avgName(a)}`)}
  L.push(`⭐ النجوم: ${D.stars.total} · ${D.level.icon} ${D.level.name}`);if(D.notes.length)L.push(`📝 ملاحظات المعلم: ${D.notes.join(" — ")}`);if(D.next)L.push(`🎯 حفظ القادمة: ${D.next}`);if(D.nextRev)L.push(`🔁 مراجعة القادمة: ${D.nextRev}`);
  L.push("",S.settings.teacher||"");return L.join("\n").trim()}
 function rankOf(st,month){const g=G(st.groupId);if(!g)return{};const sec=secOf(st);const list=activeOf(g.id).filter(s=>!sec||s.sectionId===sec.id).map(s=>({s,n:starsDetail(s.id,month+"-01",lastDay(month)).total})).sort((a,b)=>b.n-a.n);
@@ -1046,14 +1239,14 @@ function studentPrint(D,kind){
  const r=(arr,lbl)=>arr.length?`<h3>${lbl}</h3><table><tr><th>التاريخ</th><th>المقدار</th><th>التقدير</th><th>ملاحظة</th></tr>${arr.map(e=>`<tr><td>${shortDate(e.date)}</td><td>${esc(memoText(e))}${e.errors?` (${errTxt(+e.errors)})`:""}</td><td>${esc(e.grade)}</td><td>${esc(e.notes||"")}</td></tr>`).join("")}</table>`:"";
  return printHead((kind==="card"?"بطاقة إنجاز: ":"تقرير الطالب: ")+D.st.name,`${esc(D.g.name)}${D.sec?" — "+esc(D.sec.name):""} · ${periodLabel(D.from,D.to)}`)+
   `<table><tr><th>الحضور</th><th>النجوم في الفترة</th><th>مجموع النجوم</th><th>المستوى</th><th>الآيات المحفوظة</th></tr><tr><td>${D.c.p+D.c.l} من ${D.sess.length}</td><td>${D.stars.total}</td><td>${D.tot}</td><td>${D.level.icon} ${D.level.name}</td><td>${D.ayat}</td></tr></table>`+
-  r(D.news,"الحفظ الجديد")+r(D.revs,"المراجعة")+r(D.skills,"المهارات")+
+  r(D.news,"الحفظ الجديد")+r(D.revs,"المراجعة")+r(D.skills,"المهارات")+r(D.lessons||[],"الدروس")+
   (D.sess.length?`<h3>الحضور</h3><table><tr><th>التاريخ</th><th>الحالة</th><th>ملاحظة المعلم</th></tr>${D.sess.map(x=>`<tr><td>${dateLabel(x.date)}</td><td>${ATT[x.att[D.st.id]]}</td><td>${esc(x.sn&&x.sn[D.st.id]||"")}</td></tr>`).join("")}</table>`:"")+
   (D.allBadges.length?`<h3>الشارات</h3><div>${D.allBadges.map(b=>`${b.icon} ${esc(b.title)}`).join(" · ")}</div>`:"")+
   (D.next||D.nextRev?`<h3>المطلوب للجلسة القادمة</h3><table><tr><th style="width:22%">الحفظ</th><td>${esc(D.next||"—")}</td></tr><tr><th>المراجعة</th><td>${esc(D.nextRev||"—")}</td></tr></table>`:"")+
   (S.settings.feesInReport&&kind==="parent"?`<h3>الرسوم — ${monthLabel(D.fin.m)}</h3><div>المستحق ${money(D.fin.due)} · المدفوع ${money(D.fin.paid)} · المتبقي ${money(D.fin.rem)}</div>`:"")+
   `${sigHTML()}<div class="foot">صدر في ${dateLabel(today())} · دفتر الحلقات</div>`;
 }
-function rangesText(news){const by=new Map();news.filter(e=>e.surah).forEach(e=>{const k=+e.surah;if(!by.has(k))by.set(k,[]);by.get(k).push([Math.max(1,+e.from||1),Math.min(SA[k-1],+e.to||SA[k-1])])});
+function rangesText(news){const by=new Map();news=news.flatMap(e=>e._segs?e._segs.map(x=>Object.assign({},e,x)):[e]);news.filter(e=>e.surah).forEach(e=>{const k=+e.surah;if(!by.has(k))by.set(k,[]);by.get(k).push([Math.max(1,+e.from||1),Math.min(SA[k-1],+e.to||SA[k-1])])});
  return [...by.entries()].map(([k,arr])=>{arr.sort((x,y)=>x[0]-y[0]);const m=[];arr.forEach(([f,t])=>{const l=m[m.length-1];if(l&&f<=l[1]+1)l[1]=Math.max(l[1],t);else m.push([f,t])});
   return m.length===1&&m[0][0]===1&&m[0][1]===SA[k-1]?`${SN[k-1]} (كاملة)`:`${SN[k-1]} ${m.map(([f,t])=>f===t?f:f+"–"+t).join("، ")}`}).join(" · ")}
 function superPrint(D){
@@ -1099,6 +1292,7 @@ async function drawParent(D,title){
  sec("الحفظ الجديد","📖",D.news.map(e=>`•  ${memoText(e)} — ${e.grade}${e.errors?` (${errTxt(+e.errors)})`:""}`));
  sec("المراجعة","🔁",D.revs.map(e=>`•  ${memoText(e)} — ${e.grade}`));
  sec("المهارات","✏️",D.skills.map(e=>`•  ${memoText(e)} — ${e.grade}`));
+ sec("الدروس","📚",(D.lessons||[]).map(e=>`•  ${memoText(e)} — ${e.grade}`));
  sec("إنجازات جديدة","🏅",D.badges.map(b=>`${b.icon}  ${b.title}`));
  sec("ملاحظة المعلم","📝",D.notes);
  sec("المطلوب للجلسة القادمة","🎯",D.next?[D.next]:[]);
@@ -1208,7 +1402,7 @@ async function drawReceipt(p){
 }
 async function drawHonor(gid,month,rows,sub){
  await fontsReady();const g=G(gid);const[c,x]=cv(4000);x.fillStyle="#ffffff";x.fillRect(0,0,1080,4000);
- heroBand(x,260,"لوحة الشرف 🏆",g.name+(sub?" — "+sub:""),monthLabel(month));let y=330;
+ heroBand(x,260,"لوحة الشرف 🏆",g.name+(sub?" — "+sub:""),/^\d{4}-\d{2}$/.test(month)?monthLabel(month):month);let y=330;
  rows.forEach((r,i)=>{const M=["#e9c46a","#cfd6dc","#d9a47a"][i]||"#eae1cf";x.fillStyle="#fffdf8";rr(x,60,y-50,960,96,24);x.fill();
   x.fillStyle=M;x.beginPath();x.arc(960,y-2,32,0,7);x.fill();x.textAlign="center";x.fillStyle="#1c2b28";x.font=`700 32px ${CF.h}`;x.fillText(String(i+1),960,y+10);x.textAlign="right";
   x.font=`700 34px ${CF.b}`;x.fillText(r.st.name,900,y+10);x.textAlign="left";x.fillStyle="#b8862c";x.font=`700 34px ${CF.h}`;x.fillText(`${r.stars} ⭐`,90,y+10);x.textAlign="right";y+=112});
@@ -1255,15 +1449,16 @@ function vFollow(){
   ${hon||`<div class="card empty">لا توجد نجوم في هذا الشهر بعد</div>`}
   <div class="card mute">⭐ كيف تُحسب النجوم: حضور في الموعد = 1 · حفظ ممتاز = 3، جيد جداً = 2، جيد = 1 · مراجعة متقنة = 1 · نجوم تشجيع من المعلم حتى 3.<br>🌟 نجم الأسبوع = الأكثر نجوماً في آخر ٧ أيام.<br>المستويات: 🌱 براعم ← 🥉 برونزي (40) ← 🥈 فضي (120) ← 🥇 ذهبي (250) ← 💎 ماسي (500).</div></div>`;
 }
-async function honorBoard(gid,secId){
- const g=G(gid),sec=SEC(g,secId),rows=honorRows(gid,honorMonth,secId||undefined).slice(0,10);
- if(!rows.length)return toast("لا توجد نجوم هذا الشهر بعد");
- openSheet(2,`<h2>لوحة الشرف — ${esc(g.name)}${sec?" · "+esc(sec.name):""}</h2><div class="mute">${monthLabel(honorMonth)}</div><div id="rimg"><div class="mute">جارٍ التجهيز…</div></div>
-  <div class="row" style="gap:6px;margin-top:8px"><button class="btn" onclick="window.open('https://wa.me/?text='+encodeURIComponent(honorText('${gid}','${secId||""}')),'_blank')">${ic("wa")}نص واتساب</button><button class="btn sp" onclick="closeSheet(2)">إغلاق</button></div>`);
- lastCanvas=await drawHonor(gid,honorMonth,rows,sec?sec.name:"");
+function honorRowsR(gid,from,to,secId){return activeOf(gid).filter(s=>!secId||s.sectionId===secId).map(st=>({st,stars:starsDetail(st.id,from,to).total})).filter(r=>r.stars>0).sort((a,b)=>b.stars-a.stars)}
+async function honorBoard(gid,secId,from,to){
+ const g=G(gid),sec=SEC(g,secId),lbl=from?periodLabel(from,to):monthLabel(honorMonth),rows=(from?honorRowsR(gid,from,to,secId||undefined):honorRows(gid,honorMonth,secId||undefined)).slice(0,10);
+ if(!rows.length)return toast("لا توجد نجوم في هذه الفترة بعد");
+ openSheet(2,`<h2>لوحة الشرف — ${esc(g.name)}${sec?" · "+esc(sec.name):""}</h2><div class="mute">${esc(lbl)}</div><div id="rimg"><div class="mute">جارٍ التجهيز…</div></div>
+  <div class="row" style="gap:6px;margin-top:8px"><button class="btn" onclick="window.open('https://wa.me/?text='+encodeURIComponent(honorText('${gid}','${secId||""}','${from||""}','${to||""}')),'_blank')">${ic("wa")}نص واتساب</button><button class="btn sp" onclick="closeSheet(2)">إغلاق</button></div>`);
+ lastCanvas=await drawHonor(gid,from?lbl:honorMonth,rows,sec?sec.name:"");
  document.getElementById("rimg").innerHTML=`<img class="preview" src="${lastCanvas.toDataURL()}"><button class="btn pri block" onclick="shareCanvas(lastCanvas,'لوحة-الشرف.png')">${ic("img")}مشاركة الصورة</button>`;
 }
-function honorText(gid,secId){const sec=SEC(G(gid),secId),rows=honorRows(gid,honorMonth,secId||undefined).slice(0,10),M=["🥇","🥈","🥉"],w=starOfWeek(gid,secId||undefined);return `🏆 *لوحة الشرف — ${G(gid).name}${sec?" · "+sec.name:""}*\n${w?"🌟 نجم الأسبوع: "+w.st.name+"\n":""}${monthLabel(honorMonth)}\n\n`+rows.map((r,i)=>`${M[i]||(i+1)+"."} ${r.st.name} — ${r.stars} ⭐`).join("\n")+`\n\nبارك الله في الجميع 🌷`}
+function honorText(gid,secId,from,to){const sec=SEC(G(gid),secId),rows=(from?honorRowsR(gid,from,to,secId||undefined):honorRows(gid,honorMonth,secId||undefined)).slice(0,10),M=["🥇","🥈","🥉"],w=from?null:starOfWeek(gid,secId||undefined);return `🏆 *لوحة الشرف — ${G(gid).name}${sec?" · "+sec.name:""}*\n${w?"🌟 نجم الأسبوع: "+w.st.name+"\n":""}${from?periodLabel(from,to):monthLabel(honorMonth)}\n\n`+rows.map((r,i)=>`${M[i]||(i+1)+"."} ${r.st.name} — ${r.stars} ⭐`).join("\n")+`\n\nبارك الله في الجميع 🌷`}
 
 // ================= Fees =================
 function stuStart(st){const g=G(st.groupId);const c=[st.joined,g&&g.start].filter(Boolean).sort();const ss=stuSessions(st.id,"0000","9999");if(ss.length)c.push(ss[0].date);c.sort();return c.length?monthOf(c[0]):monthOf(today())}
@@ -1552,8 +1747,8 @@ function exportICS(){
  L.push("END:VCALENDAR");if(!n)return toast("لا توجد حلقات بأيام ووقت ثابت");
  download("مواعيد-الحلقات.ics",L.join("\r\n"),"text/calendar");toast(`تم تصدير ${n} موعد متكرر ✓`)}
 // ================= v6: what's new, charts, mistakes, parent page =================
-const APP_VER="6";
-const WHATSNEW=["⚡ زر «الكل سمّع ممتاز» في الجلسة، ثم تعدّل المختلفين فقط","↕️ ترتيب الطلاب بالأولوية: من لم يسمّع أولاً، والغائبون في الأسفل","▶ زر «أرسل للتالي» لإرسال متابعة أولياء الأمور واحداً بعد الآخر بسرعة","📈 مخطط تقدّم الحفظ أسبوعياً في ملف كل طالب","🔴 الكلمات التي يتكرر الخطأ فيها في ملف الطالب وتقرير وليّ الأمر","🎯 تنبيه في «المتابعة» للطالب المتأخر عن هدفه الأسبوعي","🔗 صفحة خاصة لكل وليّ أمر برابط يتابع منه ابنه (تحتاج المزامنة)","📝 ملاحظات المعلم في كل التقارير، وملاحظات جاهزة بضغطة"];
+const APP_VER="7";
+const WHATSNEW=["🎯 الحفظ والمراجعة بنطاق حر «من… إلى…»: بالسورة أو الجزء أو الحزب أو الربع أو الوجه أو الآية، من زر 🎯 بجانب كل طالب","⚡ بعد التسميع والتقييم يُسجَّل الهدف التالي تلقائياً بنفس المقدار، ويُعاد نفس المقطع إذا كان «يحتاج إعادة»، وتعدّله بضغطة","📅 التقارير بأي فترة: آخر جلسة، آخر ٧ أيام، الشهر، أو من تاريخ إلى تاريخ، للطالب أو للحلقة كاملة","🏆 لوحة الشرف لأي فترة من تقرير المسؤول","🏅 «شهادة اليوم» لكل طالب ممتاز في كل ما سمّعه، جاهزة للمشاركة مع وليّ الأمر","📚 نوع جديد «دروس مادة دراسية» مع قائمة دروس التربية الإسلامية للصف الثاني عشر، والدرس القادم يُحدَّد تلقائياً","🎨 تصميم أهدأ وأرقى بخط مركزي للنصوص"];
 function whatsNew(){let seen=null;try{seen=localStorage.getItem("daftar-ver")}catch(e){}if(seen===APP_VER)return;try{localStorage.setItem("daftar-ver",APP_VER)}catch(e){}if(!S.groups.length)return;
  openSheet(2,`<h2>✨ ما الجديد — الإصدار ${APP_VER}</h2><div class="mute">تم تحديث التطبيق تلقائياً، وبياناتك كما هي.</div><div style="margin-top:10px">${WHATSNEW.map(w=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)">${esc(w)}</div>`).join("")}</div><button class="btn pri block" style="margin-top:14px" onclick="closeSheet(2)">حسناً</button>`)}
 function weeksChart(st){const ws0=wkStart(today()),W=[];for(let i=7;i>=0;i--){const f=addDays(ws0,-7*i);W.push({f,n:heardNew(st,f,addDays(f,7))})}
