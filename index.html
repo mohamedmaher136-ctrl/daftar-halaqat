@@ -1122,23 +1122,47 @@ function juzInfo(sid,j){const arr=memArr(sid),c=JUZ[j+1]-JUZ[j];let n=0;for(let 
 let KH=null;
 function khatmGoals(st){let p=29;try{const q=memPtr(st);p=juzOf(gi(q.s,q.a))}catch(e){}const down=stuDir(st)==="down";
  return [["cur","إتمام "+juzName(p),[p]],["amma","إتمام جزء عمّ",[29]],["two","إتمام جزأي تبارك وعمّ",[28,29]],["five","خمسة أجزاء",down?[25,26,27,28,29]:[0,1,2,3,4]],["all","القرآن كاملاً",[...Array(30).keys()]]]}
-function khatmHTML(st){const base=heardNew(st,addDays(today(),-27),addDays(today(),1))/4;KH={sid:st.id,base};
- return `<h4>⏳ متى يبلغ هدفه؟</h4><div class="card" style="background:var(--bg)"><label>الهدف</label><select id="khG" onchange="khatmCalc()">${khatmGoals(st).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join("")}</select>
-  <div class="mute" style="margin-top:6px">المقدار المحدد له: <b style="color:var(--ink)">${esc(planLbl(st))}</b></div>
-  <div class="row wr" style="gap:6px;margin-top:6px"><button class="btn sm" onclick="khSet(${Math.round(base)})">حسب حفظه الفعلي</button>${planPace(st)?`<button class="btn sm" onclick="khSet(${planPace(st)})">حسب المقدار المحدد (${planPace(st)} آية أسبوعياً)</button>`:""}</div>
-  <label style="margin-top:8px">الوتيرة: <b id="khP"></b> آية في الأسبوع <span class="mute" id="khB"></span></label><input type="range" id="khR" min="0" max="${Math.max(60,Math.ceil(Math.max(base,planPace(st))*3/10)*10)}" step="1" value="${Math.round(base)||planPace(st)}" oninput="khatmCalc()" style="width:100%;accent-color:var(--pri2)">
+const UL1={ayah:"آية",page:"وجه",rub:"ربع",hizb:"حزب",juz:"جزء",surah:"سورة"};
+const fmtU=(n,u)=>{const v=Math.round(n*10)/10;return u==="ayah"?ayN(Math.round(n)):(String(v).replace(/\.0$/,""))+" "+UL1[u]};
+function khPlan(st){const days=stDays(st).slice().sort((a,b)=>a-b),n=days.length;
+ if(st.newMode==="goal"&&+st.weeklyGoal){const u=st.weeklyUnit||"ayah",w=+st.weeklyGoal;return{u,perWeek:w,perSess:n?w/n:w,days,n,src:"week"}}
+ const u=st.newUnit||"ayah",a=+st.newAmt||(u==="ayah"?5:1);return{u,perSess:a,perWeek:a*(n||1),days,n,src:"sess"}}
+function khRemain(gl,arr,u){let left=0,tot=0;gl.forEach(j=>{for(let g=JUZ[j];g<JUZ[j+1];g++){tot++;if(!arr[g])left++}});
+ if(u==="ayah")return{left,tot,lu:left};
+ if(u==="surah"){let c=0;for(let s=1;s<=114;s++){const a0=gi(s,1);if(!gl.includes(juzOf(a0)))continue;for(let a=1;a<=SA[s-1];a++)if(!arr[gi(s,a)]){c++;break}}return{left,tot,lu:c}}
+ let units=0;gl.forEach(j=>{units+=uAt(u,JUZ[j+1]-1)-uAt(u,JUZ[j])+1});return{left,tot,lu:left*units/Math.max(1,tot)}}
+function walkSess(days,k){if(!days.length)return addDays(today(),Math.ceil(k/1)*7);let d=today(),c=0,guard=0;while(c<k&&guard<40000){d=addDays(d,1);if(days.includes(pdate(d).getDay()))c++;guard++}return d}
+function khatmHTML(st){const base=heardNew(st,addDays(today(),-27),addDays(today(),1))/4,pl=khPlan(st);KH={sid:st.id,base,mode:"plan"};
+ return `<h4>⏳ متى يبلغ هدفه؟</h4><div class="card" style="background:var(--bg)"><label>الهدف</label><select id="khG" onchange="khatmCalc()">${(()=>{const arr=memArr(st.id),gs=khatmGoals(st).filter(g=>g[0]!=="cur"||khRemain(g[2],arr,"ayah").left>0);let sel=(gs.find(g=>khRemain(g[2],arr,"ayah").left>0)||gs[gs.length-1])[0];return gs.map(([k,l])=>`<option value="${k}" ${k===sel?"selected":""}>${esc(l)}</option>`).join("")})()}</select>
+  <div class="seg" id="khM" style="display:flex;margin-top:8px"><button style="flex:1" data-m="plan" onclick="khMode('plan')">حسب المقدار المحدد</button><button style="flex:1" data-m="real" onclick="khMode('real')">حسب حفظه الفعلي</button><button style="flex:1" data-m="custom" onclick="khMode('custom')">وتيرة أخرى</button></div>
+  <div id="khC" style="display:none;margin-top:8px"><label>الوتيرة: <b id="khP"></b> آية في الأسبوع</label><input type="range" id="khR" min="1" max="${Math.max(60,Math.ceil(base*3/10)*10)}" step="1" value="${Math.max(1,Math.round(base))||10}" oninput="khatmCalc()" style="width:100%;accent-color:var(--pri2)"></div>
   <div id="khO" style="margin-top:8px"></div></div>`}
-const durW=w=>{w=Math.ceil(w);if(w<9)return "بعد نحو "+w+(w<=2?" أسبوع":" أسابيع");const m=Math.round(w/4.35);if(m<24)return "بعد نحو "+m+(m<=10?" أشهر":" شهراً");return "بعد نحو "+(m/12).toFixed(1).replace(".0","")+" سنة"};
-function khSet(v){const r=document.getElementById("khR");if(!r)return;if(v>+r.max)r.max=Math.ceil(v*1.5);r.value=v;khatmCalc()}
-function khatmCalc(){const el=document.getElementById("khO");if(!el||!KH)return;const st=ST(KH.sid);if(!st)return;const arr=memArr(st.id),gl=khatmGoals(st).find(x=>x[0]===document.getElementById("khG").value)||khatmGoals(st)[0],p=+document.getElementById("khR").value;
- let left=0,tot=0;gl[2].forEach(j=>{for(let g=JUZ[j];g<JUZ[j+1];g++){tot++;if(!arr[g])left++}});
- document.getElementById("khP").textContent=p;const b=Math.round(KH.base);const pp=planPace(st);document.getElementById("khB").textContent=b===p?"(حفظه الفعلي في آخر 4 أسابيع)":pp===p?"(حسب المقدار المحدد)":`(حفظه الفعلي ${b})`;
- const bar=`<div class="bar"><i style="width:${(tot-left)/tot*100}%"></i></div><div class="mute" style="margin:4px 0 8px">حفظ ${tot-left} من ${tot} آية · بقيت ${left}</div>`;
- if(!left){el.innerHTML=bar+`<b style="color:var(--pri2)">ما شاء الله، بلغ هذا الهدف</b>`;return}
- if(!p){el.innerHTML=bar+`<div class="mute">لا يوجد حفظ جديد في آخر 4 أسابيع. حرّك الشريط لتقدير الموعد.</div>`;return}
- const wk=left/p,d=addDays(today(),Math.ceil(wk*7)),inc=Math.max(2,Math.round(p*.2)),d2=addDays(today(),Math.ceil(left/(p+inc)*7));
- el.innerHTML=bar+`<div style="background:var(--pri);color:#fff;border-radius:14px;padding:12px;text-align:center"><div style="font-size:.8rem;opacity:.85">يبلغ الهدف بإذن الله يوم</div><div style="font:700 1.3rem var(--fh)">${dateLabel(d)} ${pdate(d).getFullYear()}</div><div style="color:#f6dca6;font-weight:600">${hijri(d)}</div><div style="font-size:.8rem;opacity:.85">${durW(wk)}</div></div>
-  <div class="mute" style="margin-top:6px;font-size:.8rem">لو زاد ${ayN(inc)} في الأسبوع يبلغه يوم ${dateLabel(d2)} ${pdate(d2).getFullYear()}.</div>`}
+function khMode(m){if(!KH)return;KH.mode=m;khatmCalc()}
+function khSet(v){khMode("custom");const r=document.getElementById("khR");if(r){if(v>+r.max)r.max=Math.ceil(v*1.5);r.value=v}khatmCalc()}
+const durW=w=>{w=Math.ceil(w);if(w<9)return w<=1?"بعد نحو أسبوع":w===2?"بعد نحو أسبوعين":"بعد نحو "+w+" أسابيع";const m=Math.round(w/4.35);if(m<24)return m<=2?"بعد نحو "+(m===2?"شهرين":"شهر"):"بعد نحو "+m+(m<=10?" أشهر":" شهراً");return "بعد نحو "+(m/12).toFixed(1).replace(".0","")+" سنة"};
+const sessN=n=>n===1?"جلسة واحدة":n===2?"جلستان":n<=10?n+" جلسات":n+" جلسة";
+function khatmCalc(){const el=document.getElementById("khO");if(!el||!KH)return;const st=ST(KH.sid);if(!st)return;const arr=memArr(st.id),gs=khatmGoals(st),gl=gs.find(x=>x[0]===document.getElementById("khG").value)||gs[0],pl=khPlan(st);
+ document.querySelectorAll("#khM button").forEach(b=>b.classList.toggle("on",b.dataset.m===KH.mode));document.getElementById("khC").style.display=KH.mode==="custom"?"block":"none";
+ const R=khRemain(gl[2],arr,"ayah"),bar=`<div class="bar"><i style="width:${(R.tot-R.left)/R.tot*100}%"></i></div><div class="mute" style="margin:4px 0 8px">حفظ ${R.tot-R.left} من ${R.tot} آية في هذا الهدف · بقيت ${R.left}</div>`;
+ if(!R.left){el.innerHTML=bar+`<b style="color:var(--pri2)">ما شاء الله، بلغ هذا الهدف</b>`;return}
+ const row=(k,v)=>`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--line);font-size:.86rem"><span class="mute" style="min-width:108px">${k}</span><b class="sp">${v}</b></div>`;
+ let d,rows="",wk;
+ if(KH.mode==="plan"){
+  const dn=pl.days.map(x=>DAYS[x]).join("، ");
+  if(!pl.n){el.innerHTML=bar+`<div class="mute">لم تُحدَّد أيام جلسات لحلقة الطالب أو قسمه، فلا أستطيع الحساب على الجلسات. حدّد الأيام من إعدادات الحلقة، أو اختر «حسب حفظه الفعلي».</div>`;return}
+  const rem=khRemain(gl[2],arr,pl.u),ss=Math.max(1,Math.ceil(rem.lu/Math.max(0.01,pl.perSess)-1e-9));d=walkSess(pl.days,ss);wk=ss/pl.n;
+  rows=row("أيام جلساته",`${esc(dn)} (${sessN(pl.n)} في الأسبوع)`)+row("المقدار المحدد",pl.src==="week"?`${fmtU(pl.perWeek,pl.u)} في الأسبوع ≈ ${fmtU(pl.perSess,pl.u)} في الجلسة`:`${fmtU(pl.perSess,pl.u)} في كل جلسة ≈ ${fmtU(pl.perWeek,pl.u)} في الأسبوع`)
+   +row("الباقي من الهدف",pl.u==="ayah"?ayN(R.left):`${ayN(R.left)} ≈ ${fmtU(rem.lu,pl.u)}`)+row("الجلسات المتبقية",`${sessN(ss)} ≈ ${wk<1?"أقل من أسبوع":Math.ceil(wk)+(Math.ceil(wk)<=2?" أسبوع":Math.ceil(wk)<=10?" أسابيع":" أسبوعاً")}`);
+ }else{const p=KH.mode==="real"?KH.base:+document.getElementById("khR").value;if(KH.mode==="custom")document.getElementById("khP").textContent=p;
+  if(!(p>0)){el.innerHTML=bar+`<div class="mute">لا يوجد حفظ جديد مسجّل في آخر 4 أسابيع. اختر «حسب المقدار المحدد» أو «وتيرة أخرى».</div>`;return}
+  wk=R.left/p;d=addDays(today(),Math.ceil(wk*7));rows=row(KH.mode==="real"?"حفظه الفعلي":"الوتيرة",`${ayN(Math.round(p))} في الأسبوع${KH.mode==="real"?" (متوسط آخر 4 أسابيع)":""}`)+row("الباقي من الهدف",ayN(R.left))}
+ const days=Math.round((pdate(d)-pdate(today()))/864e5);
+ let cmp="";if(KH.mode==="plan"&&KH.base>0){const d2=addDays(today(),Math.ceil(R.left/KH.base*7));cmp=`<div class="mute" style="margin-top:6px;font-size:.8rem">وبحفظه الفعلي في آخر 4 أسابيع (${ayN(Math.round(KH.base))} أسبوعياً) يبلغه يوم ${dateLabel(d2)} ${pdate(d2).getFullYear()}.</div>`}
+ el.innerHTML=bar+rows+`<div style="background:var(--pri);color:#fff;border-radius:14px;padding:12px;text-align:center;margin-top:10px"><div style="font-size:.8rem;opacity:.85">إذا استمر على هذه الوتيرة يبلغ «${esc(gl[1])}» بإذن الله يوم</div><div style="font:700 1.3rem var(--fh)">${dateLabel(d)} ${pdate(d).getFullYear()}</div><div style="color:#f6dca6;font-weight:600">${hijri(d)}</div><div style="font-size:.8rem;opacity:.85">${durW(days/7)}</div></div>${cmp}
+  <button class="btn sm" style="margin-top:8px" onclick="khShare()">${ic("wa")}أرسل الموعد لوليّ الأمر</button>`;
+ KH.last={goal:gl[1],date:d}}
+function khShare(){const st=ST(KH&&KH.sid);if(!st||!KH.last)return;const t=`السلام عليكم ورحمة الله وبركاته${st.parentName?" أ/ "+st.parentName:""}\nبفضل الله، إذا استمر ${st.name} على وتيرته الحالية في الحلقة فسيبلغ «${KH.last.goal}» بإذن الله يوم ${dateLabel(KH.last.date)} ${pdate(KH.last.date).getFullYear()} (${hijri(KH.last.date)}).\nنسأل الله له التوفيق والثبات، وجزاكم الله خيراً على متابعتكم 🌷${S.settings.teacher?"\n"+S.settings.teacher:""}`;
+ window.open("https://wa.me/"+(st.parentPhone||"").replace(/\D/g,"")+"?text="+encodeURIComponent(t),"_blank")}
 async function weekCard(id){const st=ST(id),D=reportData(id,addDays(today(),-6),today());
  openSheet(2,`<h2>بطاقة الأسبوع</h2><div class="mute">${esc(st.name)} · ${periodLabel(D.from,D.to)}</div><div id="wimg"><div class="mute">جارٍ التجهيز…</div></div>
   <div class="row wr" style="gap:6px;margin-top:8px"><button class="btn pri sp" onclick="shareCanvas(lastCanvas,'بطاقة-الأسبوع-${today()}.png')">${ic("img")}مشاركة الصورة</button><button class="btn" onclick="sendReport('parent','${id}','${D.from}','${D.to}','wa')">${ic("wa")}نص لوليّ الأمر</button></div>
@@ -1850,9 +1874,9 @@ function exportICS(){
  L.push("END:VCALENDAR");if(!n)return toast("لا توجد حلقات بأيام ووقت ثابت");
  download("مواعيد-الحلقات.ics",L.join("\r\n"),"text/calendar");toast(`تم تصدير ${n} موعد متكرر ✓`)}
 // ================= v6: what's new, charts, mistakes, parent page =================
-const APP_VER="8.2";
+const APP_VER="8.3";
 const WHATSNEW_V7=["🎯 الحفظ والمراجعة بنطاق حر «من… إلى…»: بالسورة أو الجزء أو الحزب أو الربع أو الوجه أو الآية، من زر 🎯 بجانب كل طالب","⚡ بعد التسميع والتقييم يُسجَّل الهدف التالي تلقائياً بنفس المقدار، ويُعاد نفس المقطع إذا كان «يحتاج إعادة»، وتعدّله بضغطة","📅 التقارير بأي فترة: آخر جلسة، آخر ٧ أيام، الشهر، أو من تاريخ إلى تاريخ، للطالب أو للحلقة كاملة","🏆 لوحة الشرف لأي فترة من تقرير المسؤول","🏅 «شهادة اليوم» لكل طالب ممتاز في كل ما سمّعه، جاهزة للمشاركة مع وليّ الأمر","📚 نوع جديد «دروس مادة دراسية» مع قائمة دروس التربية الإسلامية للصف الثاني عشر، والدرس القادم يُحدَّد تلقائياً","🎨 تصميم أهدأ وأرقى بخط مركزي للنصوص"];
-const WHATSNEW=["🟨 «تحديد الحفظ السابق» في صفحة الطالب: تلمس الأجزاء التي حفظها قبل الحلقة فتُحسب محفوظة في التقدّم والنسبة","🎯 الهدف الأسبوعي بأي وحدة: آية أو وجه أو ربع أو حزب أو جزء أو سورة، وتختار هل المقدار لكل حلقة أو للأسبوع","🔢 عدّاد أخطاء بأنواعها (نسيان، حرف، تشكيل، تجويد، تلقين، تردّد) تحت كل تسميع، ويقترح التقدير بإطار ذهبي","🧩 شبكة الأجزاء الثلاثين في صفحة الطالب، تمتلئ بما حفظ، والمس أي جزء لتفاصيله","⚖️ نقاط لكل حالة حضور تدخل في النجوم ولوحة الشرف، تضبطها من الإعدادات","🖼️ «بطاقة الأسبوع» لوليّ الأمر: الحضور يوماً بيوم، والحفظ، والتقدّم في الجزء، وملاحظتك","⏳ «متى يبلغ هدفه؟» في صفحة الطالب: موعد إتمام الجزء أو الهدف بالتاريخين الهجري والميلادي"];
+const WHATSNEW=["⏳ «متى يبلغ هدفه؟» تحسب تلقائياً من المقدار المحدد للطالب وأيام جلساته، مع التفاصيل وعدد الجلسات المتبقية، وزر لإرسال الموعد لوليّ الأمر","🟨 «تحديد الحفظ السابق» في صفحة الطالب: تلمس الأجزاء التي حفظها قبل الحلقة فتُحسب محفوظة في التقدّم والنسبة","🎯 الهدف الأسبوعي بأي وحدة: آية أو وجه أو ربع أو حزب أو جزء أو سورة، وتختار هل المقدار لكل حلقة أو للأسبوع","🔢 عدّاد أخطاء بأنواعها (نسيان، حرف، تشكيل، تجويد، تلقين، تردّد) تحت كل تسميع، ويقترح التقدير بإطار ذهبي","🧩 شبكة الأجزاء الثلاثين في صفحة الطالب، تمتلئ بما حفظ، والمس أي جزء لتفاصيله","⚖️ نقاط لكل حالة حضور تدخل في النجوم ولوحة الشرف، تضبطها من الإعدادات","🖼️ «بطاقة الأسبوع» لوليّ الأمر: الحضور يوماً بيوم، والحفظ، والتقدّم في الجزء، وملاحظتك","⏳ «متى يبلغ هدفه؟» في صفحة الطالب: موعد إتمام الجزء أو الهدف بالتاريخين الهجري والميلادي"];
 function whatsNew(){let seen=null;try{seen=localStorage.getItem("daftar-ver")}catch(e){}if(seen===APP_VER)return;try{localStorage.setItem("daftar-ver",APP_VER)}catch(e){}if(!S.groups.length)return;
  openSheet(2,`<h2>✨ ما الجديد — الإصدار ${APP_VER}</h2><div class="mute">تم تحديث التطبيق تلقائياً، وبياناتك كما هي.</div><div style="margin-top:10px">${WHATSNEW.map(w=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)">${esc(w)}</div>`).join("")}</div><button class="btn pri block" style="margin-top:14px" onclick="closeSheet(2)">حسناً</button>`)}
 function weeksChart(st){const ws0=wkStart(today()),W=[];for(let i=7;i>=0;i--){const f=addDays(ws0,-7*i);W.push({f,n:heardNew(st,f,addDays(f,7))})}
