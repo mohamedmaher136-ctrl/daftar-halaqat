@@ -698,9 +698,8 @@ async function drawCert(sid,date){
  x.font=`500 36px ${M}`;x.fillStyle=PRI;items.forEach(t=>{wrapT(x,t,860).slice(0,2).forEach(l=>{x.fillText(l,540,y);y+=46})});
  y+=14;x.fillStyle=GOLD;x.font=`700 40px ${M}`;x.fillText(`⭐ ${stars} ${stars===1?"نجمة":stars===2?"نجمتان":stars<=10?"نجوم":"نجمة"} في هذه الجلسة`,540,y);
  y+=70;x.fillStyle=PRI;x.font=`400 40px ${K}`;x.fillText(g.type==="lessons"?"زادك الله علماً ونفع بك":"جعلك الله من أهل القرآن، أهل الله وخاصّته",540,Math.min(y,1140));
- x.fillStyle="#7d6a45";x.font=`600 32px ${M}`;x.fillText("معلّم الحلقة",760,1172);x.fillText("توقيع وختم الحلقة",320,1172);
- if(SG){const w=340,h=w*SG.height/SG.width;x.drawImage(SG,760-w/2,1188,w,h)}else{x.fillStyle=INK;x.font=`700 38px ${M}`;x.fillText(S.settings.teacher||"",760,1240)}
- x.save();x.setLineDash([7,7]);x.strokeStyle="rgba(125,106,69,.65)";x.lineWidth=2.5;x.beginPath();x.arc(320,1232,52,0,7);x.stroke();x.restore();
+ x.fillStyle="#7d6a45";x.font=`600 32px ${M}`;x.fillText("معلّم الحلقة",540,1172);
+ if(SG){const w=360,h=w*SG.height/SG.width;x.drawImage(SG,540-w/2,1186,w,h)}else{x.fillStyle=INK;x.font=`700 38px ${M}`;x.fillText(S.settings.teacher||"",540,1240)}
  x.textAlign="right";return c0}
 async function certSheet(sid,date){const st=ST(sid);
  openSheet(2,`<h2>🏅 شهادة تميّز — ${esc(st.name)}</h2><div class="mute">${dateLabel(date)}</div><div id="cimg"><div class="mute">جارٍ التجهيز…</div></div>
